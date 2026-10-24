@@ -1,0 +1,118 @@
+architecture:
+  name: p3_memory_integration
+  attributes:
+    link_buffer_size: 1
+    width: 1
+    height: 1
+  tile:
+    - name: tile
+      attributes:
+        energy_north_hop: 0.0
+        latency_north_hop: 0.0
+        energy_east_hop: 0.0
+        latency_east_hop: 0.0
+        energy_south_hop: 0.0
+        latency_south_hop: 0.0
+        energy_west_hop: 0.0
+        latency_west_hop: 0.0
+      core:
+        - name: source
+          attributes:
+            buffer_position: soma
+            max_neurons_supported: 700
+          axon_in:
+            name: in
+            attributes:
+              energy_message_in: 0.0
+              latency_message_in: 0.0
+          synapse:
+            name: synapse
+            attributes:
+              model: current_based
+              weight_bits: 8
+          dendrite:
+            name: dendrite
+            attributes:
+              model: accumulator
+          soma:
+            - name: input
+              attributes:
+                model: input
+                neuron_bits: 1
+            - name: lif
+              attributes:
+                model: leaky_integrate_fire
+                neuron_bits: 49
+          axon_out:
+            name: out
+            attributes:
+              energy_message_out: 0.0
+              latency_message_out: 0.0
+        - name: unified
+          attributes:
+            buffer_position: soma
+            max_neurons_supported: 1024
+            memory_bits: 1572864
+            memory_mode: unified
+          axon_in:
+            name: in
+            attributes:
+              energy_message_in: 0.0
+              latency_message_in: 0.0
+          synapse:
+            name: synapse
+            attributes:
+              model: current_based
+              weight_bits: 8
+          dendrite:
+            name: dendrite
+            attributes:
+              model: accumulator
+          soma:
+            - name: input
+              attributes:
+                model: input
+                neuron_bits: 1
+            - name: lif
+              attributes:
+                model: leaky_integrate_fire
+                neuron_bits: 49
+          axon_out:
+            name: out
+            attributes:
+              energy_message_out: 0.0
+              latency_message_out: 0.0
+        - name: split49
+          attributes:
+            buffer_position: soma
+            max_neurons_supported: 1024
+            memory_bits: 50176
+            memory_mode: split
+          axon_in:
+            name: in
+            attributes:
+              energy_message_in: 0.0
+              latency_message_in: 0.0
+          synapse:
+            name: synapse
+            attributes:
+              model: current_based
+              weight_bits: 8
+          dendrite:
+            name: dendrite
+            attributes:
+              model: accumulator
+          soma:
+            - name: input
+              attributes:
+                model: input
+                neuron_bits: 1
+            - name: lif
+              attributes:
+                model: leaky_integrate_fire
+                neuron_bits: 49
+          axon_out:
+            name: out
+            attributes:
+              energy_message_out: 0.0
+              latency_message_out: 0.0

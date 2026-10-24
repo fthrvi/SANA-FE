@@ -1,0 +1,16 @@
+network:
+  name: p3_unified_fanin700
+  groups:
+    - name: source
+      attributes: [soma_hw_name: input]
+      neurons:
+        - 0..699: []
+    - name: target
+      attributes: [soma_hw_name: lif, synapse_hw_name: synapse]
+      neurons:
+        - 0..278: []
+  edges:
+    - source -> target: [type: dense]
+mappings:
+  - source: [core: 0.0]
+  - target: [core: 0.1]

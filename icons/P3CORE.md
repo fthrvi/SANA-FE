@@ -50,6 +50,23 @@ The uncapped unified analytic values remain 1,345, 1,279, 1,279, and 1,292;
 they are not advertised as simulator capacities because the existing count
 cap binds first.
 
+### End-to-end matrix rows
+
+The following headline rows are also exercised through the real architecture
+and network YAML loaders followed by `SpikingChip::load`, rather than only by
+calling `Core::map_neuron`:
+
+| Calibration | Mode | Fan-in | Type | Capacity | End-to-end evidence |
+|---:|---|---:|---|---:|---|
+| 49-bit | unified | 700 | LIF | 278 | The 279th neuron is rejected after 278 map. |
+| 64-bit | unified | 700 | LIF | 278 | Same fixed 192 KiB unified row; calibration does not change this budget. |
+| 49-bit | split | 140 | LIF | 1,024 | All 1,024 neurons exactly fill the split budget. |
+
+The unified fixture expands a dense 700-by-279 edge set from YAML and checks
+the exact boundary (`used=1,570,422`, next `charge=5,649`,
+`budget=1,572,864`). The split fixture expands fan-in 140 and checks 1,024
+mapped LIF neurons with 50,176 bits charged on the 50,176-bit split row.
+
 ## Energy calibration
 
 The optional scaling equations are:
@@ -187,8 +204,8 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
 Observed:
 
 ```text
-100% tests passed, 0 tests failed out of 163
-Total Test time (real) = 0.26 sec
+100% tests passed, 0 tests failed out of 166
+Total Test time (real) = 0.34 sec
 ```
 
 This is the complete CTest registration: all existing GoogleTests plus the new
@@ -202,14 +219,16 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   --gtest_filter='MemoryAwareCoreTest.*:YamlArchTest.ParseMemoryAwareCoreAttributes:YamlArchTest.RejectScaledEnergyWithoutLegacyTripletAtParseTime'
 ```
 
-Observed: all 13 tests passed. Representative intentional rejection paths
+Observed: all 16 tests passed. Representative intentional rejection paths
 emitted:
 
 ```text
 Error: Core 'memory_core' (id 7) memory limit bound: budget=98 bits, used=98 bits, charge=49 bits (mode=split).
 Error: Core 'memory_core' (id 7) memory limit bound: budget=48 bits, used=0 bits, charge=49 bits (mode=split).
+Error: Core 'core0' (id 0) memory limit bound: budget=26 bits, used=1 bits, charge=26 bits (mode=unified).
 Error: Core 'core1' (id 1) memory limit bound: budget=10 bits, used=0 bits, charge=26 bits (mode=unified).
-[  PASSED  ] 13 tests.
+Error: Core 'unified[0]' (id 1) memory limit bound: budget=1572864 bits, used=1570422 bits, charge=5649 bits (mode=unified).
+[  PASSED  ] 16 tests.
 ```
 
 `CapacityMatchesPinnedAnalyticModelMatrix` covers all 24 rows through
@@ -218,25 +237,31 @@ capacities are exactly 278/275/275/276 for both calibration rows.
 `WeightWidthMutationOnlyChangesUnifiedCapacity` also saturates the mapper:
 split 8/16 remain 1,024 while unified 8/16 are 60/31. The energy gates use
 `EXPECT_DOUBLE_EQ` for 51.2/21.6 pJ and verify `n_update_ops=3` multiplies the
-per-operation cost.
+per-operation cost. `RealYamlUnifiedLifCapacityIs278PerCore` and
+`RealYamlSplit49BitRowMaps1024LifNeurons` load the checked-in YAML fixtures and
+exercise dense-edge parsing, mapping, and `SpikingChip::load`.
 
 ### Mutation tests — PASS
 
-Each mutation was applied alone in the isolated offline scratch copy
-`/tmp/p3-fix-mutants.G2auTw/repo`, the `unit` target was rebuilt, the focused
-test was run, and the source mutation was reverted before the next case.
+The original six mutations were applied alone in an isolated offline scratch
+copy. M12 and M14 were each applied alone in this worktree, the `unit` target
+was rebuilt, the focused test was run, and the mutation was immediately
+reverted before the next case.
 
-| Mutant | Test that failed under mutant | Observed failure |
-|---|---|---|
-| Replace the fan-in synapse name with `""` | `FanInPreservesExplicitSynapseHardwareName` | Expected mapping rejection disappeared because the first, narrower synapse unit was selected. |
-| Credit every edge to destination `.at(0)` | `FanInIsCreditedToActualPostNeuron` | Expected rejection on the constrained core disappeared. |
-| Drop `memory_charge > budget` | `SingleNeuronLargerThanBudgetIsRejected` | A 49-bit neuron mapped into a 48-bit budget and usage became 49. |
-| Ignore `n_update_ops` multiplier | `UpdateEnergyScalesByOperationCount` | Returned 7.2 pJ instead of 21.6 pJ for three operations. |
-| Do not reset `memory_bits_used` in `clear_hw()` | `ReloadResetsMemoryAccounting` | The second load failed with used=10, charge=10, budget=10. |
-| Change count-cap `>=` to `>` | `CountCapRejectsFirstNeuronPastBoundary` | The third neuron mapped into a two-neuron core. |
+| ID | Mutant | Test that failed under mutant | Observed failure |
+|---|---|---|---|
+| — | Replace the fan-in synapse name with `""` | `FanInRejectsOneBitSmallerBudgetWithChargeDetails` | The expected one-bit-over rejection disappeared because the first, narrower synapse unit was selected. |
+| M12 | Push the selected fan-in synapse name twice | `FanInExactlyFillsBudgetWithExplicitWideSynapse` | The exact-full 27-bit load was rejected with `used=1`, `charge=42`. |
+| M14 | Push a nonexistent fan-in synapse name | `FanInExactlyFillsBudgetWithExplicitWideSynapse` | The positive load failed looking up `nonexistent` instead of mapping successfully. |
+| — | Credit every edge to destination `.at(0)` | `FanInIsCreditedToActualPostNeuron` | Expected rejection on the constrained core disappeared. |
+| — | Drop `memory_charge > budget` | `SingleNeuronLargerThanBudgetIsRejected` | A 49-bit neuron mapped into a 48-bit budget and usage became 49. |
+| — | Ignore `n_update_ops` multiplier | `UpdateEnergyScalesByOperationCount` | Returned 7.2 pJ instead of 21.6 pJ for three operations. |
+| — | Do not reset `memory_bits_used` in `clear_hw()` | `ReloadResetsMemoryAccounting` | The second load failed with used=10, charge=10, budget=10. |
+| — | Change count-cap `>=` to `>` | `CountCapRejectsFirstNeuronPastBoundary` | The third neuron mapped into a two-neuron core. |
 
-All six focused runs exited nonzero with exactly one failed test for the
-intended behavior.
+All eight focused runs exited nonzero with exactly one failed test for the
+intended behavior. M12 and M14 were rerun against the new positive boundary
+case in this polish round.
 
 ### Full Python suite — PASS
 
@@ -255,7 +280,7 @@ env PYTHONPATH=build:. \
 Observed:
 
 ```text
-Ran 49 tests in 0.019s
+Ran 49 tests in 0.018s
 OK
 ```
 

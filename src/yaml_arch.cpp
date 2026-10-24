@@ -303,28 +303,14 @@ void sanafe::description_parse_core_yaml(const ryml::Parser &parser,
             continue;
         }
         const auto &model_attributes = unit.model_info.model_attributes;
-        const bool uses_scaled_energy =
-                model_attributes.find("energy_access_per_bit") !=
-                        model_attributes.end() ||
-                model_attributes.find("energy_update_per_op") !=
-                        model_attributes.end();
-        if (!uses_scaled_energy)
+        try
         {
-            continue;
+            validate_scaled_soma_energy_triplet(model_attributes);
         }
-        for (const char *metric : {"energy_access_neuron",
-                     "energy_update_neuron", "energy_spike_out"})
+        catch (const std::invalid_argument &error)
         {
-            if (model_attributes.find(metric) == model_attributes.end())
-            {
-                throw YamlDescriptionParsingError(
-                        "energy_access_per_bit and energy_update_per_op require "
-                        "the legacy soma energy triplet: "
-                        "energy_access_neuron, energy_update_neuron, and "
-                        "energy_spike_out (missing " +
-                                std::string(metric) + ")",
-                        parser, core_node);
-            }
+            throw YamlDescriptionParsingError(
+                    error.what(), parser, core_node);
         }
     }
 }

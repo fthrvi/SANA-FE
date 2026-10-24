@@ -18,6 +18,33 @@
 #include "print.hpp"
 #include "timestep.hpp"
 
+void sanafe::validate_scaled_soma_energy_triplet(
+        const std::map<std::string, ModelAttribute> &model_attributes)
+{
+    const bool uses_scaled_energy =
+            model_attributes.find("energy_access_per_bit") !=
+                    model_attributes.end() ||
+            model_attributes.find("energy_update_per_op") !=
+                    model_attributes.end();
+    if (!uses_scaled_energy)
+    {
+        return;
+    }
+
+    for (const char *metric : {"energy_access_neuron", "energy_update_neuron",
+                 "energy_spike_out"})
+    {
+        if (model_attributes.find(metric) == model_attributes.end())
+        {
+            throw std::invalid_argument(
+                    "energy_access_per_bit and energy_update_per_op require "
+                    "the legacy soma energy triplet: energy_access_neuron, "
+                    "energy_update_neuron, and energy_spike_out (missing " +
+                    std::string(metric) + ")");
+        }
+    }
+}
+
 void sanafe::PipelineUnit::check_implemented(
         const bool check_implements_synapse,
         const bool check_implements_dendrite,
@@ -279,22 +306,7 @@ void sanafe::PipelineUnit::set_memory_energy_attributes()
         throw std::invalid_argument(
                 "energy_update_per_op requires n_update_ops");
     }
-    if (energy_access_per_bit.has_value() || energy_update_per_op.has_value())
-    {
-        for (const char *metric : {"energy_access_neuron",
-                     "energy_update_neuron", "energy_spike_out"})
-        {
-            if (model_attributes.find(metric) == model_attributes.end())
-            {
-                throw std::invalid_argument(
-                        "energy_access_per_bit and energy_update_per_op require "
-                        "the legacy soma energy triplet: "
-                        "energy_access_neuron, energy_update_neuron, and "
-                        "energy_spike_out (missing " +
-                        std::string(metric) + ")");
-            }
-        }
-    }
+    validate_scaled_soma_energy_triplet(model_attributes);
 }
 
 void sanafe::PipelineUnit::synapse_set_default_attributes()

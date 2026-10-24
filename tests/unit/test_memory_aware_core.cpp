@@ -1,5 +1,6 @@
 #include <array>
 #include <cstddef>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <optional>
@@ -149,6 +150,18 @@ sanafe::NeuronConfiguration neuron_config(
     }
     return config;
 }
+
+void populate_wide_synapse_network(
+        sanafe::Architecture &arch, sanafe::SpikingNetwork &network)
+{
+    auto &source = network.create_neuron_group(
+            "source", 1UL, neuron_config("input"));
+    auto &target = network.create_neuron_group(
+            "target", 1UL, neuron_config("soma", "wide"));
+    source.neurons.at(0).connect_to_neuron(target.neurons.at(0));
+    source.map_to_core(arch.tiles.at(0).cores.at(0));
+    target.map_to_core(arch.tiles.at(0).cores.at(0));
+}
 }
 
 TEST(MemoryAwareCoreTest, CapacityMatchesPinnedAnalyticModelMatrix)
@@ -274,20 +287,38 @@ TEST(MemoryAwareCoreTest, CountCapRejectsFirstNeuronPastBoundary)
             sanafe::HardwareMappingError);
 }
 
-TEST(MemoryAwareCoreTest, FanInPreservesExplicitSynapseHardwareName)
+TEST(MemoryAwareCoreTest, FanInExactlyFillsBudgetWithExplicitWideSynapse)
 {
-    auto arch = make_chip_arch({26UL});
+    auto arch = make_chip_arch({27UL});
     sanafe::SpikingNetwork network("named_synapse");
-    auto &source = network.create_neuron_group(
-            "source", 1UL, neuron_config("input"));
-    auto &target = network.create_neuron_group(
-            "target", 1UL, neuron_config("soma", "wide"));
-    source.neurons.at(0).connect_to_neuron(target.neurons.at(0));
-    source.map_to_core(arch.tiles.at(0).cores.at(0));
-    target.map_to_core(arch.tiles.at(0).cores.at(0));
+    populate_wide_synapse_network(arch, network);
 
     sanafe::SpikingChip chip(arch);
-    EXPECT_THROW(chip.load(network), sanafe::HardwareMappingError);
+    ASSERT_NO_THROW(chip.load(network));
+    EXPECT_EQ(chip.cores().at(0).get().memory_bits_used, 27UL);
+}
+
+TEST(MemoryAwareCoreTest, FanInRejectsOneBitSmallerBudgetWithChargeDetails)
+{
+    auto arch = make_chip_arch({26UL});
+    sanafe::SpikingNetwork network("named_synapse_overflow");
+    populate_wide_synapse_network(arch, network);
+
+    sanafe::SpikingChip chip(arch);
+    try
+    {
+        chip.load(network);
+        FAIL() << "Expected the wide synapse charge to exceed the budget";
+    }
+    catch (const sanafe::HardwareMappingError &error)
+    {
+        const std::string message = error.what();
+        EXPECT_NE(message.find("core0"), std::string::npos);
+        EXPECT_NE(message.find("budget=26 bits"), std::string::npos);
+        EXPECT_NE(message.find("used=1 bits"), std::string::npos);
+        EXPECT_NE(message.find("charge=26 bits"), std::string::npos);
+        EXPECT_NE(message.find("mode=unified"), std::string::npos);
+    }
 }
 
 TEST(MemoryAwareCoreTest, FanInIsCreditedToActualPostNeuron)
@@ -320,6 +351,48 @@ TEST(MemoryAwareCoreTest, ReloadResetsMemoryAccounting)
     EXPECT_EQ(chip.cores().at(0).get().memory_bits_used, 10UL);
     ASSERT_NO_THROW(chip.load(network));
     EXPECT_EQ(chip.cores().at(0).get().memory_bits_used, 10UL);
+}
+
+TEST(MemoryAwareCoreTest, RealYamlUnifiedLifCapacityIs278PerCore)
+{
+    const std::filesystem::path root(SANAFE_ROOT_PATH);
+    auto arch = sanafe::load_arch(
+            root / "tests/data/p3_memory_arch.yaml");
+    auto network = sanafe::load_net(
+            root / "tests/data/p3_unified_fanin700.yaml", arch);
+    sanafe::SpikingChip chip(arch);
+
+    try
+    {
+        chip.load(network);
+        FAIL() << "Expected the 279th LIF neuron to exceed unified memory";
+    }
+    catch (const sanafe::HardwareMappingError &error)
+    {
+        const std::string message = error.what();
+        EXPECT_NE(message.find("unified[0]"), std::string::npos);
+        EXPECT_NE(message.find("budget=1572864 bits"), std::string::npos);
+        EXPECT_NE(message.find("used=1570422 bits"), std::string::npos);
+        EXPECT_NE(message.find("charge=5649 bits"), std::string::npos);
+        EXPECT_NE(message.find("mode=unified"), std::string::npos);
+    }
+
+    EXPECT_EQ(chip.cores().at(1).get().neurons.size(), 278UL);
+    EXPECT_EQ(chip.cores().at(1).get().memory_bits_used, 1570422UL);
+}
+
+TEST(MemoryAwareCoreTest, RealYamlSplit49BitRowMaps1024LifNeurons)
+{
+    const std::filesystem::path root(SANAFE_ROOT_PATH);
+    auto arch = sanafe::load_arch(
+            root / "tests/data/p3_memory_arch.yaml");
+    auto network = sanafe::load_net(
+            root / "tests/data/p3_split49_fanin140.yaml", arch);
+    sanafe::SpikingChip chip(arch);
+
+    ASSERT_NO_THROW(chip.load(network));
+    EXPECT_EQ(chip.cores().at(2).get().neurons.size(), 1024UL);
+    EXPECT_EQ(chip.cores().at(2).get().memory_bits_used, 50176UL);
 }
 
 TEST(MemoryAwareCoreTest, LifCalibrationReproducesStockEnergyExactly)

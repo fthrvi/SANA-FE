@@ -68,6 +68,9 @@ struct PipelineResult
     std::optional<double> latency{std::nullopt};
 };
 
+void validate_scaled_soma_energy_triplet(
+        const std::map<std::string, ModelAttribute> &model_attributes);
+
 class PipelineUnit
 {
 public:

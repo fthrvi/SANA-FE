@@ -214,3 +214,4 @@ truenorth
    * - ``threshold``
      - (float) The potential at which a spike is triggered.
 
+
