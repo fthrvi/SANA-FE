@@ -161,6 +161,7 @@ void sanafe::SpikingChip::clear_hw()
             core.axons_in.clear();
             core.axons_out.clear();
             core.connections_in.clear();
+            core.memory_bits_used = 0UL;
 
             mapped_tiles = 0UL;
             mapped_cores = 0UL;
@@ -186,15 +187,52 @@ void sanafe::SpikingChip::clear_hw()
 void sanafe::SpikingChip::map_neurons(const SpikingNetwork &net)
 {
     std::vector<std::reference_wrapper<const Neuron>> neurons_in_mapped_order;
+    std::map<std::string, std::vector<std::vector<std::string>>>
+            incoming_synapse_hw_names;
+    bool memory_accounting_enabled = false;
+    for (const Tile &tile : tiles)
+    {
+        for (const Core &core : tile.cores)
+        {
+            memory_accounting_enabled |=
+                    core.pipeline_config.memory_bits.has_value();
+        }
+    }
 
     // Figure out which order to map the neurons in to hardware
     for (const auto &[name, group] : net.groups)
     {
         mapped_neuron_groups[name].reserve(group.neurons.size());
+        if (memory_accounting_enabled)
+        {
+            incoming_synapse_hw_names[name].resize(group.neurons.size());
+        }
         for (const Neuron &neuron : group.neurons)
         {
             // cppcheck-suppress useStlAlgorithm
             neurons_in_mapped_order.emplace_back(neuron);
+        }
+    }
+    if (memory_accounting_enabled)
+    {
+        for (const auto &[name, group] : net.groups)
+        {
+            static_cast<void>(name);
+            for (const Neuron &source : group.neurons)
+            {
+                for (const Connection &connection : source.edges_out)
+                {
+                    if (!connection.post_neuron.neuron_offset.has_value())
+                    {
+                        throw std::invalid_argument(
+                                "Post neuron doesn't specify group offset");
+                    }
+                    incoming_synapse_hw_names
+                            .at(connection.post_neuron.group_name)
+                            .at(connection.post_neuron.neuron_offset.value())
+                            .push_back(get_synapse_hw_name(net, connection));
+                }
+            }
         }
     }
     INFO("Total neurons to map: %zu\n", neurons_in_mapped_order.size());
@@ -219,7 +257,16 @@ void sanafe::SpikingChip::map_neurons(const SpikingNetwork &net)
                 neuron.parent_group_name.c_str(), neuron.offset,
                 neuron.core_address.value().id);
         Core &mapped_core = list_of_cores.at(neuron.core_address.value().id);
-        mapped_core.map_neuron(neuron, total_neurons_mapped);
+        if (memory_accounting_enabled)
+        {
+            mapped_core.map_neuron(neuron, total_neurons_mapped,
+                    incoming_synapse_hw_names.at(neuron.parent_group_name)
+                            .at(neuron.offset));
+        }
+        else
+        {
+            mapped_core.map_neuron(neuron, total_neurons_mapped);
+        }
 
         // Keep a global count of mapped neurons so we can assign unique ids
         ++total_neurons_mapped;

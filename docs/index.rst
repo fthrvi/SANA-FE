@@ -75,6 +75,7 @@ These tutorials can be run locally or using Google Colab.
    api
    layers
    models
+   memory
    data
    viz
 

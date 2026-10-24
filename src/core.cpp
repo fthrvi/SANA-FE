@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <functional> // For std::reference_wrapper
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -162,16 +163,21 @@ sanafe::PipelineUnit *sanafe::Core::get_soma_hw(const std::string &soma_hw_name)
 }
 
 void sanafe::Core::map_neuron(
-        const Neuron &neuron_to_map, const size_t neuron_id)
+        const Neuron &neuron_to_map, const size_t neuron_id,
+        const std::vector<std::string> &incoming_synapse_hw_names)
 {
     TRACE1(CHIP, "Mapping nid:%s.%zu to core: %zu\n",
             neuron_to_map.parent_group_name.c_str(), neuron_to_map.offset, id);
 
     if (neurons.size() >= pipeline_config.max_neurons_supported)
     {
-        INFO("Error: Exceeded maximum neurons per core (%zu)",
-                pipeline_config.max_neurons_supported);
-        throw HardwareMappingError("Error: Exceeded maximum neurons per core.");
+        const std::string error = "Core '" + name + "' (id " +
+                std::to_string(id) + ") count limit bound: maximum " +
+                std::to_string(pipeline_config.max_neurons_supported) +
+                " neurons; cannot map neuron " +
+                std::to_string(neurons.size() + 1UL) + ".";
+        INFO("Error: %s\n", error.c_str());
+        throw HardwareMappingError(error);
     }
 
     // Map neuron model to dendrite and soma h/w units in this core.
@@ -186,6 +192,52 @@ void sanafe::Core::map_neuron(
     PipelineUnit *mapped_dendrite_hw =
             get_dendrite_hw(neuron_to_map.dendrite_hw_name);
     PipelineUnit *mapped_soma_hw = get_soma_hw(neuron_to_map.soma_hw_name);
+
+    size_t memory_charge = 0UL;
+    if (pipeline_config.memory_bits.has_value())
+    {
+        if (!mapped_soma_hw->neuron_bits.has_value())
+        {
+            const std::string error = "Core '" + name + "' (id " +
+                    std::to_string(id) +
+                    ") has memory_bits enabled, but soma '" +
+                    mapped_soma_hw->name + "' does not define neuron_bits.";
+            INFO("Error: %s\n", error.c_str());
+            throw HardwareMappingError(error);
+        }
+        memory_charge = mapped_soma_hw->neuron_bits.value();
+        if (pipeline_config.memory_mode == CoreMemoryMode::unified)
+        {
+            for (const std::string &synapse_hw_name :
+                    incoming_synapse_hw_names)
+            {
+                const size_t weight_bits =
+                        get_synapse_hw(synapse_hw_name)->weight_bits;
+                if (memory_charge >
+                        std::numeric_limits<size_t>::max() - weight_bits)
+                {
+                    throw HardwareMappingError(
+                            "Per-neuron memory charge overflow on core '" +
+                            name + "'.");
+                }
+                memory_charge += weight_bits;
+            }
+        }
+
+        const size_t budget = pipeline_config.memory_bits.value();
+        if (memory_charge > budget || memory_bits_used > budget - memory_charge)
+        {
+            const std::string error = "Core '" + name + "' (id " +
+                    std::to_string(id) + ") memory limit bound: budget=" +
+                    std::to_string(budget) + " bits, used=" +
+                    std::to_string(memory_bits_used) + " bits, charge=" +
+                    std::to_string(memory_charge) + " bits (mode=" +
+                    core_memory_mode_to_string(pipeline_config.memory_mode) +
+                    ").";
+            INFO("Error: %s\n", error.c_str());
+            throw HardwareMappingError(error);
+        }
+    }
 
     if (axon_out_hw.empty())
     {
@@ -213,6 +265,7 @@ void sanafe::Core::map_neuron(
     }
 
     mapped_neuron.set_attributes(neuron_to_map.model_attributes);
+    memory_bits_used += memory_charge;
 }
 
 void sanafe::Core::map_connection(const Connection &con,

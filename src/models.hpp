@@ -25,7 +25,6 @@
 
 namespace sanafe
 {
-constexpr int default_weight_bits = 8; // Based on real-world H/W e.g., Loihi
 constexpr int loihi_max_compartments{1024};
 
 class CurrentBasedSynapseModel : public SynapseUnit
@@ -51,8 +50,6 @@ public:
 
 private:
     std::vector<double> weights;
-    double min_synaptic_resolution{0.0};
-    int weight_bits{default_weight_bits};
 };
 
 class AccumulatorModel : public DendriteUnit

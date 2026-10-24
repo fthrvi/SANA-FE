@@ -130,10 +130,25 @@ struct TileConfiguration
 };
 
 constexpr size_t default_max_neurons = 1024; // The same as Loihi 1
+
+enum class CoreMemoryMode : uint8_t
+{
+    split,
+    unified
+};
+
+CoreMemoryMode parse_core_memory_mode(const std::string &mode);
+std::string core_memory_mode_to_string(CoreMemoryMode mode);
+size_t memory_limited_neurons_per_core(size_t memory_bits,
+        size_t max_neurons_supported, size_t neuron_bits,
+        size_t synapse_bits_per_neuron = 0UL);
+
 struct CorePipelineConfiguration
 {
     BufferPosition buffer_position{buffer_before_soma_unit};
     size_t max_neurons_supported{default_max_neurons};
+    std::optional<size_t> memory_bits{std::nullopt};
+    CoreMemoryMode memory_mode{CoreMemoryMode::split};
     bool log_energy{false};
 };
 

@@ -22,6 +22,8 @@
 
 namespace sanafe
 {
+constexpr size_t default_weight_bits = 8UL;
+
 enum HardwareBitfield : uint8_t
 {
     implements_invalid = 0U,
@@ -124,6 +126,8 @@ public:
     bool check_attribute(const std::string &attribute_name);
     std::vector<std::string> get_attributes() const;
     std::string get_attribute_help(const std::string &attribute_name) const;
+    double get_soma_access_energy() const;
+    double get_soma_update_energy() const;
 
     void check_implemented(bool check_implements_synapse, bool check_implements_dendrite, bool check_implements_soma) const;
     size_t add_neuron();
@@ -145,6 +149,11 @@ public:
     std::optional<double> default_latency_update{std::nullopt};
     std::optional<SomaEnergyMetrics> default_soma_energy_metrics;
     std::optional<SomaLatencyMetrics> default_soma_latency_metrics;
+    std::optional<size_t> neuron_bits{std::nullopt};
+    size_t weight_bits{default_weight_bits};
+    std::optional<size_t> n_update_ops{std::nullopt};
+    std::optional<double> energy_access_per_bit{std::nullopt};
+    std::optional<double> energy_update_per_op{std::nullopt};
     double energy{0.0};
     double latency{0.0};
 
@@ -192,6 +201,16 @@ public:
             {"energy_access_neuron", "(float) Energy cost for a soma to access a neuron (J)."},
             {"latency_access_neuron", "(float) Latency cost for a soma to access a neuron (s)."},
             {"energy_update_neuron", "(float) Energy cost for a soma to update (J)."},
+            {"energy_access_per_bit",
+                    "(float) Soma access energy per stored neuron bit (J)."},
+            {"energy_update_per_op",
+                    "(float) Soma update energy per operation (J)."},
+            {"neuron_bits",
+                    "(int) Stored bits charged for each neuron mapped to this "
+                    "soma."},
+            {"n_update_ops", "(int) Operations charged for each soma update."},
+            {"weight_bits",
+                    "(int) Stored bits charged for each synaptic weight."},
             {"latency_update_neuron", "(float) Energy cost for a soma to update (s)."},
             {"energy_spike_out", "(float) Energy cost for a soma to spike (J)."},
             {"latency_spike_out", "(float) Latency cost for a soma to spike (s)."},
@@ -229,6 +248,7 @@ private:
     void synapse_set_default_attributes();
     void dendrite_set_default_attributes();
     void soma_set_default_attributes();
+    void set_memory_energy_attributes();
 
     //long int simulation_time{0L};
 };
@@ -647,8 +667,7 @@ inline void sanafe::PipelineUnit::calculate_soma_default_energy_latency(
     }
     if (soma_energy_metrics_set)
     {
-        simulation_result.energy =
-                n.soma_hw->default_soma_energy_metrics->energy_access_neuron;
+        simulation_result.energy = n.soma_hw->get_soma_access_energy();
     }
 
     const bool soma_latency_metrics_set =
@@ -673,7 +692,7 @@ inline void sanafe::PipelineUnit::calculate_soma_default_energy_latency(
         if (soma_energy_metrics_set)
         {
             simulation_result.energy.value() +=
-                    n.soma_hw->default_soma_energy_metrics->energy_update_neuron;
+                    n.soma_hw->get_soma_update_energy();
         }
         if (soma_latency_metrics_set)
         {

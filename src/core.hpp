@@ -97,9 +97,11 @@ public:
     size_t parent_tile_id;
     int message_count{0};
     bool log_energy{false};
+    size_t memory_bits_used{0UL};
 
     explicit Core(const CoreConfiguration &config);
-    void map_neuron(const Neuron &n, size_t neuron_id);
+    void map_neuron(const Neuron &n, size_t neuron_id,
+            const std::vector<std::string> &incoming_synapse_hw_names = {});
     void map_connection(const Connection &con, MappedNeuron &pre_neuron, MappedNeuron &post_neuron, std::string synapse_hw_name);
     AxonInUnit &create_axon_in(const AxonInConfiguration &config);
     PipelineUnit &create_pipeline_unit(const PipelineUnitConfiguration &config);

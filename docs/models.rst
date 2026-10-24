@@ -26,6 +26,8 @@ update scheduling, and apply equally to built-in and plugin models.
      - (str) Unique name of the dendrite H/W unit.
    * - ``energy_access_neuron``
      - (float) Energy cost for a soma to access a neuron (J).
+   * - ``energy_access_per_bit``
+     - (float) Optional soma access energy per stored neuron bit (J).
    * - ``energy_message_in``
      - (float) Energy cost of receiving a spike message (J).
    * - ``energy_message_out``
@@ -38,6 +40,8 @@ update scheduling, and apply equally to built-in and plugin models.
      - (float) Energy cost of updating a dendrite (s)
    * - ``energy_update_neuron``
      - (float) Energy cost for a soma to update (J).
+   * - ``energy_update_per_op``
+     - (float) Optional soma update energy per operation (J).
    * - ``force_update``
      - (bool) Force updates every time-step.
    * - ``latency_access_neuron``
@@ -56,12 +60,18 @@ update scheduling, and apply equally to built-in and plugin models.
      - (float) Energy cost for a soma to update (s).
    * - ``model``
      - (str) Unique model name, either built-in or plugin.
+   * - ``n_update_ops``
+     - (int) Operations charged for each soma update.
+   * - ``neuron_bits``
+     - (int) Stored bits charged for each neuron mapped to this soma.
    * - ``plugin``
      - (str) Plug-in library path.
    * - ``soma_hw_name``
      - (str) Unique name of the soma H/W unit.
    * - ``synapse_hw_name``
      - (str) Unique name of the synapse H/W unit.
+   * - ``weight_bits``
+     - (int) Stored bits charged for each synaptic weight.
 
 
 accumulator
@@ -203,5 +213,4 @@ truenorth
      - (float) The potential at which a reverse spike is triggered.
    * - ``threshold``
      - (float) The potential at which a spike is triggered.
-
 

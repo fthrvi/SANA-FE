@@ -58,8 +58,6 @@ void sanafe::CurrentBasedSynapseModel::set_attribute_edge(
                 static_cast<double>(param));
         weights.at(synapse_address) = static_cast<double>(param);
     }
-
-    min_synaptic_resolution = (1.0 / weight_bits);
 }
 
 void sanafe::CurrentBasedSynapseModel::reset()

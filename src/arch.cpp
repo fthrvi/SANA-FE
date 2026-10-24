@@ -13,6 +13,7 @@
 #include <functional> // For std::reference_wrapper
 #include <iostream>
 #include <iterator>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -24,6 +25,47 @@
 #include "arch.hpp"
 #include "print.hpp"
 #include "yaml_arch.hpp"
+
+sanafe::CoreMemoryMode sanafe::parse_core_memory_mode(const std::string &mode)
+{
+    if (mode == "split")
+    {
+        return CoreMemoryMode::split;
+    }
+    if (mode == "unified")
+    {
+        return CoreMemoryMode::unified;
+    }
+    throw std::invalid_argument(
+            "memory_mode must be either 'split' or 'unified'");
+}
+
+std::string sanafe::core_memory_mode_to_string(const CoreMemoryMode mode)
+{
+    return mode == CoreMemoryMode::split ? "split" : "unified";
+}
+
+size_t sanafe::memory_limited_neurons_per_core(const size_t memory_bits,
+        const size_t max_neurons_supported, const size_t neuron_bits,
+        const size_t synapse_bits_per_neuron)
+{
+    if (memory_bits == 0UL)
+    {
+        throw std::invalid_argument("memory_bits must be greater than zero");
+    }
+    if (neuron_bits == 0UL && synapse_bits_per_neuron == 0UL)
+    {
+        throw std::invalid_argument(
+                "per-neuron memory charge must be greater than zero");
+    }
+    if (neuron_bits >
+            std::numeric_limits<size_t>::max() - synapse_bits_per_neuron)
+    {
+        throw std::overflow_error("per-neuron memory charge overflow");
+    }
+    const size_t charge = neuron_bits + synapse_bits_per_neuron;
+    return std::min(max_neurons_supported, memory_bits / charge);
+}
 
 sanafe::Architecture::Architecture(
         std::string name, const NetworkOnChipConfiguration &noc)

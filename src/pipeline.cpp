@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <variant>
 
 #include "arch.hpp"
 #include "mapped.hpp"
@@ -164,6 +165,32 @@ std::string sanafe::PipelineUnit::get_attribute_help(
     return help;
 }
 
+double sanafe::PipelineUnit::get_soma_access_energy() const
+{
+    if (energy_access_per_bit.has_value())
+    {
+        return neuron_bits.value() * energy_access_per_bit.value();
+    }
+    if (default_soma_energy_metrics.has_value())
+    {
+        return default_soma_energy_metrics->energy_access_neuron;
+    }
+    throw std::logic_error("Soma access energy is not configured");
+}
+
+double sanafe::PipelineUnit::get_soma_update_energy() const
+{
+    if (energy_update_per_op.has_value())
+    {
+        return n_update_ops.value() * energy_update_per_op.value();
+    }
+    if (default_soma_energy_metrics.has_value())
+    {
+        return default_soma_energy_metrics->energy_update_neuron;
+    }
+    throw std::logic_error("Soma update energy is not configured");
+}
+
 void sanafe::PipelineUnit::set_attributes_hw(
         std::string unit_name, const ModelInfo &model_info)
 {
@@ -174,6 +201,7 @@ void sanafe::PipelineUnit::set_attributes_hw(
     log_latency = model_info.log_latency;
     update_every_timestep = model_info.update_every_timestep;
 
+    set_memory_energy_attributes();
     synapse_set_default_attributes();
     dendrite_set_default_attributes();
     soma_set_default_attributes();
@@ -187,6 +215,69 @@ void sanafe::PipelineUnit::set_attributes_hw(
     {
         check_attribute(key);
         set_attribute_hw(key, attribute);
+    }
+}
+
+void sanafe::PipelineUnit::set_memory_energy_attributes()
+{
+    auto parse_size = [this](const std::string &name, const bool allow_zero)
+            -> std::optional<size_t> {
+        const auto attribute = model_attributes.find(name);
+        if (attribute == model_attributes.end())
+        {
+            return std::nullopt;
+        }
+        int value = 0;
+        try
+        {
+            value = static_cast<int>(attribute->second);
+        }
+        catch (const std::bad_variant_access &)
+        {
+            throw std::invalid_argument(name + " must be an integer");
+        }
+        if (value < 0 || (!allow_zero && value == 0))
+        {
+            throw std::invalid_argument(name +
+                    (allow_zero ? " must be non-negative" :
+                                  " must be greater than zero"));
+        }
+        return static_cast<size_t>(value);
+    };
+    auto parse_energy = [this](const std::string &name)
+            -> std::optional<double> {
+        const auto attribute = model_attributes.find(name);
+        if (attribute == model_attributes.end())
+        {
+            return std::nullopt;
+        }
+        const double value = static_cast<double>(attribute->second);
+        if (value < 0.0)
+        {
+            throw std::invalid_argument(name + " must be non-negative");
+        }
+        return value;
+    };
+
+    neuron_bits = parse_size("neuron_bits", true);
+    n_update_ops = parse_size("n_update_ops", true);
+    const auto parsed_weight_bits = parse_size("weight_bits", false);
+    if (parsed_weight_bits.has_value())
+    {
+        weight_bits = parsed_weight_bits.value();
+    }
+    energy_access_per_bit = parse_energy("energy_access_per_bit");
+    energy_update_per_op = parse_energy("energy_update_per_op");
+
+    if (energy_access_per_bit.has_value() && !neuron_bits.has_value())
+    {
+        throw std::invalid_argument(
+                "energy_access_per_bit requires neuron_bits");
+    }
+    if (energy_update_per_op.has_value() && !n_update_ops.has_value())
+    {
+        throw std::invalid_argument(
+                "energy_update_per_op requires n_update_ops");
     }
 }
 

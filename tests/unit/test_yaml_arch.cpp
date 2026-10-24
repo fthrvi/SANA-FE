@@ -90,6 +90,26 @@ attributes:
             sanafe::YamlDescriptionParsingError);
 }
 
+TEST(YamlArchTest, ParseMemoryAwareCoreAttributes)
+{
+    const std::string yaml = R"(
+attributes:
+  buffer_position: soma
+  max_neurons_supported: 1024
+  memory_bits: 1572864
+  memory_mode: unified
+)";
+    ryml::EventHandlerTree event_handler = {};
+    ryml::Parser parser(&event_handler, ryml::ParserOptions().locations(true));
+    ryml::Tree tree = parse_yaml_snippet(yaml, parser);
+
+    const auto result = sanafe::description_parse_core_pipeline_yaml(
+            parser, tree["attributes"]);
+    ASSERT_TRUE(result.memory_bits.has_value());
+    EXPECT_EQ(result.memory_bits.value(), 1572864UL);
+    EXPECT_EQ(result.memory_mode, sanafe::CoreMemoryMode::unified);
+}
+
 TEST(YamlArchTest, ParseProcessingUnitAttributesWithPlugin)
 {
     const std::string yaml = R"(

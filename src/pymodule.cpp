@@ -414,7 +414,8 @@ std::unique_ptr<sanafe::TileConfiguration> pyconstruct_tile(std::string name,
 std::unique_ptr<sanafe::CoreConfiguration> pyconstruct_core(std::string name,
         size_t parent_tile_id, size_t offset_within_tile, size_t core_id,
         const std::string &buffer_position, bool buffer_inside_unit,
-        size_t max_neurons_supported, bool log_energy)
+        size_t max_neurons_supported, bool log_energy,
+        std::optional<size_t> memory_bits, const std::string &memory_mode)
 {
     sanafe::CorePipelineConfiguration pipeline_config{};
 
@@ -422,6 +423,12 @@ std::unique_ptr<sanafe::CoreConfiguration> pyconstruct_core(std::string name,
             buffer_position, buffer_inside_unit);
     pipeline_config.max_neurons_supported = max_neurons_supported;
     pipeline_config.log_energy = log_energy;
+    pipeline_config.memory_bits = memory_bits;
+    pipeline_config.memory_mode = sanafe::parse_core_memory_mode(memory_mode);
+    if (memory_bits.has_value() && memory_bits.value() == 0UL)
+    {
+        throw std::invalid_argument("memory_bits must be greater than zero");
+    }
 
     sanafe::CoreAddress core_address{};
     core_address.parent_tile_id = parent_tile_id;
@@ -1281,13 +1288,28 @@ PYBIND11_MODULE(sanafecpp, m)
                     pybind11::arg("buffer_inside_unit") = false,
                     pybind11::arg("max_neurons_supported") =
                             sanafe::default_max_neurons,
-                    pybind11::arg("log_energy") = false)
+                    pybind11::arg("log_energy") = false,
+                    pybind11::arg("memory_bits") = pybind11::none(),
+                    pybind11::arg("memory_mode") = "split")
             .def("__repr__", &pycore_config_repr)
             .def_readonly("name", &sanafe::CoreConfiguration::name)
             .def_readonly("axon_in", &sanafe::CoreConfiguration::axon_in)
             .def_readonly(
                     "pipeline_hw", &sanafe::CoreConfiguration::pipeline_hw)
-            .def_readonly("axon_out", &sanafe::CoreConfiguration::axon_out);
+            .def_readonly("axon_out", &sanafe::CoreConfiguration::axon_out)
+            .def_property_readonly("max_neurons_supported",
+                    [](const sanafe::CoreConfiguration &self) {
+                        return self.pipeline.max_neurons_supported;
+                    })
+            .def_property_readonly("memory_bits",
+                    [](const sanafe::CoreConfiguration &self) {
+                        return self.pipeline.memory_bits;
+                    })
+            .def_property_readonly("memory_mode",
+                    [](const sanafe::CoreConfiguration &self) {
+                        return sanafe::core_memory_mode_to_string(
+                                self.pipeline.memory_mode);
+                    });
     // Various core components
     pybind11::class_<sanafe::AxonInPowerMetrics>(m, "AxonInPowerMetrics")
             .def_readonly("energy_message_in",

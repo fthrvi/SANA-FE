@@ -272,6 +272,14 @@ class TestArchitectureComponents(unittest.TestCase):
         self.assertGreaterEqual(len(arch.tiles[0].cores), 1)
         self.assertIsInstance(repr(arch), str)
 
+    def test_memory_aware_core_attributes(self):
+        core = sanafe.Core(
+            "memory_core", 0, 0, 0,
+            memory_bits=1_572_864, memory_mode="unified")
+        self.assertEqual(core.max_neurons_supported, 1024)
+        self.assertEqual(core.memory_bits, 1_572_864)
+        self.assertEqual(core.memory_mode, "unified")
+
 
 # --------------------------------------------------------------------------
 # NeuronAddress pickling

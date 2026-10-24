@@ -345,6 +345,36 @@ sanafe::CorePipelineConfiguration sanafe::description_parse_core_pipeline_yaml(
     pipeline_config.max_neurons_supported = yaml_required_field<int>(
             parser, attributes, "max_neurons_supported");
 
+    const auto memory_bits =
+            yaml_optional_field<int>(attributes, "memory_bits");
+    if (memory_bits.has_value())
+    {
+        if (memory_bits.value() <= 0)
+        {
+            throw YamlDescriptionParsingError(
+                    "memory_bits must be greater than zero", parser,
+                    attributes.find_child("memory_bits"));
+        }
+        pipeline_config.memory_bits =
+                static_cast<size_t>(memory_bits.value());
+    }
+
+    const auto memory_mode =
+            yaml_optional_field<std::string>(attributes, "memory_mode");
+    if (memory_mode.has_value())
+    {
+        try
+        {
+            pipeline_config.memory_mode =
+                    parse_core_memory_mode(memory_mode.value());
+        }
+        catch (const std::invalid_argument &error)
+        {
+            throw YamlDescriptionParsingError(error.what(), parser,
+                    attributes.find_child("memory_mode"));
+        }
+    }
+
     return pipeline_config;
 }
 
