@@ -380,6 +380,7 @@ public:
                 {"state_bits", "Signed fixed-point state width."},
                 {"param_bits", "Signed fixed-point parameter width."},
                 {"state_int_bits", "State magnitude bits."},
+                {"drive_int_bits", "Summed-input/drive magnitude bits."},
                 {"decay_int_bits", "Alpha/beta magnitude bits."},
                 {"coupling_int_bits", "Coupling-a magnitude bits."},
                 {"gain_int_bits", "Gain-b magnitude bits."},
@@ -402,7 +403,9 @@ public:
         }
         else if (attribute_name == "state_bits")
         {
-            state_format_.configure_width(static_cast<int>(param));
+            const int bits = static_cast<int>(param);
+            state_format_.configure_width(bits);
+            drive_format_.configure_width(bits);
         }
         else if (attribute_name == "param_bits")
         {
@@ -416,6 +419,11 @@ public:
         {
             state_format_.configure(
                     state_format_.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "drive_int_bits")
+        {
+            drive_format_.configure(
+                    drive_format_.bits, static_cast<int>(param));
         }
         else if (attribute_name == "decay_int_bits")
         {
@@ -543,6 +551,8 @@ private:
     std::string arithmetic_{"double"};
     FixedFormat state_format_{32, 8, 23, 1LL << 23,
             -(1LL << 31), (1LL << 31) - 1LL};
+    FixedFormat drive_format_{32, 8, 23, 1LL << 23,
+            -(1LL << 31), (1LL << 31) - 1LL};
     FixedFormat decay_format_{24, 0, 23, 1LL << 23,
             -(1LL << 23), (1LL << 23) - 1LL};
     FixedFormat coupling_format_{24, 1, 22, 1LL << 22,
@@ -606,11 +616,12 @@ private:
                 parameter * state, format.scale), &counter);
     }
 
-    int64_t parameter_to_state(const int64_t parameter,
-            const FixedFormat &format, uint64_t &counter) const
+    int64_t convert_format(const int64_t value,
+            const FixedFormat &source, const FixedFormat &target,
+            uint64_t &counter) const
     {
-        return state_format_.saturate(round_divide_away_from_zero(
-                parameter * state_format_.scale, format.scale), &counter);
+        return target.saturate(round_divide_away_from_zero(
+                value * target.scale, source.scale), &counter);
     }
 
     bool update_fixed(Neuron &neuron, const double input) const
@@ -619,11 +630,13 @@ private:
         const int64_t reset = mutation_drop_reset_ || !neuron.spike ?
                 0LL : state_format_.scale;
         const int64_t input_fixed =
-                state_format_.quantize(input, &counter);
-        const int64_t bias_state = parameter_to_state(
-                neuron.bias_fixed, bias_format_, counter);
-        const int64_t drive = state_format_.saturate(
-                input_fixed + bias_state, &counter);
+                drive_format_.quantize(input, &counter);
+        const int64_t bias_drive = convert_format(
+                neuron.bias_fixed, bias_format_, drive_format_, counter);
+        const int64_t drive = drive_format_.saturate(
+                input_fixed + bias_drive, &counter);
+        const int64_t drive_state = convert_format(
+                drive, drive_format_, state_format_, counter);
 
         const int64_t w_beta = multiply_param_state(
                 neuron.beta_fixed, neuron.w_fixed, decay_format_, counter);
@@ -638,7 +651,7 @@ private:
         const int64_t u_reset = state_format_.saturate(
                 neuron.u_fixed - reset, &counter);
         const int64_t drive_minus_w = state_format_.saturate(
-                drive - next_w, &counter);
+                drive_state - next_w, &counter);
         const int64_t u_decay = multiply_param_state(
                 neuron.alpha_fixed, u_reset, decay_format_, counter);
         const int64_t one_minus_alpha =

@@ -34,6 +34,8 @@ from reference import (
     ROOT,
     SHDDataset,
     SHD_TEST,
+    require_checkpoint_run_json,
+    saturation_counts_by_class,
     spike_classification_metrics,
 )
 
@@ -63,12 +65,16 @@ def add_confusion(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--run-json", type=Path)
     parser.add_argument("--samples", type=int, default=100)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
+    parser.add_argument("--format", choices=("auto", "manual"))
+    parser.add_argument("--calibration-samples", type=int, default=64)
     parser.add_argument("--state-bits", type=int, default=32)
     parser.add_argument("--param-bits", type=int, default=24)
     parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
+    parser.add_argument("--drive-int-bits", type=int)
     parser.add_argument("--decay-int-bits", type=int, default=DEFAULT_DECAY_INT_BITS)
     parser.add_argument("--coupling-int-bits", type=int, default=DEFAULT_COUPLING_INT_BITS)
     parser.add_argument("--gain-int-bits", type=int, default=DEFAULT_GAIN_INT_BITS)
@@ -90,6 +96,7 @@ def main() -> None:
 
     torch.set_default_dtype(torch.float64)
     started = time.perf_counter()
+    run_json = require_checkpoint_run_json(args.checkpoint, args.run_json)
     model = AdLIFReference(args.checkpoint)
     dataset = SHDDataset(SHD_TEST)
     indices = list(range(args.start, min(args.start + args.samples, len(dataset))))
@@ -102,25 +109,40 @@ def main() -> None:
     arch_path = result_dir / (
         f"adlif_arch_{args.mode}_s{args.state_bits}_p{args.param_bits}{mutation_tag}.yaml"
     )
-    config = FixedPointConfig(
-        state_bits=args.state_bits,
-        param_bits=args.param_bits,
-        state_int_bits=args.state_int_bits,
-        decay_int_bits=args.decay_int_bits,
-        coupling_int_bits=args.coupling_int_bits,
-        gain_int_bits=args.gain_int_bits,
-        bias_int_bits=args.bias_int_bits,
+    format_mode = args.format or (
+        "auto" if args.checkpoint is not None and args.mode == "fixed" else "manual"
     )
+    auto_format_report = None
+    if format_mode == "auto":
+        if args.mode != "fixed":
+            raise ValueError("--format auto is only meaningful with --mode fixed")
+        config, auto_format_report = model.auto_fixed_point_config(
+            calibration_samples=args.calibration_samples,
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+        )
+    else:
+        config = FixedPointConfig(
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            state_int_bits=args.state_int_bits,
+            drive_int_bits=args.drive_int_bits,
+            decay_int_bits=args.decay_int_bits,
+            coupling_int_bits=args.coupling_int_bits,
+            gain_int_bits=args.gain_int_bits,
+            bias_int_bits=args.bias_int_bits,
+        )
     write_architecture(
         arch_path,
         args.mode,
         args.state_bits,
         args.param_bits,
-        args.state_int_bits,
-        args.decay_int_bits,
-        args.coupling_int_bits,
-        args.gain_int_bits,
-        args.bias_int_bits,
+        config.state_int_bits,
+        config.drive_int_bits,
+        config.decay_int_bits,
+        config.coupling_int_bits,
+        config.gain_int_bits,
+        config.bias_int_bits,
         args.mutation_drop_reset,
     )
     arch = sanafe.load_arch(str(arch_path))
@@ -239,9 +261,12 @@ def main() -> None:
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),
         "model": model.metadata(),
+        "run_json": str(run_json) if run_json is not None else None,
         "mode": args.mode,
+        "format_mode": format_mode,
         "mutation_drop_reset": args.mutation_drop_reset,
         "fixed_config": config.as_dict(),
+        "auto_format": auto_format_report,
         "sample_start": args.start,
         "sample_count": len(indices),
         "layer_agreement": [
@@ -294,6 +319,7 @@ def main() -> None:
             ),
         },
         "saturation_counts": dict(fixed_stats),
+        "saturation_counts_by_class": saturation_counts_by_class(fixed_stats),
         "timings_seconds": {
             "network_build_and_map": build_seconds,
             "reference": reference_seconds,

@@ -3,9 +3,11 @@
 ## Outcome
 
 The full offline SANA-FE build completed and the requested simulator gates ran
-on CPU. G0, both disjoint G2 sets, G3a, and all three G4 mutations pass. G3b
-and G3c remain **PENDING-TRAINED**: they were not loosened or relabeled based
-on the unstable seeded random initialization.
+on CPU. G0, both disjoint G2 sets, random-model G3a, and all G4 mutations pass.
+As of 2026-10-24 there is no `adLIF-N512-s9*` directory under
+`<icons-archive>/runs/`; therefore trained-model G3a, G3b, and
+G3c remain **PENDING-TRAINED**. The archive has trained LIF/SiLIF/CSiLIF runs,
+but substituting another neuron type would not be valid evidence for adLIF.
 
 The later `icons/SPEC-GATEFIX.md` positive-class review is also implemented.
 Every spike comparison now reports per-layer precision, recall, F1, Jaccard,
@@ -18,10 +20,38 @@ The complete machine-readable simulator evidence is in
 report, including every offending neuron and its exported `a`/`b`, is in
 `icons/adlif/results/state_magnitude_report.json`.
 
-The JSON simulator runs record Git SHA `a967b02` because the reports were
-generated from the working tree before this results/guard/metric commit. The
-reported simulator arithmetic is unchanged by the Python-only gate additions;
-the exact report-producing code and JSON are committed together here.
+The committed JSON simulator runs are retained historical random-model evidence
+and record Git SHA `a967b02`. AUTORANGE did not overwrite or relabel them. A
+post-change one-sample fixed run reproduced exact plug-in/reference agreement
+(`256,000/256,000` hidden decisions and `1/1` argmax); its temporary report was
+used only as a regression check because it is not a substitute for the
+100-sample historical random run or the missing trained run.
+
+## AUTORANGE implementation and validation
+
+`--format auto` is now the default whenever a trained checkpoint is supplied
+to a fixed-mode export, plug-in/reference comparison, or fixed-width sweep.
+Manual format remains the default only for the labelled seeded random model.
+Auto selection performs a deterministic pass over the first 64 SHD **TRAIN**
+samples (configurable upward, never below 64) and records:
+
+- raw checkpoint and effective clamped decay/coupling/gain maxima;
+- folded-bias maxima;
+- summed affine input and input-plus-bias drive maxima;
+- membrane `u` and adaptation `w` maxima;
+- the chosen signed Q format for state, drive, decay, coupling, gain, and bias.
+
+For each class, magnitude bits (excluding sign) are
+`max(0, ceil(log2(max_abs)) + 1)`. The final `+1` is the headroom bit; the
+format report states the sign bit and remaining fractional bits explicitly.
+G3c preserves these integer bits exactly and varies only total state/parameter
+width. Every sweep point reports detailed and per-class saturation counts.
+
+A stable synthetic-checkpoint exercise (random model with hidden `a=0`) ran
+the full 64-sample TRAIN calibration and chose state Q4.27 from maximum
+`5.264772635780922`, drive Q5.26 from `15.32472444822309`, decay Q1.22,
+coupling Q0.23, gain Q2.21, and bias Q2.21. This is implementation evidence,
+not trained-model G3 evidence.
 
 ## Full offline build
 
@@ -92,6 +122,24 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   --readout-check --samples 20
 ```
 
+### Synthetic checkpoint clamp mutation check — PASS
+
+The check writes one temporary checkpoint whose four disjoint neuron groups
+contain out-of-range `alpha=-0.5`, `beta=1.5`, `a=3.0`, and `b=5.0`. The
+unmodified reference matches the pinned original `adLIFLayer`, which performs
+the clamps internally. It then removes each reference clamp independently;
+every removal must change spikes.
+
+```bash
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  python icons/adlif/reference.py \
+  --clamp-check
+```
+
+Observed on two synthetic 40-step traces: baseline `0` mismatches; clamp-drop
+mismatches were alpha `3,840`, beta `256`, a `512`, and b `768`. The automated
+test fails if the baseline differs or any mutation produces zero mismatches.
+
 ## G2 — PASS: two disjoint 100-sample sets
 
 Commands:
@@ -125,7 +173,7 @@ percentages; precision/recall/F1/Jaccard are fractions):
 | 100–199 | 0 | 1.0 | 1.0 | 1.0 | 1.0 | 11.658930% | 88.341070% |
 | 100–199 | 1 | 1.0 | 1.0 | 1.0 | 1.0 | 10.345086% | 89.654914% |
 
-## G3a — PASS: fixed plug-in equals fixed reference
+## G3a random model — PASS: fixed plug-in equals fixed reference
 
 Command:
 
@@ -165,6 +213,9 @@ Fixed versus double, per layer (new positive-class diagnostic):
 The first two figures establish G3a. The latter figures do not meet G3b and
 are not treated as evidence against the format: this seeded, untrained network
 is dynamically unstable.
+
+Trained-model G3a is **PENDING-TRAINED** because no matching adLIF checkpoint
+exists in the archive. Its exact command is included below with G3b/G3c.
 
 ## Seeded random-init instability — finding
 
@@ -239,6 +290,11 @@ The full-test state-bit and parameter-bit monotonicity sweep remains pending
 the same trained checkpoint. The earlier 30-sample random-init sweep is only a
 historical instability diagnostic and is not a G3c result.
 
+The monotonicity gate now uses each layer's Jaccard and readout argmax
+agreement, not aggregate hidden agreement. A `0.001` absolute fraction
+tolerance (0.1 percentage point) permits sampling noise; all four series
+(state/parameter by Jaccard/argmax) must be nondecreasing within that tolerance.
+
 ## G4 — PASS: both width knobs and one equation term are caught
 
 Commands:
@@ -312,18 +368,37 @@ Observed: `1 passed in 32.47s` (under the two-minute limit).
   state tensors to zero. Any training-run `test_acc` using random state is not
   the same inference contract and is reported separately.
 
-## Exact CARC checkpoint rerun for G3b/G3c
+## Exact trained adLIF commands for G3a/G3b/G3c
 
-When CARC provides the trained checkpoint, this one line runs the unchanged
-generous-format G3b endpoint and both full-test G3c sweeps (and first performs
-the checkpoint stability preflight). It also reads the sibling `run.json`,
-reports full-test float64 zero-init accuracy beside its `test_acc`, explains
-their percentage-point delta through the initialization contracts above, and
-checks the pinned original readout on 20 samples:
+The glob below matches the actual CARC naming convention and selects the newest
+matching checkpoint. It currently matches nothing, which is why all trained
+adLIF gates are pending. The sibling `run.json` is required and is checked
+before the model checkpoint is loaded.
 
 ```bash
-env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= python icons/adlif/fixed_sweep.py --checkpoint <icons-archive>/runs/adLIF-N512-s9/checkpoints/best_model.pth --batch-size 64 --report icons/adlif/results/fixed_sweep_trained_report.json
+checkpoint=$(ls -1t \
+  <icons-archive>/runs/adLIF-N512-s9*/checkpoints/best_model.pth \
+  | head -n 1)
+test -n "$checkpoint"
+
+# Trained G3a: plug-in versus independently computed fixed reference.
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  python icons/adlif/spike_match.py \
+  --checkpoint "$checkpoint" --mode fixed --format auto \
+  --calibration-samples 64 --start 0 --samples 100 \
+  --report icons/adlif/results/spike_match_trained_report.json
+
+# Trained G3b generous endpoint and full-test G3c state/parameter sweeps.
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  python icons/adlif/fixed_sweep.py \
+  --checkpoint "$checkpoint" --format auto --calibration-samples 64 \
+  --batch-size 64 \
+  --report icons/adlif/results/fixed_sweep_trained_report.json
 ```
 
-Do not mark G3b or G3c complete unless that command passes the existing
-`>=99.5%` G3b threshold and the existing monotonicity assertions.
+The trained sweep report records `best_valid_epoch` from `run.json`, the
+checkpoint path, all measured maxima and chosen formats, full-test float64
+zero-init accuracy beside training `test_acc`, and its initialization-contract
+delta. Do not mark G3b or G3c complete unless the command passes the unchanged
+`>=99.5%` hidden-agreement and per-layer Jaccard `>=0.99` G3b thresholds plus
+all Jaccard/argmax monotonicity assertions.

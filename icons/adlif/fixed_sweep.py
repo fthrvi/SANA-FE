@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 import torch
@@ -20,12 +21,15 @@ from reference import (
     ROOT,
     SHDDataset,
     SHD_TEST,
+    require_checkpoint_run_json,
+    saturation_counts_by_class,
     spike_classification_metrics,
 )
 
 
 G3B_MIN_HIDDEN_AGREEMENT_PERCENT = 99.5
 G3B_MIN_LAYER_JACCARD = 0.99
+MONOTONIC_ABSOLUTE_TOLERANCE = 0.001
 
 
 def add_confusion(
@@ -39,7 +43,7 @@ def add_confusion(
     accumulator["true_negative"] += int((~expected_spike & ~observed_spike).sum())
 
 
-def load_training_test_accuracy(path: Path) -> tuple[float, float]:
+def load_training_metadata(path: Path) -> dict[str, object]:
     data = json.loads(path.read_text(encoding="utf-8"))
     matches: list[float] = []
 
@@ -61,24 +65,41 @@ def load_training_test_accuracy(path: Path) -> tuple[float, float]:
         )
     raw = matches[0]
     percent = 100.0 * raw if 0.0 <= raw <= 1.0 else raw
-    return raw, percent
+    epoch = data.get("best_valid_epoch") if isinstance(data, dict) else None
+    if not isinstance(epoch, int):
+        epoch = None
+    return {
+        "run_json": str(path),
+        "training_run_test_acc_raw": raw,
+        "training_run_test_acc_percent": percent,
+        "checkpoint_epoch": epoch,
+    }
 
 
-def sweep_configs() -> list[tuple[str, FixedPointConfig]]:
+def sweep_configs(
+    base: FixedPointConfig, *, keep_integer_bits: bool
+) -> list[tuple[str, FixedPointConfig]]:
     configs = []
     for bits in (8, 12, 16, 24, 32):
+        state_int_bits = (
+            base.state_int_bits if keep_integer_bits else min(base.state_int_bits, bits - 1)
+        )
+        drive_int_bits = (
+            base.drive_int_bits if keep_integer_bits else min(base.drive_int_bits, bits - 1)
+        )
         configs.append(
             (
                 f"state_{bits}",
-                FixedPointConfig(
+                replace(
+                    base,
                     state_bits=bits,
-                    param_bits=24,
-                    state_int_bits=min(8, bits - 1),
+                    state_int_bits=state_int_bits,
+                    drive_int_bits=drive_int_bits,
                 ),
             )
         )
     for bits in (6, 8, 12, 16, 24):
-        configs.append((f"param_{bits}", FixedPointConfig(param_bits=bits)))
+        configs.append((f"param_{bits}", replace(base, param_bits=bits)))
     return configs
 
 
@@ -86,6 +107,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--run-json", type=Path)
+    parser.add_argument("--format", choices=("auto", "manual"))
+    parser.add_argument("--calibration-samples", type=int, default=64)
     parser.add_argument("--samples", type=int)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--batch-size", type=int, default=64)
@@ -98,28 +121,36 @@ def main() -> None:
     if args.start < 0 or args.batch_size <= 0:
         raise ValueError("start must be nonnegative and batch size positive")
 
+    trained_gate = None
+    if args.checkpoint is not None:
+        run_json = require_checkpoint_run_json(args.checkpoint, args.run_json)
+        assert run_json is not None
+        trained_gate = load_training_metadata(run_json)
+
     torch.set_default_dtype(torch.float64)
     model = AdLIFReference(args.checkpoint)
     dataset = SHDDataset(SHD_TEST)
-    trained_gate = None
-    if args.checkpoint is not None:
-        run_json = args.run_json or args.checkpoint.parent.parent / "run.json"
-        run_test_acc_raw, run_test_acc_percent = load_training_test_accuracy(
-            run_json
+    if trained_gate is not None:
+        trained_gate["original_class_zero_init_readout"] = (
+            model.original_readout_check(dataset, samples=20)
         )
-        trained_gate = {
-            "run_json": str(run_json),
-            "training_run_test_acc_raw": run_test_acc_raw,
-            "training_run_test_acc_percent": run_test_acc_percent,
-            "original_class_zero_init_readout": model.original_readout_check(
-                dataset, samples=20
-            ),
-        }
     stop = len(dataset) if args.samples is None else args.start + args.samples
     if stop > len(dataset) or stop <= args.start:
         raise ValueError("invalid sample range")
 
-    configs = sweep_configs()
+    format_mode = args.format or (
+        "auto" if args.checkpoint is not None else "manual"
+    )
+    if format_mode == "auto":
+        base_config, auto_format_report = model.auto_fixed_point_config(
+            calibration_samples=args.calibration_samples
+        )
+    else:
+        base_config = FixedPointConfig()
+        auto_format_report = None
+    configs = sweep_configs(
+        base_config, keep_integer_bits=format_mode == "auto"
+    )
     accumulators = {
         name: {
             "correct": 0,
@@ -218,23 +249,53 @@ def main() -> None:
             * accumulator["argmax_matches"]
             / total,
             "saturation_counts": dict(accumulator["stats"]),
+            "saturation_counts_by_class": saturation_counts_by_class(
+                accumulator["stats"]
+            ),
         }
 
-    state_values = [
-        results[f"state_{bits}"]["hidden_agreement_vs_double_percent"]
-        for bits in (8, 12, 16, 24, 32)
-    ]
-    param_values = [
-        results[f"param_{bits}"]["hidden_agreement_vs_double_percent"]
-        for bits in (6, 8, 12, 16, 24)
-    ]
+    state_bits = (8, 12, 16, 24, 32)
+    param_bits = (6, 8, 12, 16, 24)
+
+    def metric_series(prefix: str, widths: tuple[int, ...], layer: int) -> list[float]:
+        return [
+            results[f"{prefix}_{bits}"]["layer_spike_metrics_vs_double"][layer][
+                "jaccard"
+            ]
+            for bits in widths
+        ]
+
+    def argmax_series(prefix: str, widths: tuple[int, ...]) -> list[float]:
+        return [
+            results[f"{prefix}_{bits}"]["argmax_agreement_vs_double_percent"]
+            / 100.0
+            for bits in widths
+        ]
+
+    def nondecreasing(values: list[float]) -> bool:
+        return all(
+            left <= right + MONOTONIC_ABSOLUTE_TOLERANCE
+            for left, right in zip(values, values[1:])
+        )
+
+    state_jaccard = [metric_series("state", state_bits, layer) for layer in range(2)]
+    param_jaccard = [metric_series("param", param_bits, layer) for layer in range(2)]
+    state_argmax = argmax_series("state", state_bits)
+    param_argmax = argmax_series("param", param_bits)
     monotone = {
-        "state_hidden_agreement": all(
-            a <= b for a, b in zip(state_values, state_values[1:])
-        ),
-        "param_hidden_agreement": all(
-            a <= b for a, b in zip(param_values, param_values[1:])
-        ),
+        "absolute_fraction_tolerance": MONOTONIC_ABSOLUTE_TOLERANCE,
+        "state_layer_jaccard": all(nondecreasing(values) for values in state_jaccard),
+        "state_argmax": nondecreasing(state_argmax),
+        "param_layer_jaccard": all(nondecreasing(values) for values in param_jaccard),
+        "param_argmax": nondecreasing(param_argmax),
+        "observed": {
+            "state_widths": state_bits,
+            "state_layer_jaccard": state_jaccard,
+            "state_argmax_agreement": state_argmax,
+            "param_widths": param_bits,
+            "param_layer_jaccard": param_jaccard,
+            "param_argmax_agreement": param_argmax,
+        },
     }
     generous_agreement = results["state_32"][
         "hidden_agreement_vs_double_percent"
@@ -257,6 +318,9 @@ def main() -> None:
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),
         "model": model.metadata(),
+        "format_mode": format_mode,
+        "auto_format": auto_format_report,
+        "base_fixed_config": base_config.as_dict(),
         "sample_start": args.start,
         "sample_count": total,
         "double": {
@@ -275,7 +339,7 @@ def main() -> None:
         )
         trained_gate["zero_init_minus_training_test_acc_pp"] = (
             100.0 * double_correct / total
-            - trained_gate["training_run_test_acc_percent"]
+            - float(trained_gate["training_run_test_acc_percent"])
         )
         report["trained_model_gate"] = trained_gate
     args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -290,7 +354,15 @@ def main() -> None:
             f"{G3B_MIN_HIDDEN_AGREEMENT_PERCENT}%), layer Jaccard "
             f"{generous_layer_jaccard} (minimum {G3B_MIN_LAYER_JACCARD})"
         )
-    if not all(monotone.values()):
+    if not all(
+        monotone[key]
+        for key in (
+            "state_layer_jaccard",
+            "state_argmax",
+            "param_layer_jaccard",
+            "param_argmax",
+        )
+    ):
         raise SystemExit("fixed-point sweep is not monotone")
 
 

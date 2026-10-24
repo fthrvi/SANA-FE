@@ -14,13 +14,16 @@ from reference import (
     DEFAULT_BIAS_INT_BITS,
     DEFAULT_COUPLING_INT_BITS,
     DEFAULT_DECAY_INT_BITS,
+    DEFAULT_DRIVE_INT_BITS,
     DEFAULT_GAIN_INT_BITS,
     DEFAULT_STATE_INT_BITS,
+    FixedPointConfig,
     N_HIDDEN,
     N_INPUTS,
     ROOT,
     SHDDataset,
     SHD_TEST,
+    require_checkpoint_run_json,
 )
 
 
@@ -36,6 +39,7 @@ def write_architecture(
     state_bits: int = 32,
     param_bits: int = 24,
     state_int_bits: int = DEFAULT_STATE_INT_BITS,
+    drive_int_bits: int = DEFAULT_DRIVE_INT_BITS,
     decay_int_bits: int = DEFAULT_DECAY_INT_BITS,
     coupling_int_bits: int = DEFAULT_COUPLING_INT_BITS,
     gain_int_bits: int = DEFAULT_GAIN_INT_BITS,
@@ -85,6 +89,7 @@ architecture:
                 state_bits: {state_bits}
                 param_bits: {param_bits}
                 state_int_bits: {state_int_bits}
+                drive_int_bits: {drive_int_bits}
                 decay_int_bits: {decay_int_bits}
                 coupling_int_bits: {coupling_int_bits}
                 gain_int_bits: {gain_int_bits}
@@ -215,11 +220,15 @@ def set_input_sample(chip, sample: torch.Tensor) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--run-json", type=Path)
     parser.add_argument("--sample", type=int, default=0)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
+    parser.add_argument("--format", choices=("auto", "manual"))
+    parser.add_argument("--calibration-samples", type=int, default=64)
     parser.add_argument("--state-bits", type=int, default=32)
     parser.add_argument("--param-bits", type=int, default=24)
     parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
+    parser.add_argument("--drive-int-bits", type=int)
     parser.add_argument("--decay-int-bits", type=int, default=DEFAULT_DECAY_INT_BITS)
     parser.add_argument("--coupling-int-bits", type=int, default=DEFAULT_COUPLING_INT_BITS)
     parser.add_argument("--gain-int-bits", type=int, default=DEFAULT_GAIN_INT_BITS)
@@ -237,18 +246,42 @@ def main() -> None:
     import sanafe
 
     torch.set_default_dtype(torch.float64)
+    require_checkpoint_run_json(args.checkpoint, args.run_json)
     model = AdLIFReference(args.checkpoint)
+    format_mode = args.format or (
+        "auto" if args.checkpoint is not None and args.mode == "fixed" else "manual"
+    )
+    if format_mode == "auto":
+        if args.mode != "fixed":
+            raise ValueError("--format auto is only meaningful with --mode fixed")
+        config, _ = model.auto_fixed_point_config(
+            calibration_samples=args.calibration_samples,
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+        )
+    else:
+        config = FixedPointConfig(
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            state_int_bits=args.state_int_bits,
+            drive_int_bits=args.drive_int_bits,
+            decay_int_bits=args.decay_int_bits,
+            coupling_int_bits=args.coupling_int_bits,
+            gain_int_bits=args.gain_int_bits,
+            bias_int_bits=args.bias_int_bits,
+        )
     sample, _ = SHDDataset(SHD_TEST).sample(args.sample)
     write_architecture(
         args.arch,
         args.mode,
-        args.state_bits,
-        args.param_bits,
-        args.state_int_bits,
-        args.decay_int_bits,
-        args.coupling_int_bits,
-        args.gain_int_bits,
-        args.bias_int_bits,
+        config.state_bits,
+        config.param_bits,
+        config.state_int_bits,
+        config.drive_int_bits,
+        config.decay_int_bits,
+        config.coupling_int_bits,
+        config.gain_int_bits,
+        config.bias_int_bits,
     )
     arch = sanafe.load_arch(str(args.arch))
     net = build_network(sanafe, arch, model, sample)
