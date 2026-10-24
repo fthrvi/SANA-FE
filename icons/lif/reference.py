@@ -23,6 +23,8 @@ from typing import Iterable
 import torch
 import torch.nn.functional as F
 
+from spike_metrics import SpikeMetricAccumulator, combined_metrics
+
 
 ROOT = Path(__file__).resolve().parents[2]
 PINNED_REPOSITORY = Path("<silif-repo>")
@@ -494,7 +496,7 @@ class LIFReference:
 
     def original_spike_check(
         self, samples: torch.Tensor
-    ) -> dict[str, int | float]:
+    ) -> dict[str, object]:
         """Compare against unmodified pinned LIFLayer code with rand -> zero."""
         original_rand = torch.rand
 
@@ -516,15 +518,123 @@ class LIFReference:
         finally:
             torch.rand = original_rand
         _, reference = self.forward(samples, arithmetic="double")
-        matches = sum(
-            int((original == expected).sum())
-            for original, expected in zip(original_hidden, reference)
-        )
-        total = sum(layer.numel() for layer in reference)
+        metrics = [SpikeMetricAccumulator(), SpikeMetricAccumulator()]
+        for metric, expected, observed in zip(metrics, reference, original_hidden):
+            metric.update(expected, observed)
+        layer_metrics = [metric.as_dict() for metric in metrics]
+        combined = combined_metrics(metrics)
         return {
-            "matches": matches,
-            "total": total,
-            "agreement_percent": 100.0 * matches / total,
+            "matches": combined["matches"],
+            "total": combined["total"],
+            "agreement_percent": combined["agreement_percent"],
+            "layer_spike_metrics": layer_metrics,
+            "combined_spike_metrics": combined,
+        }
+
+    def original_readout_check(
+        self, spikes: torch.Tensor
+    ) -> dict[str, int | float | bool]:
+        """Compare the folded zero-init readout with the pinned class readout."""
+        original_rand = torch.rand
+
+        def zero_rand(*args, **kwargs):
+            return torch.zeros(*args, **kwargs)
+
+        try:
+            torch.rand = zero_rand
+            with torch.inference_mode():
+                original = self.original_model.snn[2](spikes)
+        finally:
+            torch.rand = original_rand
+        reference = self.apply_readout(spikes)
+        absolute = torch.abs(original - reference)
+        argmax_matches = int(
+            (torch.argmax(original, dim=1) == torch.argmax(reference, dim=1)).sum()
+        )
+        return {
+            "samples": spikes.shape[0],
+            "output_values": original.numel(),
+            "max_abs_diff": float(absolute.max()),
+            "allclose_atol_1e_9": bool(
+                torch.allclose(original, reference, rtol=0.0, atol=1.0e-9)
+            ),
+            "argmax_matches": argmax_matches,
+            "argmax_total": spikes.shape[0],
+        }
+
+    def trained_checkpoint_gate(
+        self,
+        dataset,
+        run_json: Path,
+        batch_size: int,
+        readout_samples: int,
+    ) -> dict[str, object]:
+        """Run full-test zero-init accuracy and the pinned readout comparison."""
+        if self.checkpoint is None:
+            raise ValueError("trained checkpoint gate requires --checkpoint")
+        if readout_samples < 20:
+            raise ValueError(
+                "trained checkpoint readout comparison requires >=20 samples"
+            )
+        if batch_size <= 0:
+            raise ValueError("trained checkpoint batch size must be positive")
+        training_accuracy, training_key = load_training_test_accuracy(run_json)
+        normalized_training_accuracy = (
+            training_accuracy / 100.0 if training_accuracy > 1.0 else training_accuracy
+        )
+        correct = 0
+        readout_checked = 0
+        readout_max_abs_diff = 0.0
+        readout_argmax_matches = 0
+        readout_allclose = True
+        with torch.inference_mode():
+            for start in range(0, len(dataset), batch_size):
+                stop = min(start + batch_size, len(dataset))
+                samples, labels = dataset.batch(range(start, stop))
+                output, hidden = self.forward(samples)
+                correct += int((torch.argmax(output, dim=1) == labels).sum())
+                remaining = readout_samples - readout_checked
+                if remaining > 0:
+                    check_count = min(remaining, stop - start)
+                    check = self.original_readout_check(hidden[-1][:check_count])
+                    readout_checked += check_count
+                    readout_max_abs_diff = max(
+                        readout_max_abs_diff, float(check["max_abs_diff"])
+                    )
+                    readout_argmax_matches += int(check["argmax_matches"])
+                    readout_allclose = readout_allclose and bool(
+                        check["allclose_atol_1e_9"]
+                    )
+        zero_init_accuracy = correct / len(dataset)
+        readout_gate = (
+            readout_checked >= 20
+            and readout_allclose
+            and readout_argmax_matches == readout_checked
+        )
+        return {
+            "checkpoint": str(self.checkpoint),
+            "run_json": str(run_json),
+            "training_test_acc_key": training_key,
+            "training_test_acc_raw": training_accuracy,
+            "training_test_accuracy_fraction": normalized_training_accuracy,
+            "zero_init_float64_test_correct": correct,
+            "zero_init_float64_test_total": len(dataset),
+            "zero_init_float64_test_accuracy": zero_init_accuracy,
+            "zero_minus_training_accuracy": (
+                zero_init_accuracy - normalized_training_accuracy
+            ),
+            "initialization_explanation": (
+                "The reference forces hidden and readout state to zero; the original "
+                "training evaluation initializes those states with torch.rand."
+            ),
+            "original_class_readout": {
+                "samples": readout_checked,
+                "max_abs_diff": readout_max_abs_diff,
+                "allclose_atol_1e_9": readout_allclose,
+                "argmax_matches": readout_argmax_matches,
+                "argmax_total": readout_checked,
+            },
+            "gate_pass": readout_gate,
         }
 
     def parameter_extrema(self) -> dict[str, float]:
@@ -553,6 +663,35 @@ def batches(indices: Iterable[int], batch_size: int):
         yield indices[start : start + batch_size]
 
 
+def load_training_test_accuracy(run_json: Path) -> tuple[float, str]:
+    """Find one unambiguous training test-accuracy value in ``run.json``."""
+    payload = json.loads(Path(run_json).read_text(encoding="utf-8"))
+    accepted = {"test_acc", "test acc", "test_accuracy", "test accuracy"}
+    found: list[tuple[str, float]] = []
+
+    def visit(value, path: str) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                child_path = f"{path}.{key}" if path else key
+                if key.lower() in accepted and isinstance(child, (int, float)):
+                    found.append((child_path, float(child)))
+                visit(child, child_path)
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                visit(child, f"{path}[{index}]")
+
+    visit(payload, "")
+    unique = {(path, value) for path, value in found}
+    values = {value for _, value in unique}
+    if not unique:
+        raise ValueError(f"no test_acc value found in {run_json}")
+    if len(values) != 1:
+        rendered = ", ".join(f"{path}={value}" for path, value in sorted(unique))
+        raise ValueError(f"ambiguous test_acc values in {run_json}: {rendered}")
+    path, value = sorted(unique)[0]
+    return value, path
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path)
@@ -560,6 +699,10 @@ def main() -> None:
     parser.add_argument("--bn-check", action="store_true")
     parser.add_argument("--original-check", action="store_true")
     parser.add_argument("--samples", type=int, default=4)
+    parser.add_argument("--trained-gate", action="store_true")
+    parser.add_argument("--run-json", type=Path)
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--readout-samples", type=int, default=20)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
 
@@ -578,11 +721,20 @@ def main() -> None:
         report["original_zero_init_spikes"] = model.original_spike_check(
             samples.to(dtype=torch.float64)
         )
+    if args.trained_gate:
+        if args.run_json is None:
+            parser.error("--trained-gate requires --run-json")
+        dataset = SHDDataset(SHD_TEST)
+        report["trained_checkpoint_gate"] = model.trained_checkpoint_gate(
+            dataset, args.run_json, args.batch_size, args.readout_samples
+        )
     rendered = json.dumps(report, indent=2, sort_keys=True)
     if args.report is not None:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
+    if args.trained_gate and not report["trained_checkpoint_gate"]["gate_pass"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

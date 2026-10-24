@@ -26,6 +26,7 @@ from reference import (
     SHDDataset,
     SHD_TEST,
 )
+from spike_metrics import SpikeMetricAccumulator, combined_metrics
 
 
 def load_bridge(path: Path):
@@ -94,8 +95,7 @@ def run_layer(
 
 
 def gate(run, plugin, model, dataset, start, samples, batch_size, mode, config):
-    layer_matches = [0, 0]
-    layer_totals = [0, 0]
+    metrics = [SpikeMetricAccumulator(), SpikeMetricAccumulator()]
     argmax_matches = 0
     saturations = [0.0, 0.0]
     for batch_start in range(start, start + samples, batch_size):
@@ -125,19 +125,27 @@ def gate(run, plugin, model, dataset, start, samples, batch_size, mode, config):
             ).sum()
         )
         for index in range(2):
-            layer_matches[index] += int((observed[index] == expected[index]).sum())
-            layer_totals[index] += expected[index].numel()
+            metrics[index].update(expected[index], observed[index])
+    layer_metrics = [metric.as_dict() for metric in metrics]
     return {
         "start": start,
         "samples": samples,
         "mode": mode,
         "fixed_config": config.as_dict(),
-        "layer_matches": layer_matches,
-        "layer_totals": layer_totals,
+        "layer_matches": [metric["matches"] for metric in layer_metrics],
+        "layer_totals": [metric["total"] for metric in layer_metrics],
+        "layer_spike_metrics": layer_metrics,
+        "combined_spike_metrics": combined_metrics(metrics),
         "argmax_matches": argmax_matches,
         "argmax_total": samples,
         "plugin_saturations": saturations,
-        "gate_pass": layer_matches == layer_totals and argmax_matches == samples,
+        "gate_pass": (
+            all(
+                metric["precision"] == 1.0 and metric["recall"] == 1.0
+                for metric in layer_metrics
+            )
+            and argmax_matches == samples
+        ),
     }
 
 
@@ -203,7 +211,10 @@ def main() -> None:
         run, args.plugin, model, generous, "double",
         mutation_input, model.hidden[0], drop_reset=True
     )
-    reset_mismatches = int((normal != mutated).sum())
+    reset_metrics_accumulator = SpikeMetricAccumulator()
+    reset_metrics_accumulator.update(normal, mutated)
+    reset_metrics = reset_metrics_accumulator.as_dict()
+    reset_mismatches = int(reset_metrics["total"] - reset_metrics["matches"])
     report = {
         "qualification": (
             "Direct compiled-soma ABI test; not a substitute for SANA-FE "
@@ -214,6 +225,7 @@ def main() -> None:
         "drop_reset_mutation": {
             "samples": 4,
             "layer0_mismatches": reset_mismatches,
+            "spike_metrics": reset_metrics,
             "caught": reset_mismatches > 0,
         },
         "gate_pass": (

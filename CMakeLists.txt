@@ -325,6 +325,19 @@ if(ENABLE_TESTING)
     message(STATUS "Testing enabled")
     enable_testing()
     include(CTest)
+
+    add_executable(lif_gatefix_test icons/lif/fixed_mode_test.cpp)
+    target_include_directories(lif_gatefix_test PRIVATE ${SRC_DIR})
+    target_link_libraries(lif_gatefix_test PRIVATE lif_soma)
+    if(MSVC)
+        target_compile_options(lif_gatefix_test PRIVATE /W4 /WX)
+    else()
+        target_compile_options(
+            lif_gatefix_test PRIVATE -Wall -Wextra -pedantic -Werror)
+    endif()
+    add_test(NAME lif_gatefix_fixed_mode COMMAND lif_gatefix_test)
+    set_tests_properties(lif_gatefix_fixed_mode PROPERTIES LABELS "dev;ci;unit")
+
     add_subdirectory(tests)
 
     find_program(CTEST_MEMORYCHECK_COMMAND valgrind)

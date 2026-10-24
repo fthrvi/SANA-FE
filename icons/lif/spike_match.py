@@ -34,6 +34,7 @@ from reference import (
     SHDDataset,
     SHD_TEST,
 )
+from spike_metrics import SpikeMetricAccumulator, combined_metrics
 
 
 def simulator_spikes(trace) -> list[torch.Tensor]:
@@ -94,15 +95,13 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
     configs = sweep_configs()
     accumulators = {
         name: {
-            "hidden_matches": [0, 0],
-            "hidden_total": [0, 0],
+            "layer_metrics": [SpikeMetricAccumulator(), SpikeMetricAccumulator()],
             "argmax_matches": 0,
             "stats": defaultdict(int),
         }
         for name, _ in configs
     }
-    mutation_matches = [0, 0]
-    mutation_total = [0, 0]
+    mutation_metrics = [SpikeMetricAccumulator(), SpikeMetricAccumulator()]
     mutation_argmax_matches = 0
     with torch.inference_mode():
         for start in range(args.start, stop, args.batch_size):
@@ -114,10 +113,9 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
             mutated_argmax = torch.argmax(mutated_output, dim=1)
             mutation_argmax_matches += int((mutated_argmax == double_argmax).sum())
             for layer_index in range(2):
-                mutation_matches[layer_index] += int(
-                    (mutated_hidden[layer_index] == double_hidden[layer_index]).sum()
+                mutation_metrics[layer_index].update(
+                    double_hidden[layer_index], mutated_hidden[layer_index]
                 )
-                mutation_total[layer_index] += double_hidden[layer_index].numel()
             for name, config in configs:
                 accumulator = accumulators[name]
                 fixed_output, fixed_hidden = model.forward(
@@ -131,21 +129,22 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
                     (fixed_argmax == double_argmax).sum()
                 )
                 for layer_index in range(2):
-                    accumulator["hidden_matches"][layer_index] += int(
-                        (fixed_hidden[layer_index] == double_hidden[layer_index]).sum()
+                    accumulator["layer_metrics"][layer_index].update(
+                        double_hidden[layer_index], fixed_hidden[layer_index]
                     )
-                    accumulator["hidden_total"][layer_index] += double_hidden[
-                        layer_index
-                    ].numel()
 
     results = {}
     for name, config in configs:
         accumulator = accumulators[name]
-        matches = sum(accumulator["hidden_matches"])
-        total = sum(accumulator["hidden_total"])
+        layer_metrics = [metric.as_dict() for metric in accumulator["layer_metrics"]]
+        metrics = combined_metrics(accumulator["layer_metrics"])
+        matches = int(metrics["matches"])
+        total = int(metrics["total"])
         stats = dict(accumulator["stats"])
         results[name] = {
             "config": config.as_dict(),
+            "layer_metrics_vs_double": layer_metrics,
+            "combined_metrics_vs_double": metrics,
             "hidden_matches": matches,
             "hidden_total": total,
             "hidden_agreement_vs_double_percent": _agreement(matches, total),
@@ -174,10 +173,14 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
                 right >= left for left, right in zip(argmax_values, argmax_values[1:])
             ),
         }
-    mutation_hidden_matches = sum(mutation_matches)
-    mutation_hidden_total = sum(mutation_total)
+    mutation_layer_metrics = [metric.as_dict() for metric in mutation_metrics]
+    mutation_combined = combined_metrics(mutation_metrics)
+    mutation_hidden_matches = int(mutation_combined["matches"])
+    mutation_hidden_total = int(mutation_combined["total"])
     equation_mutation = {
         "name": "drop_reset",
+        "layer_metrics_vs_double": mutation_layer_metrics,
+        "combined_metrics_vs_double": mutation_combined,
         "hidden_matches": mutation_hidden_matches,
         "hidden_total": mutation_hidden_total,
         "hidden_agreement_vs_double_percent": _agreement(
@@ -188,12 +191,12 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
         "caught": mutation_hidden_matches < mutation_hidden_total,
     }
     state_mutation_caught = (
-        results["state_8"]["hidden_agreement_vs_double_percent"]
-        < results["state_32"]["hidden_agreement_vs_double_percent"]
+        results["state_8"]["combined_metrics_vs_double"]["jaccard"]
+        < results["state_32"]["combined_metrics_vs_double"]["jaccard"]
     )
     param_mutation_caught = (
-        results["param_6"]["hidden_agreement_vs_double_percent"]
-        < results["param_24"]["hidden_agreement_vs_double_percent"]
+        results["param_6"]["combined_metrics_vs_double"]["jaccard"]
+        < results["param_24"]["combined_metrics_vs_double"]["jaccard"]
     )
     mutations = {
         "state_bits": state_mutation_caught,
@@ -202,9 +205,15 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
     }
     # Hidden-spike agreement is the width-sweep metric. Argmax agreement is
     # reported too, but is not a monotonic statistic on a finite random model.
+    generous_positive_class = all(
+        layer["jaccard"] >= 0.99
+        for name in ("state_32", "param_24")
+        for layer in results[name]["layer_metrics_vs_double"]
+    )
     gate_pass = (
         all(checks["hidden_agreement"] for checks in monotone.values())
         and all(mutations.values())
+        and generous_positive_class
     )
     return {
         "results": results,
@@ -212,10 +221,14 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
         "monotonicity_gate_metric": "hidden_agreement_vs_double_percent",
         "equation_mutation": equation_mutation,
         "mutations_caught": mutations,
+        "generous_fixed_jaccard_per_layer_at_least_0_99": generous_positive_class,
         "gate_pass": gate_pass,
         "failure_reasons": []
         if gate_pass
-        else ["hidden sweep non-monotone or mutation not caught"],
+        else [
+            "hidden sweep non-monotone, mutation not caught, or generous "
+            "fixed-point per-layer Jaccard below 0.99"
+        ],
     }
 
 
@@ -239,6 +252,8 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
     result_dir.mkdir(parents=True, exist_ok=True)
     arch_path = result_dir / (
         f"lif_arch_{args.mode}_s{args.state_bits}_p{args.param_bits}"
+        f"_si{args.state_int_bits}_ai{args.alpha_int_bits}"
+        f"_bi{args.bias_int_bits}"
         f"_reset{int(args.drop_reset)}.yaml"
     )
     write_architecture(
@@ -259,11 +274,9 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
     chip.load(network)
     build_seconds = time.perf_counter() - build_started
 
-    layer_matches = [0, 0]
-    layer_total = [0, 0]
+    plugin_metrics = [SpikeMetricAccumulator(), SpikeMetricAccumulator()]
     argmax_matches = 0
-    fixed_double_matches = [0, 0]
-    fixed_double_total = [0, 0]
+    fixed_double_metrics = [SpikeMetricAccumulator(), SpikeMetricAccumulator()]
     fixed_double_argmax = 0
     fixed_stats: dict[str, int] = defaultdict(int)
     reference_seconds = 0.0
@@ -305,15 +318,11 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
             for layer_index in range(2):
                 expected = reference_hidden[layer_index][0]
                 observed = simulated_hidden[layer_index]
-                matches = int((expected == observed).sum())
-                total = expected.numel()
-                layer_matches[layer_index] += matches
-                layer_total[layer_index] += total
-                mismatch_counts.append(total - matches)
-                fixed_double_matches[layer_index] += int(
-                    (reference_hidden[layer_index] == double_hidden[layer_index]).sum()
+                plugin_metrics[layer_index].update(expected, observed)
+                mismatch_counts.append(int((expected != observed).sum()))
+                fixed_double_metrics[layer_index].update(
+                    double_hidden[layer_index], reference_hidden[layer_index]
                 )
-                fixed_double_total[layer_index] += total
 
             simulated_output = model.apply_readout(simulated_hidden[1].unsqueeze(0))
             reference_argmax = int(torch.argmax(reference_output, dim=1)[0])
@@ -332,11 +341,21 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
                 }
             )
 
-    matches = sum(layer_matches)
-    total = sum(layer_total)
-    fixed_matches = sum(fixed_double_matches)
-    fixed_total = sum(fixed_double_total)
-    plugin_exact = matches == total and argmax_matches == args.samples
+    layer_metrics = [metric.as_dict() for metric in plugin_metrics]
+    plugin_combined = combined_metrics(plugin_metrics)
+    fixed_layer_metrics = [metric.as_dict() for metric in fixed_double_metrics]
+    fixed_combined = combined_metrics(fixed_double_metrics)
+    matches = int(plugin_combined["matches"])
+    total = int(plugin_combined["total"])
+    fixed_matches = int(fixed_combined["matches"])
+    fixed_total = int(fixed_combined["total"])
+    plugin_exact = (
+        all(
+            metric["precision"] == 1.0 and metric["recall"] == 1.0
+            for metric in layer_metrics
+        )
+        and argmax_matches == args.samples
+    )
     failure_reasons = []
     if args.drop_reset:
         if plugin_exact:
@@ -347,14 +366,15 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
             f"{args.samples - argmax_matches} argmaxes"
         )
     if args.mode == "fixed" and not args.drop_reset:
-        if args.expect_quality_drop and fixed_matches == fixed_total:
+        if args.expect_quality_drop and all(
+            metric["jaccard"] == 1.0 for metric in fixed_layer_metrics
+        ):
             failure_reasons.append("fixed-width mutation caused no spike changes")
-        elif (
-            not args.expect_quality_drop
-            and _agreement(fixed_matches, fixed_total) < 99.5
+        elif not args.expect_quality_drop and any(
+            metric["jaccard"] < 0.99 for metric in fixed_layer_metrics
         ):
             failure_reasons.append(
-                "generous fixed-point spike agreement is below 99.5%"
+                "generous fixed-point spike Jaccard is below 0.99 in a layer"
             )
 
     return {
@@ -371,14 +391,14 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
         "layer_agreement": [
             {
                 "layer": index,
-                "matches": layer_matches[index],
-                "total": layer_total[index],
-                "agreement_percent": _agreement(
-                    layer_matches[index], layer_total[index]
-                ),
+                "matches": metric["matches"],
+                "total": metric["total"],
+                "agreement_percent": metric["agreement_percent"],
             }
-            for index in range(2)
+            for index, metric in enumerate(layer_metrics)
         ],
+        "layer_spike_metrics": layer_metrics,
+        "combined_spike_metrics": plugin_combined,
         "hidden_matches": matches,
         "hidden_total": total,
         "hidden_agreement_percent": _agreement(matches, total),
@@ -386,6 +406,8 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
         "argmax_total": args.samples,
         "argmax_agreement_percent": _agreement(argmax_matches, args.samples),
         "fixed_vs_double": {
+            "layer_spike_metrics": fixed_layer_metrics,
+            "combined_spike_metrics": fixed_combined,
             "hidden_matches": fixed_matches,
             "hidden_total": fixed_total,
             "hidden_agreement_percent": _agreement(fixed_matches, fixed_total),
@@ -463,6 +485,8 @@ def main() -> None:
         key = (
             f"{args.mode}_start{args.start}_n{args.samples}"
             f"_s{args.state_bits}_p{args.param_bits}"
+            f"_si{args.state_int_bits}_ai{args.alpha_int_bits}"
+            f"_bi{args.bias_int_bits}"
             f"_reset{int(args.drop_reset)}"
         )
     report.setdefault("runs", {})[key] = result
