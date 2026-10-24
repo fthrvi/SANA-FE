@@ -21,3 +21,8 @@ add_library(neurofem SHARED "neurofem.cpp")
 target_include_directories(neurofem PRIVATE ../src)
 target_link_libraries(neurofem PRIVATE ${CMAKE_DL_LIBS})
 set_target_properties(neurofem PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+
+add_library(silif_family SHARED "silif_family.cpp")
+target_include_directories(silif_family PRIVATE ../src)
+target_link_libraries(silif_family PRIVATE ${CMAKE_DL_LIBS})
+set_target_properties(silif_family PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
