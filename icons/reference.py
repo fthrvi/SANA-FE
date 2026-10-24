@@ -658,17 +658,25 @@ class CSiLIFReference:
     ) -> dict[str, float | int]:
         """Run the pinned classes unchanged in float32 with their rand init."""
         model = self.original_model.to(device="cpu", dtype=torch.float32).eval()
-        torch.manual_seed(seed)
-        correct = 0
-        batch_accuracies: list[float] = []
-        with torch.inference_mode():
-            for start in range(0, len(dataset), batch_size):
-                stop = min(start + batch_size, len(dataset))
-                x, labels = dataset.batch(range(start, stop))
-                output, _, _ = model(x.to(dtype=torch.float32))
-                matches = torch.argmax(output, dim=1) == labels
-                correct += int(matches.sum())
-                batch_accuracies.append(float(matches.to(torch.float64).mean()))
+        previous_dtype = torch.get_default_dtype()
+        try:
+            # The pinned code creates hidden spikes and readout state without
+            # explicit dtypes, so its original float32 behavior also depends on
+            # the process default (not only the model/input tensor dtypes).
+            torch.set_default_dtype(torch.float32)
+            torch.manual_seed(seed)
+            correct = 0
+            batch_accuracies: list[float] = []
+            with torch.inference_mode():
+                for start in range(0, len(dataset), batch_size):
+                    stop = min(start + batch_size, len(dataset))
+                    x, labels = dataset.batch(range(start, stop))
+                    output, _, _ = model(x.to(dtype=torch.float32))
+                    matches = torch.argmax(output, dim=1) == labels
+                    correct += int(matches.sum())
+                    batch_accuracies.append(float(matches.to(torch.float64).mean()))
+        finally:
+            torch.set_default_dtype(previous_dtype)
         return {
             "correct": correct,
             "total": len(dataset),
