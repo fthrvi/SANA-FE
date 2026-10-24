@@ -2,7 +2,8 @@
 
 ## Outcome
 
-P2-FIX is implemented in commit `ef7b2a7` on `icons/silif-soma`.
+P2-FIX is implemented in commits `ef7b2a7` and `a38f575` on
+`icons/silif-soma`.
 The fixed implementation now uses separate signed Q formats for state,
 alpha/decay, gain `b`, and folded bias. The generous configuration represents
 the trained network without parameter clipping and passed the new correctness
@@ -93,12 +94,12 @@ Observed:
 - float64 seeded random init: `2145/2264 = 94.74381625441696%`.
 - unchanged pinned classes in float32 eval, using their own random
   initialization with seed reset immediately before evaluation:
-  `2149/2264 = 94.92049469964664%` sample-weighted; the pinned evaluator's
-  mean-of-batch-accuracies metric is `94.89030934343435%`.
+  `2144/2264 = 94.69964664310955%` sample-weighted; the pinned evaluator's
+  mean-of-batch-accuracies metric is `94.65356691919193%`.
 
 The earlier `94.43%` value was the deliberate zero-init float64 inference path,
-not the original evaluation path. The recorded `94.80%` is only `0.0903 pp`
-from this rerun under the pinned evaluator's metric. The remaining difference
+not the original evaluation path. The recorded `94.80%` is `0.1464 pp` from
+this rerun under the pinned evaluator's metric. The remaining difference
 is expected from upstream evaluation nondeterminism: both hidden layers and the
 readout call `torch.rand` on every batch, so the result depends on the RNG state
 left by model construction/training and on batching. The checkpoint therefore
@@ -276,4 +277,7 @@ are superseded by G3a–G3c above.
 
 The raw JSON reports record base Git SHA `5220d83` because the gate commands
 were run against the uncommitted P2-FIX working tree; those exact tested changes
-were then committed without code modification as `ef7b2a7`.
+were then committed without arithmetic or gate-code modification as `ef7b2a7`.
+Commit `a38f575` subsequently corrected only the investigation helper so the
+pinned run's implicit random tensors also inherit the original float32 process
+default; the corrected G1 number above was rerun after that change.
