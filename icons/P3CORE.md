@@ -62,63 +62,167 @@ The fixed spike-energy term and all latency terms are unchanged.
 
 ## Verification
 
-All commands blanked GPU visibility as required. Local dependency-free syntax
-checks passed:
+All commands ran in `.` with CUDA, HIP, and ROCR
+visibility blanked. No dependency was downloaded.
+
+### Offline build
+
+The three dependency overrides are exactly those supplied in
+`icons/BUILD-OFFLINE.md`. The first configure used that command verbatim (with
+the required blank GPU environment):
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  g++ -std=c++17 -Isrc -fsyntax-only \
-  src/pipeline.cpp src/core.cpp src/models.cpp
-
-python3 -m py_compile tests/python/test.py sanafe/*.py
-git diff --check
+  cmake -S . -B build \
+  -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+  -DFETCHCONTENT_SOURCE_DIR_RYML=./build/_deps/ryml-src \
+  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=./build/_deps/booksim-src \
+  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<archive>/deps/googletest-src
 ```
 
-Observed: all three commands exited 0 with no output.
+It found the three offline C++ sources but selected
+`python3`, where pybind11 is not installed, and
+stopped with `ERROR: Could not find pybind11`. The already-installed offline
+environment `./test_venv` contains Python 3.12.3 and
+pybind11 3.1.0. The successful clean configure selected it explicitly while
+retaining the prescribed dependency overrides:
 
-Two temporary, local C++ harnesses were also compiled inside `build-p3` with
-`-ffunction-sections -Wl,--gc-sections`. They directly exercised the committed
-C++ functions used by the tests. Observed output:
+```bash
+env PATH=./test_venv/bin:/usr/bin:/bin \
+  CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  cmake --fresh -S . -B build \
+  -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+  -DFETCHCONTENT_SOURCE_DIR_RYML=./build/_deps/ryml-src \
+  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=./build/_deps/booksim-src \
+  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<archive>/deps/googletest-src \
+  -DPython_ROOT_DIR=./test_venv \
+  -DPYTHON_EXECUTABLE=./test_venv/bin/python
+
+env PATH=./test_venv/bin:/usr/bin:/bin \
+  CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  cmake --build build -j 8
+```
+
+Observed: configure exited 0 and reported the local RapidYAML, Booksim2,
+Python, and pybind11 paths above. The build exited 0 with both final targets:
 
 ```text
-LIF energy: 51.2 pJ access, 21.6 pJ update: PASS
-mapping overflow and weight-width mutation: PASS
+[100%] Built target sim
+[100%] Built target sanafecpp
 ```
 
-The committed GoogleTests additionally pin the complete capacity matrix,
-count/memory error distinction, overflow message fields, exact LIF energy,
-and the `weight_bits` mutation. The Python test pins constructor/property
-exposure; the YAML test pins parsing of both core attributes.
-
-### Full-build limitation
-
-The repository has no populated dependency sources in this worktree. The
-no-download configure command was:
+Testing was then enabled in the same build tree with the same disconnected
+sources and Python selection:
 
 ```bash
-env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  cmake -S . -B build-p3 \
+env PATH=./test_venv/bin:/usr/bin:/bin \
+  CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  cmake -S . -B build -DENABLE_TESTING=ON \
   -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
-  -DENABLE_TESTING=ON -DPYTHON_BUILD_ENABLED=ON \
-  -DSTANDALONE_BUILD_ENABLED=ON
+  -DFETCHCONTENT_SOURCE_DIR_RYML=./build/_deps/ryml-src \
+  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=./build/_deps/booksim-src \
+  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<archive>/deps/googletest-src \
+  -DPython_ROOT_DIR=./test_venv \
+  -DPYTHON_EXECUTABLE=./test_venv/bin/python
+
+env PATH=./test_venv/bin:/usr/bin:/bin \
+  CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  cmake --build build -j 8
 ```
 
-Observed: configuration stopped because `build-p3/_deps/ryml-src` and
-`build-p3/_deps/booksim-src` do not exist, and PyBind11 is not installed for
-the detected Python. Downloads are forbidden by the task, so the full unit
-suite and simulator could not be built in this worktree.
+Observed: both commands exited 0; the build finished with
+`[100%] Built target unit`.
 
-Consequently, the required stock DVS regression was **not executed here**.
-The required reference remains `3.003142e-03 J / 1.893818e-02 s`; those numbers
-are not claimed as newly observed. Once dependencies are pre-populated, run:
+### Stock DVS regression — PASS
+
+The absence check printed nothing, confirming that neither stock input uses a
+new attribute:
+
+```bash
+rg -n \
+  "memory_bits|memory_mode|neuron_bits|n_update_ops|energy_access_per_bit|energy_update_per_op" \
+  arch/loihi.yaml snn/dvs.yaml || true
+```
+
+The stock simulation command was:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  cmake -S . -B build-p3 -DENABLE_TESTING=ON
-env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  cmake --build build-p3 -j
-env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  ctest --test-dir build-p3 --output-on-failure
-env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  ./build-p3/sim -s arch/loihi.yaml snn/dvs.yaml 1000
+  ./build/sim arch/loihi.yaml snn/dvs.yaml 1000
 ```
+
+Observed exactly:
+
+```text
+timesteps_executed: 1000
+sim_time: 1.893818e-02
+energy:
+  synapse:1.239100e-03
+  dendrite:0.000000e+00
+  soma:1.317480e-03
+  network: 4.465617e-04
+  total: 3.003142e-03
+```
+
+### Full C++ suite — PASS
+
+```bash
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  ctest --test-dir build --output-on-failure
+```
+
+Observed:
+
+```text
+100% tests passed, 0 tests failed out of 156
+Total Test time (real) = 0.45 sec
+```
+
+This is the complete CTest registration: all existing GoogleTests plus the new
+P3 tests.
+
+### New P3 C++ gates — PASS
+
+```bash
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  ./build/tests/unit/unit \
+  --gtest_filter='MemoryAwareCoreTest.*:YamlArchTest.ParseMemoryAwareCoreAttributes'
+```
+
+Observed: all six tests passed. The two intentional rejection paths emitted:
+
+```text
+Error: Core 'memory_core' (id 7) memory limit bound: budget=98 bits, used=98 bits, charge=49 bits (mode=split).
+Error: Core 'memory_core' (id 7) memory limit bound: budget=100 bits, used=90 bits, charge=90 bits (mode=unified).
+[  PASSED  ] 6 tests.
+```
+
+`CapacityMatchesPinnedAnalyticModelMatrix` covers all 16 combinations in the
+table above. `WeightWidthMutationOnlyChangesUnifiedCapacity` pins the 2x
+weight-width mutation, `LifCalibrationReproducesStockEnergyExactly` uses
+`EXPECT_DOUBLE_EQ` for 51.2/21.6 pJ, and the overflow test pins the core,
+budget, charge, mode, and binding limit in the error.
+
+### Full Python suite — PASS
+
+The first real run exposed a binding mismatch inherited by the new optional
+arguments: `buffer_position` was declared as a string parameter but its
+default was a `BufferPosition` enum. The default is now the documented string
+`"soma"`; no test was loosened. After rebuilding, the exact command was:
+
+```bash
+env PYTHONPATH=build:. \
+  CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  ./test_venv/bin/python \
+  -m unittest discover -v -s tests/python -p test.py
+```
+
+Observed:
+
+```text
+Ran 49 tests in 0.065s
+OK
+```
+
+The new Python test constructs a unified-memory core and verifies the exact
+`memory_bits` and `memory_mode` properties.

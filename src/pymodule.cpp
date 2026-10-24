@@ -1283,8 +1283,7 @@ PYBIND11_MODULE(sanafecpp, m)
                     pybind11::arg("parent_tile_id"),
                     pybind11::arg("offset_within_tile"),
                     pybind11::arg("core_id"),
-                    pybind11::arg("buffer_position") =
-                            sanafe::buffer_before_soma_unit,
+                    pybind11::arg("buffer_position") = "soma",
                     pybind11::arg("buffer_inside_unit") = false,
                     pybind11::arg("max_neurons_supported") =
                             sanafe::default_max_neurons,
