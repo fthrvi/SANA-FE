@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import time
+from collections import defaultdict
 from pathlib import Path
 
 import torch
@@ -21,7 +22,17 @@ from export_snn import (
     set_input_sample,
     write_architecture,
 )
-from reference import CSiLIFReference, N_HIDDEN, N_STEPS, SHDDataset
+from reference import (
+    CSiLIFReference,
+    DEFAULT_ALPHA_INT_BITS,
+    DEFAULT_BIAS_INT_BITS,
+    DEFAULT_GAIN_INT_BITS,
+    DEFAULT_STATE_INT_BITS,
+    FixedPointConfig,
+    N_HIDDEN,
+    N_STEPS,
+    SHDDataset,
+)
 
 
 def simulator_spikes(trace) -> list[torch.Tensor]:
@@ -40,16 +51,18 @@ def main() -> None:
     parser.add_argument("--samples", type=int, default=100)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
-    parser.add_argument("--reference", choices=("double", "fixed"), default=None)
-    parser.add_argument("--state-bits", type=int, default=24)
-    parser.add_argument("--param-bits", type=int, default=16)
+    parser.add_argument("--state-bits", type=int, default=32)
+    parser.add_argument("--param-bits", type=int, default=24)
+    parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
+    parser.add_argument("--alpha-int-bits", type=int, default=DEFAULT_ALPHA_INT_BITS)
+    parser.add_argument("--gain-int-bits", type=int, default=DEFAULT_GAIN_INT_BITS)
+    parser.add_argument("--bias-int-bits", type=int, default=DEFAULT_BIAS_INT_BITS)
     parser.add_argument(
         "--report",
         type=Path,
         default=ROOT / "icons" / "results" / "spike_match_report.json",
     )
     args = parser.parse_args()
-    reference_mode = args.reference or args.mode
     if args.start < 0 or args.samples <= 0:
         raise ValueError("--start must be nonnegative and --samples must be positive")
 
@@ -71,7 +84,24 @@ def main() -> None:
     arch_path = result_dir / (
         f"silif_arch_{args.mode}_s{args.state_bits}_p{args.param_bits}.yaml"
     )
-    write_architecture(arch_path, args.mode, args.state_bits, args.param_bits)
+    config = FixedPointConfig(
+        state_bits=args.state_bits,
+        param_bits=args.param_bits,
+        state_int_bits=args.state_int_bits,
+        alpha_int_bits=args.alpha_int_bits,
+        gain_int_bits=args.gain_int_bits,
+        bias_int_bits=args.bias_int_bits,
+    )
+    write_architecture(
+        arch_path,
+        args.mode,
+        args.state_bits,
+        args.param_bits,
+        args.state_int_bits,
+        args.alpha_int_bits,
+        args.gain_int_bits,
+        args.bias_int_bits,
+    )
     arch = sanafe.load_arch(str(arch_path))
     first_sample, _ = dataset.sample(indices[0])
     build_started = time.perf_counter()
@@ -83,6 +113,12 @@ def main() -> None:
     layer_matches = [0, 0]
     layer_total = [0, 0]
     argmax_matches = 0
+    task_correct = 0
+    double_task_correct = 0
+    fixed_double_layer_matches = [0, 0]
+    fixed_double_layer_total = [0, 0]
+    fixed_double_argmax_matches = 0
+    fixed_stats: dict[str, int] = defaultdict(int)
     reference_seconds = 0.0
     simulator_seconds = 0.0
     sample_details = []
@@ -97,11 +133,25 @@ def main() -> None:
             reference_output, reference_hidden = model.forward(
                 sample.unsqueeze(0),
                 init="zero",
-                arithmetic=reference_mode,
+                arithmetic=args.mode,
                 state_bits=args.state_bits,
                 param_bits=args.param_bits,
+                state_int_bits=args.state_int_bits,
+                alpha_int_bits=args.alpha_int_bits,
+                gain_int_bits=args.gain_int_bits,
+                bias_int_bits=args.bias_int_bits,
+                fixed_stats=fixed_stats if args.mode == "fixed" else None,
                 sequential=True,
             )
+            if args.mode == "fixed":
+                double_output, double_hidden = model.forward(
+                    sample.unsqueeze(0),
+                    init="zero",
+                    arithmetic="double",
+                    sequential=True,
+                )
+            else:
+                double_output, double_hidden = reference_output, reference_hidden
             reference_seconds += time.perf_counter() - reference_started
 
             simulator_started = time.perf_counter()
@@ -124,17 +174,26 @@ def main() -> None:
                 layer_matches[layer_index] += matches
                 layer_total[layer_index] += total
                 mismatches.append(total - matches)
+                fixed_double_layer_matches[layer_index] += int(
+                    (reference_hidden[layer_index] == double_hidden[layer_index]).sum()
+                )
+                fixed_double_layer_total[layer_index] += total
 
             simulated_output = model.apply_readout(simulated_hidden[1].unsqueeze(0))
             reference_argmax = int(torch.argmax(reference_output, dim=1)[0])
             simulator_argmax = int(torch.argmax(simulated_output, dim=1)[0])
+            double_argmax = int(torch.argmax(double_output, dim=1)[0])
             argmax_matches += int(reference_argmax == simulator_argmax)
+            fixed_double_argmax_matches += int(reference_argmax == double_argmax)
+            task_correct += int(reference_argmax == label)
+            double_task_correct += int(double_argmax == label)
             sample_details.append(
                 {
                     "index": sample_index,
                     "label": label,
                     "reference_argmax": reference_argmax,
                     "sanafe_argmax": simulator_argmax,
+                    "double_argmax": double_argmax,
                     "layer_mismatches": mismatches,
                 }
             )
@@ -142,7 +201,7 @@ def main() -> None:
     total_matches = sum(layer_matches)
     total_decisions = sum(layer_total)
     run_key = (
-        f"{args.mode}_s{args.state_bits}_p{args.param_bits}_vs_{reference_mode}"
+        f"{args.mode}_s{args.state_bits}_p{args.param_bits}"
     )
     command = shlex.join([sys.executable, *sys.argv])
     git_sha = subprocess.check_output(
@@ -152,9 +211,10 @@ def main() -> None:
         "command": command,
         "git_sha": git_sha,
         "mode": args.mode,
-        "reference_mode": reference_mode,
+        "reference_mode": args.mode,
         "state_bits": args.state_bits,
         "param_bits": args.param_bits,
+        "fixed_config": config.as_dict(),
         "sample_start": args.start,
         "sample_count": len(indices),
         "layer_agreement": [
@@ -172,6 +232,29 @@ def main() -> None:
         "argmax_matches": argmax_matches,
         "argmax_total": len(indices),
         "argmax_agreement_percent": 100.0 * argmax_matches / len(indices),
+        "task_correct": task_correct,
+        "task_accuracy_percent": 100.0 * task_correct / len(indices),
+        "double_task_correct": double_task_correct,
+        "double_task_accuracy_percent": 100.0 * double_task_correct / len(indices),
+        "fixed_vs_double": {
+            "layer_agreement_percent": [
+                100.0 * matches / total
+                for matches, total in zip(
+                    fixed_double_layer_matches, fixed_double_layer_total
+                )
+            ],
+            "hidden_matches": sum(fixed_double_layer_matches),
+            "hidden_total": sum(fixed_double_layer_total),
+            "hidden_agreement_percent":
+                100.0
+                * sum(fixed_double_layer_matches)
+                / sum(fixed_double_layer_total),
+            "argmax_matches": fixed_double_argmax_matches,
+            "argmax_total": len(indices),
+            "argmax_agreement_percent":
+                100.0 * fixed_double_argmax_matches / len(indices),
+        },
+        "saturation_counts": dict(fixed_stats),
         "timings_seconds": {
             "network_build_and_map": build_seconds,
             "reference": reference_seconds,

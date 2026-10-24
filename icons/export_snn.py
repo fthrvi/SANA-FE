@@ -9,7 +9,15 @@ from pathlib import Path
 
 import torch
 
-from reference import CSiLIFReference, ROOT, SHDDataset
+from reference import (
+    CSiLIFReference,
+    DEFAULT_ALPHA_INT_BITS,
+    DEFAULT_BIAS_INT_BITS,
+    DEFAULT_GAIN_INT_BITS,
+    DEFAULT_STATE_INT_BITS,
+    ROOT,
+    SHDDataset,
+)
 
 
 GROUP_INPUT = "0_input"
@@ -19,7 +27,14 @@ PLUGIN = ROOT / "build" / "plugins" / "libsilif_family.so"
 
 
 def write_architecture(
-    path: Path, arithmetic: str = "double", state_bits: int = 24, param_bits: int = 16
+    path: Path,
+    arithmetic: str = "double",
+    state_bits: int = 32,
+    param_bits: int = 24,
+    state_int_bits: int = DEFAULT_STATE_INT_BITS,
+    alpha_int_bits: int = DEFAULT_ALPHA_INT_BITS,
+    gain_int_bits: int = DEFAULT_GAIN_INT_BITS,
+    bias_int_bits: int = DEFAULT_BIAS_INT_BITS,
 ) -> None:
     """Write a three-core Loihi-cost architecture using the local plug-in."""
     plugin = PLUGIN.resolve()
@@ -62,8 +77,12 @@ architecture:
                 plugin: {plugin}
                 model: CSiLIF
                 arithmetic: {arithmetic}
+                state_int_bits: {state_int_bits}
                 state_bits: {state_bits}
                 param_bits: {param_bits}
+                alpha_int_bits: {alpha_int_bits}
+                gain_int_bits: {gain_int_bits}
+                bias_int_bits: {bias_int_bits}
                 force_update: true
                 energy_access_neuron: 51.2e-12
                 latency_access_neuron: 6.0e-9
@@ -152,7 +171,10 @@ def build_network(sanafe, arch, model: CSiLIFReference, sample: torch.Tensor):
         # Binding keyword names are reversed in SANA-FE v2.2.9: the final
         # `dendrite_attributes` keyword is forwarded soma-only.
         neuron.set_attributes(
-            dendrite_attributes={"values": sample[:, index].to(torch.int64).tolist()}
+            dendrite_attributes={
+                "source_id": neuron.get_id(),
+                "values": sample[:, index].to(torch.int64).tolist(),
+            }
         )
 
     for layer_index, group in enumerate((hidden0, hidden1)):
@@ -187,8 +209,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample", type=int, default=0)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
-    parser.add_argument("--state-bits", type=int, default=24)
-    parser.add_argument("--param-bits", type=int, default=16)
+    parser.add_argument("--state-bits", type=int, default=32)
+    parser.add_argument("--param-bits", type=int, default=24)
+    parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
+    parser.add_argument("--alpha-int-bits", type=int, default=DEFAULT_ALPHA_INT_BITS)
+    parser.add_argument("--gain-int-bits", type=int, default=DEFAULT_GAIN_INT_BITS)
+    parser.add_argument("--bias-int-bits", type=int, default=DEFAULT_BIAS_INT_BITS)
     parser.add_argument("--arch", type=Path, default=ROOT / "icons" / "results" / "silif_arch.yaml")
     parser.add_argument("--snn", type=Path, default=ROOT / "icons" / "results" / "silif_snn.yaml")
     args = parser.parse_args()
@@ -201,7 +227,16 @@ def main() -> None:
     model = CSiLIFReference()
     dataset = SHDDataset()
     sample, _ = dataset.sample(args.sample)
-    write_architecture(args.arch, args.mode, args.state_bits, args.param_bits)
+    write_architecture(
+        args.arch,
+        args.mode,
+        args.state_bits,
+        args.param_bits,
+        args.state_int_bits,
+        args.alpha_int_bits,
+        args.gain_int_bits,
+        args.bias_int_bits,
+    )
     arch = sanafe.load_arch(str(args.arch))
     net = build_network(sanafe, arch, model, sample)
     args.snn.parent.mkdir(parents=True, exist_ok=True)

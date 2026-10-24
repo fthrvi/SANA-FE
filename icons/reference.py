@@ -17,6 +17,7 @@ import json
 import math
 import sys
 import types
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -38,6 +39,10 @@ N_INPUTS = 140
 N_HIDDEN = 512
 N_CLASSES = 20
 BN_EPS = 1.0e-5
+DEFAULT_STATE_INT_BITS = 8
+DEFAULT_ALPHA_INT_BITS = 0
+DEFAULT_GAIN_INT_BITS = 1
+DEFAULT_BIAS_INT_BITS = 2
 
 
 class _Hvl(ctypes.Structure):
@@ -155,6 +160,72 @@ class SHDDataset:
 class FoldedLayer:
     weight: torch.Tensor
     bias: torch.Tensor
+
+
+@dataclass(frozen=True)
+class FixedPointConfig:
+    """Signed Q formats; ``*_int_bits`` exclude the sign bit."""
+
+    state_bits: int = 32
+    param_bits: int = 24
+    state_int_bits: int = DEFAULT_STATE_INT_BITS
+    alpha_int_bits: int = DEFAULT_ALPHA_INT_BITS
+    gain_int_bits: int = DEFAULT_GAIN_INT_BITS
+    bias_int_bits: int = DEFAULT_BIAS_INT_BITS
+
+    def formats(self) -> dict[str, "FixedFormat"]:
+        return {
+            "state": FixedFormat(self.state_bits, self.state_int_bits),
+            "alpha": FixedFormat(self.param_bits, self.alpha_int_bits),
+            "gain": FixedFormat(self.param_bits, self.gain_int_bits),
+            "bias": FixedFormat(self.param_bits, self.bias_int_bits),
+        }
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "state_bits": self.state_bits,
+            "param_bits": self.param_bits,
+            "formats": {name: fmt.as_dict() for name, fmt in self.formats().items()},
+        }
+
+
+@dataclass(frozen=True)
+class FixedFormat:
+    bits: int
+    integer_bits: int
+
+    def __post_init__(self) -> None:
+        if not 2 <= self.bits <= 32:
+            raise ValueError("fixed-point width must be in [2, 32]")
+        if not 0 <= self.integer_bits < self.bits:
+            raise ValueError("magnitude integer bits must be in [0, width - 1]")
+
+    @property
+    def fractional_bits(self) -> int:
+        return self.bits - 1 - self.integer_bits
+
+    @property
+    def scale(self) -> int:
+        return 1 << self.fractional_bits
+
+    @property
+    def minimum(self) -> int:
+        return -(1 << (self.bits - 1))
+
+    @property
+    def maximum(self) -> int:
+        return (1 << (self.bits - 1)) - 1
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "total_bits": self.bits,
+            "sign_bits": 1,
+            "integer_magnitude_bits": self.integer_bits,
+            "fractional_bits": self.fractional_bits,
+            "minimum": self.minimum / self.scale,
+            "maximum": self.maximum / self.scale,
+            "quantum": 1.0 / self.scale,
+        }
 
 
 def _tensor(state: dict[str, torch.Tensor], name: str) -> torch.Tensor:
@@ -291,15 +362,34 @@ class CSiLIFReference:
         return torch.sign(value) * torch.floor(torch.abs(value) + 0.5)
 
     @classmethod
-    def _quantize(cls, value: torch.Tensor, bits: int) -> torch.Tensor:
-        scale = 1 << (bits - 2)
-        minimum = -(1 << (bits - 1))
-        maximum = (1 << (bits - 1)) - 1
-        return torch.clamp(cls._round_away(value * scale), minimum, maximum).to(torch.int64)
+    def _quantize(
+        cls,
+        value: torch.Tensor,
+        fmt: FixedFormat,
+        stats: dict[str, int] | None = None,
+        key: str = "quantize",
+    ) -> torch.Tensor:
+        rounded = cls._round_away(value * fmt.scale)
+        if stats is not None:
+            stats[f"{key}_values"] += value.numel()
+            stats[f"{key}_saturations"] += int(
+                ((rounded < fmt.minimum) | (rounded > fmt.maximum)).sum()
+            )
+        return torch.clamp(rounded, fmt.minimum, fmt.maximum).to(torch.int64)
 
     @staticmethod
-    def _saturate(value: torch.Tensor, bits: int) -> torch.Tensor:
-        return torch.clamp(value, -(1 << (bits - 1)), (1 << (bits - 1)) - 1)
+    def _saturate(
+        value: torch.Tensor,
+        fmt: FixedFormat,
+        stats: dict[str, int] | None = None,
+        key: str = "state",
+    ) -> torch.Tensor:
+        if stats is not None:
+            stats[f"{key}_operations"] += value.numel()
+            stats[f"{key}_saturations"] += int(
+                ((value < fmt.minimum) | (value > fmt.maximum)).sum()
+            )
+        return torch.clamp(value, fmt.minimum, fmt.maximum)
 
     @staticmethod
     def _round_divide(value: torch.Tensor, denominator: int) -> torch.Tensor:
@@ -310,22 +400,35 @@ class CSiLIFReference:
         self,
         x: torch.Tensor,
         layer: dict[str, torch.Tensor | FoldedLayer],
-        state_bits: int,
-        param_bits: int,
+        config: FixedPointConfig,
         sequential: bool,
+        stats: dict[str, int] | None = None,
+        layer_index: int = 0,
     ) -> torch.Tensor:
-        # Stored parameters use Q(bits-2); state and incoming current use Q(state_bits-2).
+        formats = config.formats()
+        state_format = formats["state"]
+        alpha_format = formats["alpha"]
+        gain_format = formats["gain"]
+        bias_format = formats["bias"]
+        prefix = f"layer{layer_index}"
         folded = layer["folded"]
         assert isinstance(folded, FoldedLayer)
         current = self._linear(x, folded.weight, sequential)
-        alpha_real = self._quantize(layer["alpha_real"], param_bits)
-        alpha_imag = self._quantize(layer["alpha_imag"], param_bits)
-        b = self._quantize(layer["b"], param_bits)
-        bias = self._quantize(folded.bias, param_bits)
-        state_scale = 1 << (state_bits - 2)
-        param_scale = 1 << (param_bits - 2)
+        alpha_real = self._quantize(
+            layer["alpha_real"], alpha_format, stats, f"{prefix}_alpha_real"
+        )
+        alpha_imag = self._quantize(
+            layer["alpha_imag"], alpha_format, stats, f"{prefix}_alpha_imag"
+        )
+        b = self._quantize(layer["b"], gain_format, stats, f"{prefix}_gain")
+        bias = self._quantize(
+            folded.bias, bias_format, stats, f"{prefix}_bias"
+        )
         bias_state = self._saturate(
-            self._round_divide(bias * state_scale, param_scale), state_bits
+            self._round_divide(bias * state_format.scale, bias_format.scale),
+            state_format,
+            stats,
+            f"{prefix}_bias_to_state",
         )
 
         u_real = torch.zeros((x.shape[0], folded.weight.shape[0]), dtype=torch.int64)
@@ -333,18 +436,71 @@ class CSiLIFReference:
         spike = torch.zeros_like(u_real, dtype=torch.bool)
         spikes = []
         for timestep in range(x.shape[1]):
-            reset = self._saturate(u_real - spike.to(torch.int64) * (state_scale // 2), state_bits)
-            input_fixed = self._quantize(current[:, timestep, :], state_bits)
-            drive = self._saturate(input_fixed + bias_state, state_bits)
-            real_a = self._saturate(self._round_divide(alpha_real * reset, param_scale), state_bits)
-            real_b = self._saturate(self._round_divide(alpha_imag * u_imag, param_scale), state_bits)
-            real_input = self._saturate(self._round_divide(b * drive, param_scale), state_bits)
-            next_real = self._saturate(self._saturate(real_a - real_b, state_bits) + real_input, state_bits)
-            imag_a = self._saturate(self._round_divide(alpha_imag * reset, param_scale), state_bits)
-            imag_b = self._saturate(self._round_divide(alpha_real * u_imag, param_scale), state_bits)
-            next_imag = self._saturate(imag_a + imag_b, state_bits)
+            reset = self._saturate(
+                u_real - spike.to(torch.int64) * (state_format.scale // 2),
+                state_format,
+                stats,
+                f"{prefix}_reset",
+            )
+            input_fixed = self._quantize(
+                current[:, timestep, :],
+                state_format,
+                stats,
+                f"{prefix}_input",
+            )
+            drive = self._saturate(
+                input_fixed + bias_state, state_format, stats, f"{prefix}_drive"
+            )
+            real_a = self._saturate(
+                self._round_divide(alpha_real * reset, alpha_format.scale),
+                state_format,
+                stats,
+                f"{prefix}_real_alpha",
+            )
+            real_b = self._saturate(
+                self._round_divide(alpha_imag * u_imag, alpha_format.scale),
+                state_format,
+                stats,
+                f"{prefix}_real_cross",
+            )
+            real_input = self._saturate(
+                self._round_divide(b * drive, gain_format.scale),
+                state_format,
+                stats,
+                f"{prefix}_real_input",
+            )
+            next_real = self._saturate(
+                self._saturate(
+                    real_a - real_b,
+                    state_format,
+                    stats,
+                    f"{prefix}_real_accumulate_alpha",
+                )
+                + real_input,
+                state_format,
+                stats,
+                f"{prefix}_real_accumulate_input",
+            )
+            imag_a = self._saturate(
+                self._round_divide(alpha_imag * reset, alpha_format.scale),
+                state_format,
+                stats,
+                f"{prefix}_imag_cross",
+            )
+            imag_b = self._saturate(
+                self._round_divide(alpha_real * u_imag, alpha_format.scale),
+                state_format,
+                stats,
+                f"{prefix}_imag_alpha",
+            )
+            next_imag = self._saturate(
+                imag_a + imag_b,
+                state_format,
+                stats,
+                f"{prefix}_imag_accumulate",
+            )
             u_real, u_imag = next_real, next_imag
-            spike = (2 * u_real) > state_scale
+            spike = (2 * u_real) > state_format.scale
             spikes.append(spike.to(torch.float64))
         return torch.stack(spikes, dim=1)
 
@@ -426,43 +582,117 @@ class CSiLIFReference:
         x: torch.Tensor,
         init: str = "zero",
         arithmetic: str = "double",
-        state_bits: int = 24,
-        param_bits: int = 16,
+        state_bits: int = 32,
+        param_bits: int = 24,
+        state_int_bits: int = DEFAULT_STATE_INT_BITS,
+        alpha_int_bits: int = DEFAULT_ALPHA_INT_BITS,
+        gain_int_bits: int = DEFAULT_GAIN_INT_BITS,
+        bias_int_bits: int = DEFAULT_BIAS_INT_BITS,
         generator: torch.Generator | None = None,
         sequential: bool = False,
+        fixed_stats: dict[str, int] | None = None,
     ) -> tuple[torch.Tensor, list[torch.Tensor]]:
         if x.dtype != torch.float64 or x.device.type != "cpu":
             x = x.to(device="cpu", dtype=torch.float64)
         if generator is None:
             generator = torch.Generator(device="cpu").manual_seed(9)
         hidden_spikes = []
-        for layer in self.hidden:
+        config = FixedPointConfig(
+            state_bits=state_bits,
+            param_bits=param_bits,
+            state_int_bits=state_int_bits,
+            alpha_int_bits=alpha_int_bits,
+            gain_int_bits=gain_int_bits,
+            bias_int_bits=bias_int_bits,
+        )
+        for layer_index, layer in enumerate(self.hidden):
             if arithmetic == "fixed":
-                x = self._fixed_hidden(x, layer, state_bits, param_bits, sequential)
+                x = self._fixed_hidden(
+                    x,
+                    layer,
+                    config,
+                    sequential,
+                    stats=fixed_stats,
+                    layer_index=layer_index,
+                )
             else:
                 x = self._double_hidden(x, layer, init, generator, sequential)
             hidden_spikes.append(x)
         return self.apply_readout(x, init=init, generator=generator), hidden_spikes
 
     def accuracy(
-        self, dataset: SHDDataset, init: str, batch_size: int = 64, seed: int = 9
-    ) -> tuple[int, int, float]:
+        self,
+        dataset: SHDDataset,
+        init: str,
+        batch_size: int = 64,
+        seed: int = 9,
+        arithmetic: str = "double",
+        fixed_config: FixedPointConfig | None = None,
+    ) -> tuple[int, int, float, dict[str, int]]:
         generator = torch.Generator(device="cpu").manual_seed(seed)
         correct = 0
+        stats: dict[str, int] = defaultdict(int)
+        config = fixed_config or FixedPointConfig()
         with torch.inference_mode():
             for start in range(0, len(dataset), batch_size):
                 stop = min(start + batch_size, len(dataset))
                 x, labels = dataset.batch(range(start, stop))
-                logits, _ = self.forward(x, init=init, generator=generator)
+                logits, _ = self.forward(
+                    x,
+                    init=init,
+                    arithmetic=arithmetic,
+                    generator=generator,
+                    fixed_stats=stats,
+                    state_bits=config.state_bits,
+                    param_bits=config.param_bits,
+                    state_int_bits=config.state_int_bits,
+                    alpha_int_bits=config.alpha_int_bits,
+                    gain_int_bits=config.gain_int_bits,
+                    bias_int_bits=config.bias_int_bits,
+                )
                 correct += int((torch.argmax(logits, dim=1) == labels).sum())
-        return correct, len(dataset), 100.0 * correct / len(dataset)
+        return correct, len(dataset), 100.0 * correct / len(dataset), dict(stats)
+
+    def original_float32_accuracy(
+        self, dataset: SHDDataset, batch_size: int = 128, seed: int = 9
+    ) -> dict[str, float | int]:
+        """Run the pinned classes unchanged in float32 with their rand init."""
+        model = self.original_model.to(device="cpu", dtype=torch.float32).eval()
+        torch.manual_seed(seed)
+        correct = 0
+        batch_accuracies: list[float] = []
+        with torch.inference_mode():
+            for start in range(0, len(dataset), batch_size):
+                stop = min(start + batch_size, len(dataset))
+                x, labels = dataset.batch(range(start, stop))
+                output, _, _ = model(x.to(dtype=torch.float32))
+                matches = torch.argmax(output, dim=1) == labels
+                correct += int(matches.sum())
+                batch_accuracies.append(float(matches.to(torch.float64).mean()))
+        return {
+            "correct": correct,
+            "total": len(dataset),
+            "sample_weighted_accuracy_percent": 100.0 * correct / len(dataset),
+            "pinned_test_loop_mean_batch_accuracy_percent":
+                100.0 * sum(batch_accuracies) / len(batch_accuracies),
+            "batch_size": batch_size,
+            "seed_reset_immediately_before_eval": seed,
+        }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bn-check", action="store_true")
     parser.add_argument("--accuracy", action="store_true")
+    parser.add_argument("--fixed-accuracy", action="store_true")
+    parser.add_argument("--original-float32-accuracy", action="store_true")
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--state-bits", type=int, default=32)
+    parser.add_argument("--param-bits", type=int, default=24)
+    parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
+    parser.add_argument("--alpha-int-bits", type=int, default=DEFAULT_ALPHA_INT_BITS)
+    parser.add_argument("--gain-int-bits", type=int, default=DEFAULT_GAIN_INT_BITS)
+    parser.add_argument("--bias-int-bits", type=int, default=DEFAULT_BIAS_INT_BITS)
     args = parser.parse_args()
 
     torch.set_default_dtype(torch.float64)
@@ -473,12 +703,41 @@ def main() -> None:
     if args.accuracy:
         dataset = SHDDataset()
         for init in ("zero", "rand"):
-            correct, total, percent = model.accuracy(dataset, init, args.batch_size)
+            correct, total, percent, _ = model.accuracy(dataset, init, args.batch_size)
             report[f"{init}_init"] = {
                 "correct": correct,
                 "total": total,
                 "accuracy_percent": percent,
             }
+    if args.fixed_accuracy:
+        dataset = SHDDataset()
+        config = FixedPointConfig(
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            state_int_bits=args.state_int_bits,
+            alpha_int_bits=args.alpha_int_bits,
+            gain_int_bits=args.gain_int_bits,
+            bias_int_bits=args.bias_int_bits,
+        )
+        correct, total, percent, stats = model.accuracy(
+            dataset,
+            "zero",
+            args.batch_size,
+            arithmetic="fixed",
+            fixed_config=config,
+        )
+        report["fixed"] = {
+            "correct": correct,
+            "total": total,
+            "accuracy_percent": percent,
+            "config": config.as_dict(),
+            "saturation_counts": stats,
+        }
+    if args.original_float32_accuracy:
+        dataset = SHDDataset()
+        report["original_pinned_float32_rand"] = model.original_float32_accuracy(
+            dataset, batch_size=args.batch_size
+        )
     print(json.dumps(report, indent=2, sort_keys=True))
 
 

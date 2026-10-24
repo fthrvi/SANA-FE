@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -22,9 +23,67 @@
 
 namespace
 {
-// Input neurons are mapped before hidden neurons by export_snn.py.  Their
-// global neuron IDs therefore equal their addresses in the shared input unit.
-std::vector<double> current_grades;
+// A graded event carries only a Boolean firing indication through SANA-FE, so
+// the companion input and synapse units exchange its magnitude here.  Keys are
+// explicit global neuron IDs supplied by the exporter; they are not inferred
+// from unit-local addresses.  Ownership checks reject two live chips using the
+// same IDs, while the mutex makes a single chip safe with worker threads.
+class GradeRegistry
+{
+public:
+    void claim(const size_t source_id, const void *owner)
+    {
+        const std::scoped_lock lock(mutex);
+        const auto existing = owners.find(source_id);
+        if (existing != owners.end() && existing->second != owner)
+        {
+            throw std::runtime_error(
+                    "GradedInput source ID is already owned by another live chip");
+        }
+        owners[source_id] = owner;
+        grades[source_id] = 0.0;
+    }
+
+    void release(const size_t source_id, const void *owner)
+    {
+        const std::scoped_lock lock(mutex);
+        const auto existing = owners.find(source_id);
+        if (existing != owners.end() && existing->second == owner)
+        {
+            owners.erase(existing);
+            grades.erase(source_id);
+        }
+    }
+
+    void write(const size_t source_id, const void *owner, const double value)
+    {
+        const std::scoped_lock lock(mutex);
+        if (owners.at(source_id) != owner)
+        {
+            throw std::runtime_error("GradedInput source ownership changed");
+        }
+        grades.at(source_id) = value;
+    }
+
+    double read(const size_t source_id) const
+    {
+        const std::scoped_lock lock(mutex);
+        const auto value = grades.find(source_id);
+        if (value == grades.end())
+        {
+            throw std::runtime_error(
+                    "No explicitly mapped GradedInput for synapse source ID");
+        }
+        return value->second;
+    }
+
+private:
+    mutable std::mutex mutex;
+    std::unordered_map<size_t, const void *> owners;
+    std::unordered_map<size_t, double> grades;
+};
+
+GradeRegistry grade_registry;
 
 double attribute_as_double(const sanafe::ModelAttribute &param)
 {
@@ -52,23 +111,39 @@ int64_t round_divide_away_from_zero(const int64_t numerator,
 struct FixedFormat
 {
     int bits{24};
-    int fractional_bits{22};
-    int64_t scale{1LL << 22};
+    int integer_bits{8}; // magnitude bits; sign is separate
+    int fractional_bits{15};
+    int64_t scale{1LL << 15};
     int64_t minimum{-(1LL << 23)};
     int64_t maximum{(1LL << 23) - 1LL};
 
-    void configure(const int requested_bits)
+    void configure(const int requested_bits, const int requested_integer_bits)
     {
-        if (requested_bits < 3 || requested_bits > 30)
+        if (requested_bits < 2 || requested_bits > 32)
         {
             throw std::invalid_argument(
-                    "Fixed-point widths must be in the range [3, 30]");
+                    "Fixed-point widths must be in the range [2, 32]");
+        }
+        if (requested_integer_bits < 0 ||
+                requested_integer_bits >= requested_bits)
+        {
+            throw std::invalid_argument(
+                    "Fixed-point magnitude bits must be in [0, width - 1]");
         }
         bits = requested_bits;
-        fractional_bits = bits - 2;
+        integer_bits = requested_integer_bits;
+        fractional_bits = bits - 1 - integer_bits;
         scale = 1LL << fractional_bits;
         minimum = -(1LL << (bits - 1));
         maximum = (1LL << (bits - 1)) - 1LL;
+    }
+
+    void configure_width(const int requested_bits)
+    {
+        // Architecture attributes are stored in an unordered map, so width
+        // may arrive before or after the matching integer-bit attribute.
+        configure(requested_bits,
+                std::min(integer_bits, requested_bits - 1));
     }
 
     int64_t saturate(const int64_t value) const
@@ -103,9 +178,20 @@ class GradedInput : public sanafe::SomaUnit
 public:
     GradedInput()
     {
-        register_attributes(
-                std::unordered_map<std::string, std::string>{{"values",
-                        "Per-timestep graded values; zero means no event."}});
+        register_attributes(std::unordered_map<std::string, std::string>{
+                {"values", "Per-timestep graded values; zero means no event."},
+                {"source_id", "Explicit global source-neuron ID."}});
+    }
+
+    ~GradedInput() override
+    {
+        for (const auto source_id : source_ids)
+        {
+            if (source_id != unmapped_source)
+            {
+                grade_registry.release(source_id, this);
+            }
+        }
     }
 
     void set_attribute_hw(const std::string & /*attribute_name*/,
@@ -124,6 +210,16 @@ public:
                     static_cast<std::vector<double>>(param);
             positions.at(neuron_address) = 0UL;
         }
+        else if (attribute_name == "source_id")
+        {
+            const size_t source_id = static_cast<size_t>(static_cast<int>(param));
+            if (source_ids.at(neuron_address) != unmapped_source)
+            {
+                grade_registry.release(source_ids.at(neuron_address), this);
+            }
+            source_ids.at(neuron_address) = source_id;
+            grade_registry.claim(source_id, this);
+        }
     }
 
     sanafe::PipelineResult update(const size_t neuron_address,
@@ -140,7 +236,12 @@ public:
         const auto &trace = values.at(neuron_address);
         const double grade = position < trace.size() ? trace.at(position) : 0.0;
         positions.at(neuron_address)++;
-        current_grades.at(neuron_address) = grade;
+        const size_t source_id = source_ids.at(neuron_address);
+        if (source_id == unmapped_source)
+        {
+            throw std::runtime_error("GradedInput is missing explicit source_id");
+        }
+        grade_registry.write(source_id, this, grade);
 
         sanafe::PipelineResult output{};
         output.status = grade != 0.0 ? sanafe::fired : sanafe::idle;
@@ -150,18 +251,28 @@ public:
     void reset() override
     {
         std::fill(positions.begin(), positions.end(), 0UL);
-        std::fill(current_grades.begin(), current_grades.end(), 0.0);
+        for (const auto source_id : source_ids)
+        {
+            if (source_id != unmapped_source)
+            {
+                grade_registry.write(source_id, this, 0.0);
+            }
+        }
     }
 
     double get_potential(const size_t neuron_address) override
     {
         ensure_neuron(neuron_address);
-        return current_grades.at(neuron_address);
+        const size_t source_id = source_ids.at(neuron_address);
+        return source_id == unmapped_source ? 0.0 : grade_registry.read(source_id);
     }
 
 private:
     std::vector<std::vector<double>> values;
     std::vector<size_t> positions;
+    std::vector<size_t> source_ids;
+    static constexpr size_t unmapped_source =
+            std::numeric_limits<size_t>::max();
 
     void ensure_neuron(const size_t neuron_address)
     {
@@ -170,10 +281,7 @@ private:
         {
             values.resize(required);
             positions.resize(required, 0UL);
-        }
-        if (current_grades.size() < required)
-        {
-            current_grades.resize(required, 0.0);
+            source_ids.resize(required, unmapped_source);
         }
     }
 };
@@ -231,8 +339,7 @@ public:
         if (graded)
         {
             const size_t source = source_ids.at(synapse_address);
-            grade = source < current_grades.size() ?
-                    current_grades.at(source) : 0.0;
+            grade = grade_registry.read(source);
         }
         output.current = weights.at(synapse_address) * grade;
         return output;
@@ -270,6 +377,10 @@ public:
                 {"arithmetic", "Arithmetic mode: double or fixed."},
                 {"state_bits", "Signed fixed-point state width."},
                 {"param_bits", "Signed fixed-point parameter width."},
+                {"state_int_bits", "State magnitude bits (sign excluded)."},
+                {"alpha_int_bits", "Alpha magnitude bits (sign excluded)."},
+                {"gain_int_bits", "Gain magnitude bits (sign excluded)."},
+                {"bias_int_bits", "Bias magnitude bits (sign excluded)."},
         });
     }
 
@@ -287,11 +398,30 @@ public:
         }
         else if (attribute_name == "state_bits")
         {
-            state_format.configure(static_cast<int>(param));
+            state_format.configure_width(static_cast<int>(param));
         }
         else if (attribute_name == "param_bits")
         {
-            param_format.configure(static_cast<int>(param));
+            const int bits = static_cast<int>(param);
+            alpha_format.configure_width(bits);
+            gain_format.configure_width(bits);
+            bias_format.configure_width(bits);
+        }
+        else if (attribute_name == "state_int_bits")
+        {
+            state_format.configure(state_format.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "alpha_int_bits")
+        {
+            alpha_format.configure(alpha_format.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "gain_int_bits")
+        {
+            gain_format.configure(gain_format.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "bias_int_bits")
+        {
+            bias_format.configure(bias_format.bits, static_cast<int>(param));
         }
     }
 
@@ -395,7 +525,11 @@ private:
 
     std::string arithmetic{"double"};
     FixedFormat state_format;
-    FixedFormat param_format{16, 14, 1LL << 14, -(1LL << 15),
+    FixedFormat alpha_format{16, 0, 15, 1LL << 15, -(1LL << 15),
+            (1LL << 15) - 1LL};
+    FixedFormat gain_format{16, 1, 14, 1LL << 14, -(1LL << 15),
+            (1LL << 15) - 1LL};
+    FixedFormat bias_format{16, 2, 13, 1LL << 13, -(1LL << 15),
             (1LL << 15) - 1LL};
     std::vector<Neuron> neurons;
 
@@ -409,10 +543,10 @@ private:
 
     void quantize_parameters(Neuron &neuron) const
     {
-        neuron.alpha_real_fixed = param_format.quantize(neuron.alpha_real);
-        neuron.alpha_imag_fixed = param_format.quantize(neuron.alpha_imag);
-        neuron.b_fixed = param_format.quantize(neuron.b);
-        neuron.bias_fixed = param_format.quantize(neuron.bias);
+        neuron.alpha_real_fixed = alpha_format.quantize(neuron.alpha_real);
+        neuron.alpha_imag_fixed = alpha_format.quantize(neuron.alpha_imag);
+        neuron.b_fixed = gain_format.quantize(neuron.b);
+        neuron.bias_fixed = bias_format.quantize(neuron.bias);
     }
 
     bool update_double(Neuron &neuron, const double input) const
@@ -430,19 +564,20 @@ private:
         return neuron.spike;
     }
 
-    int64_t multiply_param_state(
-            const int64_t parameter, const int64_t state) const
+    int64_t multiply_param_state(const int64_t parameter,
+            const int64_t state, const FixedFormat &format) const
     {
         const int64_t product = parameter * state;
         return state_format.saturate(round_divide_away_from_zero(
-                product, param_format.scale));
+                product, format.scale));
     }
 
-    int64_t parameter_to_state(const int64_t parameter) const
+    int64_t parameter_to_state(
+            const int64_t parameter, const FixedFormat &format) const
     {
         const int64_t numerator = parameter * state_format.scale;
         return state_format.saturate(round_divide_away_from_zero(
-                numerator, param_format.scale));
+                numerator, format.scale));
     }
 
     bool update_fixed(Neuron &neuron, const double input) const
@@ -451,23 +586,24 @@ private:
                 neuron.u_real_fixed -
                 (neuron.spike ? state_format.scale / 2LL : 0LL));
         const int64_t input_fixed = state_format.quantize(input);
-        const int64_t bias_fixed = parameter_to_state(neuron.bias_fixed);
+        const int64_t bias_fixed =
+                parameter_to_state(neuron.bias_fixed, bias_format);
         const int64_t drive = state_format.saturate(
                 input_fixed + bias_fixed);
 
         const int64_t real_a = multiply_param_state(
-                neuron.alpha_real_fixed, reset);
+                neuron.alpha_real_fixed, reset, alpha_format);
         const int64_t real_b = multiply_param_state(
-                neuron.alpha_imag_fixed, neuron.u_imag_fixed);
+                neuron.alpha_imag_fixed, neuron.u_imag_fixed, alpha_format);
         const int64_t real_input =
-                multiply_param_state(neuron.b_fixed, drive);
+                multiply_param_state(neuron.b_fixed, drive, gain_format);
         const int64_t next_real = state_format.saturate(
                 state_format.saturate(real_a - real_b) + real_input);
 
         const int64_t imag_a = multiply_param_state(
-                neuron.alpha_imag_fixed, reset);
+                neuron.alpha_imag_fixed, reset, alpha_format);
         const int64_t imag_b = multiply_param_state(
-                neuron.alpha_real_fixed, neuron.u_imag_fixed);
+                neuron.alpha_real_fixed, neuron.u_imag_fixed, alpha_format);
         const int64_t next_imag =
                 state_format.saturate(imag_a + imag_b);
 
