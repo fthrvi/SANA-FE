@@ -1,0 +1,26 @@
+{
+  "trained_model_gate": {
+    "checkpoint": "<archive>/reference-run/best_model.pth",
+    "float64_zero_init_full_test": {
+      "accuracy_percent": 94.43462897526501,
+      "correct": 2138,
+      "total": 2264
+    },
+    "initialization_explanation": "The hardware/reference contract initializes state to zero; the training run's original SNN evaluation initializes hidden and readout state with torch.rand, so the two accuracy figures need not match.",
+    "original_class_readout": {
+      "argmax_exact": true,
+      "argmax_matches": 20,
+      "argmax_total": 20,
+      "initialization": "zero",
+      "max_abs_difference": 1.4210854715202004e-14,
+      "samples": 20,
+      "tolerance": 1e-09,
+      "within_tolerance": true
+    },
+    "status": "partial",
+    "training_run_test_acc": {
+      "path": "<archive>/reference-run/run.json",
+      "status": "missing"
+    }
+  }
+}

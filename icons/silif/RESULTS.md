@@ -1,6 +1,120 @@
 # SiLIF neuron plug-in results
 
-## Outcome
+## GATE-FIX outcome (2026-10-24)
+
+All executable positive-class, fixed-format, mutation, and monotonicity gates
+pass. Every retained raw spike comparison now reports TP/FP/FN/TN, precision,
+recall, F1, Jaccard, both firing rates, the all-silent baseline, and the old
+agreement value. Plug-in vs matching reference requires precision = recall =
+`1.0`; generous fixed vs float64 double requires Jaccard >= `0.99` in each
+layer.
+
+The trained-model gate is ready but **not run** for SiLIF because no trained
+SiLIF checkpoint or associated `run.json` is present. The committed
+`random_init_calibrated.pth` is deliberately random-init calibration evidence,
+not a trained checkpoint, and is not mislabeled as one.
+
+### Positive-class plug-in gates
+
+```bash
+python icons/silif/spike_match.py \
+  --checkpoint icons/silif/results/random_init_calibrated.pth \
+  --samples 100 --start 0 --mode double \
+  --report icons/silif/results/spike_match_report.json
+python icons/silif/spike_match.py \
+  --checkpoint icons/silif/results/random_init_calibrated.pth \
+  --samples 100 --start 100 --mode double \
+  --report icons/silif/results/spike_match_report.json
+python icons/silif/spike_match.py \
+  --checkpoint icons/silif/results/random_init_calibrated.pth \
+  --samples 100 --start 0 --mode fixed --mutation-check \
+  --report icons/silif/results/spike_match_report.json
+```
+
+For samples 0–99, compiled plug-in vs reference has precision = recall = F1 =
+Jaccard = `1.0` in each layer in both double and fixed mode, plus 100/100
+readout argmax. Double firing rates are `0.644586%` and `1.270094%`; the
+all-silent baselines are therefore `99.355414%` and `98.729906%`. The disjoint
+samples 100–199 are also exact, with firing rates `0.659063%` and `1.297406%`
+and silent baselines `99.340938%` and `98.702594%`.
+
+On samples 0–99, generous fixed vs double remains exactly `1.0` for precision,
+recall, F1, and Jaccard in both layers. The old agreement was also 100%, but it
+is retained only as a secondary statistic.
+
+The dropped-reset mutant demonstrates the practical difference: its old
+combined agreement is still `99.306066%`, while spike precision is `0.771959`,
+recall `0.608429`, F1 `0.680508`, and Jaccard only `0.515734`. The mutation is
+caught.
+
+### Full-test generous gate and width sweep
+
+```bash
+python icons/silif/spike_match.py \
+  --checkpoint icons/silif/results/random_init_calibrated.pth \
+  --sweep --samples 2264 --batch-size 64 \
+  --report icons/silif/results/fixed_sweep_report.json
+```
+
+Full-test double firing rates are `0.639768%` and `1.255121%`; the all-silent
+baselines are `99.360232%` and `98.744879%`. The generous format retains the
+old combined agreement `99.99998136594523%`, while the meaningful per-layer
+Jaccards are `0.9999978425` and `0.9999714073`. The new gate passes.
+
+| Point | Old combined agreement | Layer 0 Jaccard | Layer 1 Jaccard |
+|---|---:|---:|---:|
+| state 8 | 98.310933% | 0.193231 | 0.090728 |
+| state 12 | 99.325309% | 0.680461 | 0.357252 |
+| state 16 | 99.836560% | 0.969725 | 0.780434 |
+| state 24 | 99.999030% | 0.999895 | 0.998509 |
+| state 32 | 99.999981% | 0.999998 | 0.999971 |
+| params 6 | 99.542054% | 0.836160 | 0.510608 |
+| params 8 | 99.777167% | 0.950027 | 0.717558 |
+| params 12 | 99.974182% | 0.996866 | 0.961232 |
+| params 16 | 99.998321% | 0.999807 | 0.997425 |
+| params 24 | 99.999981% | 0.999998 | 0.999971 |
+
+The old agreement metric would call several coarse formats excellent despite
+poor spike overlap: state 8 scores `98.31%` agreement but only `0.090728`
+Jaccard in layer 1; params 6 scores `99.54%` agreement but only `0.510608`
+layer-1 Jaccard. The state and parameter sweeps remain non-decreasing under the
+original agreement and argmax checks; only state 32 / params 24 is the
+generous-format Jaccard gate.
+
+### Automated fallback and knob test
+
+```bash
+ctest --test-dir build -R '^icons_gatefix_fixed_mode$' --output-on-failure
+```
+
+CTest passed in `1.73 s`. Tiny networks drive both compiled soma plug-ins and
+assert that low-bit fixed differs from double and that changing every total-
+and integer-bit architecture attribute changes the fixed potential trace.
+
+### Trained-model gate readiness
+
+```bash
+python icons/silif/reference.py \
+  --checkpoint /path/to/trained-silif.pth --run-json /path/to/run.json \
+  --trained-gate --batch-size 64 --readout-samples 20 \
+  --report icons/silif/results/reference_report.json
+```
+
+When supplied, this runs float64 zero-init accuracy on all 2,264 SHD test
+samples, reads the training run's own `test_acc`, explains zero-init vs the
+original class's `torch.rand` initialization, and compares the folded readout
+against the original `SNN` readout on at least 20 identical hidden-spike
+samples. Without `--checkpoint`, the report records `status: not_run` rather
+than treating the calibrated random model as trained.
+
+### Quantization boundary
+
+Synaptic weights remain float64 in fixed mode. Only soma state, derived
+parameters, folded bias, and the summed incoming current are quantized. The
+hardware/reference contract uses zero initial state; the original training
+class uses random initial hidden/readout tensors.
+
+## Prior SiLIF outcome (agreement-era evidence retained)
 
 The pinned `SiLIFLayer._rf_cell` equations are implemented by the independent
 `libsilif_soma.so` plug-in in double and fixed-point modes. All required gates

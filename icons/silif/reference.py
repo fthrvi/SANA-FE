@@ -566,6 +566,46 @@ class SiLIFReference:
             "combined_agreement_percent": 100.0 * sum(matches) / sum(totals),
         }
 
+    def accuracy(
+        self, dataset: SHDDataset, batch_size: int = 64
+    ) -> tuple[int, int, float]:
+        correct = 0
+        with torch.inference_mode():
+            for start in range(0, len(dataset), batch_size):
+                stop = min(start + batch_size, len(dataset))
+                x, labels = dataset.batch(range(start, stop))
+                output, _ = self.forward(x, arithmetic="double")
+                correct += int((torch.argmax(output, dim=1) == labels).sum())
+        return correct, len(dataset), 100.0 * correct / len(dataset)
+
+    def original_readout_check(
+        self, dataset: SHDDataset, samples: int = 20
+    ) -> dict[str, float | int | bool | str]:
+        if samples < 20:
+            raise ValueError("the trained readout gate requires at least 20 samples")
+        x, _ = dataset.batch(range(samples))
+        with torch.inference_mode():
+            reference_output, hidden = self.forward(x, arithmetic="double")
+            with _zero_torch_rand():
+                original_output = self.original_model.snn[2](hidden[-1])
+        maximum = float(torch.max(torch.abs(reference_output - original_output)))
+        argmax_matches = int(
+            (
+                torch.argmax(reference_output, dim=1)
+                == torch.argmax(original_output, dim=1)
+            ).sum()
+        )
+        return {
+            "samples": samples,
+            "max_abs_difference": maximum,
+            "tolerance": 1.0e-9,
+            "within_tolerance": maximum <= 1.0e-9,
+            "argmax_matches": argmax_matches,
+            "argmax_total": samples,
+            "argmax_exact": argmax_matches == samples,
+            "initialization": "zero",
+        }
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -576,6 +616,10 @@ def main() -> None:
     parser.add_argument("--report", type=Path)
     parser.add_argument("--bn-check", action="store_true")
     parser.add_argument("--original-check", action="store_true")
+    parser.add_argument("--trained-gate", action="store_true")
+    parser.add_argument("--run-json", type=Path)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--readout-samples", type=int, default=20)
     parser.add_argument("--samples", type=int, default=4)
     args = parser.parse_args()
     torch.set_default_dtype(torch.float64)
@@ -592,6 +636,41 @@ def main() -> None:
         report["original_zero_init_spikes"] = model.original_spike_check(
             SHDDataset(SHD_TEST), args.samples
         )
+    if args.trained_gate:
+        if args.checkpoint is None:
+            report["trained_model_gate"] = {
+                "status": "not_run",
+                "reason": "no trained SiLIF checkpoint was supplied",
+                "ready_command_requires": ["--checkpoint", "--run-json"],
+            }
+        else:
+            dataset = SHDDataset(SHD_TEST)
+            correct, total, percent = model.accuracy(dataset, args.batch_size)
+            run_json = args.run_json or args.checkpoint.parent / "run.json"
+            training = _helpers.training_test_acc(run_json)
+            trained: dict[str, object] = {
+                "status": "complete" if training["status"] == "found" else "partial",
+                "checkpoint": str(args.checkpoint),
+                "float64_zero_init_full_test": {
+                    "correct": correct,
+                    "total": total,
+                    "accuracy_percent": percent,
+                },
+                "training_run_test_acc": training,
+                "original_class_readout": model.original_readout_check(
+                    dataset, args.readout_samples
+                ),
+                "initialization_explanation": (
+                    "The hardware/reference contract initializes state to zero; the training "
+                    "run's original SNN evaluation initializes hidden and readout state with "
+                    "torch.rand, so the two accuracy figures need not match."
+                ),
+            }
+            if training["status"] == "found":
+                trained["zero_minus_training_accuracy_pp"] = (
+                    percent - training["accuracy_percent"]
+                )
+            report["trained_model_gate"] = trained
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.report is not None:
         args.report.parent.mkdir(parents=True, exist_ok=True)

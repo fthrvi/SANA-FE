@@ -11,6 +11,7 @@ local CPU PyTorch environment intentionally has no h5py installation.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import ctypes
 import importlib.util
 import json
@@ -43,6 +44,61 @@ DEFAULT_STATE_INT_BITS = 8
 DEFAULT_ALPHA_INT_BITS = 0
 DEFAULT_GAIN_INT_BITS = 1
 DEFAULT_BIAS_INT_BITS = 2
+
+
+@contextmanager
+def zero_torch_rand():
+    """Run pinned layers with their random state initialized to zero."""
+    original = torch.rand
+
+    def zeros(*args, **kwargs):
+        return torch.zeros(*args, **kwargs)
+
+    torch.rand = zeros
+    try:
+        yield
+    finally:
+        torch.rand = original
+
+
+def training_test_acc(run_json: Path) -> dict[str, object]:
+    """Read a training test_acc value without assuming one run.json schema."""
+    path = Path(run_json)
+    if not path.exists():
+        return {"status": "missing", "path": str(path)}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    matches: list[tuple[str, float]] = []
+
+    def visit(value: object, location: str) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                child_location = f"{location}.{key}" if location else str(key)
+                normalized = str(key).lower().replace("_", "").replace(" ", "")
+                if normalized in {"testacc", "testaccuracy"} and isinstance(
+                    child, (int, float)
+                ):
+                    matches.append((child_location, float(child)))
+                visit(child, child_location)
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                visit(child, f"{location}[{index}]")
+
+    visit(data, "")
+    if not matches:
+        return {"status": "test_acc_missing", "path": str(path)}
+    location, value = matches[-1]
+    percent = 100.0 * value if -1.0 <= value <= 1.0 else value
+    return {
+        "status": "found",
+        "path": str(path),
+        "json_location": location,
+        "value_as_stored": value,
+        "accuracy_percent": percent,
+        "all_matches": [
+            {"json_location": item_location, "value_as_stored": item_value}
+            for item_location, item_value in matches
+        ],
+    }
 
 
 class _Hvl(ctypes.Structure):
@@ -687,6 +743,34 @@ class CSiLIFReference:
             "seed_reset_immediately_before_eval": seed,
         }
 
+    def original_readout_check(
+        self, dataset: SHDDataset, samples: int = 20
+    ) -> dict[str, float | int | bool | str]:
+        if samples < 20:
+            raise ValueError("the trained readout gate requires at least 20 samples")
+        x, _ = dataset.batch(range(samples))
+        with torch.inference_mode():
+            reference_output, hidden = self.forward(x, init="zero", arithmetic="double")
+            with zero_torch_rand():
+                original_output = self.original_model.snn[2](hidden[-1])
+        maximum = float(torch.max(torch.abs(reference_output - original_output)))
+        argmax_matches = int(
+            (
+                torch.argmax(reference_output, dim=1)
+                == torch.argmax(original_output, dim=1)
+            ).sum()
+        )
+        return {
+            "samples": samples,
+            "max_abs_difference": maximum,
+            "tolerance": 1.0e-9,
+            "within_tolerance": maximum <= 1.0e-9,
+            "argmax_matches": argmax_matches,
+            "argmax_total": samples,
+            "argmax_exact": argmax_matches == samples,
+            "initialization": "zero",
+        }
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -694,6 +778,10 @@ def main() -> None:
     parser.add_argument("--accuracy", action="store_true")
     parser.add_argument("--fixed-accuracy", action="store_true")
     parser.add_argument("--original-float32-accuracy", action="store_true")
+    parser.add_argument("--trained-gate", action="store_true")
+    parser.add_argument("--run-json", type=Path)
+    parser.add_argument("--readout-samples", type=int, default=20)
+    parser.add_argument("--report", type=Path)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--state-bits", type=int, default=32)
     parser.add_argument("--param-bits", type=int, default=24)
@@ -746,7 +834,41 @@ def main() -> None:
         report["original_pinned_float32_rand"] = model.original_float32_accuracy(
             dataset, batch_size=args.batch_size
         )
-    print(json.dumps(report, indent=2, sort_keys=True))
+    if args.trained_gate:
+        dataset = SHDDataset()
+        correct, total, percent, _ = model.accuracy(
+            dataset, "zero", args.batch_size, arithmetic="double"
+        )
+        run_json = args.run_json or model.checkpoint.parent / "run.json"
+        training = training_test_acc(run_json)
+        trained: dict[str, object] = {
+            "status": "complete" if training["status"] == "found" else "partial",
+            "checkpoint": str(model.checkpoint),
+            "float64_zero_init_full_test": {
+                "correct": correct,
+                "total": total,
+                "accuracy_percent": percent,
+            },
+            "training_run_test_acc": training,
+            "original_class_readout": model.original_readout_check(
+                dataset, args.readout_samples
+            ),
+            "initialization_explanation": (
+                "The hardware/reference contract initializes state to zero; the training "
+                "run's original SNN evaluation initializes hidden and readout state with "
+                "torch.rand, so the two accuracy figures need not match."
+            ),
+        }
+        if training["status"] == "found":
+            trained["zero_minus_training_accuracy_pp"] = (
+                percent - training["accuracy_percent"]
+            )
+        report["trained_model_gate"] = trained
+    rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(rendered, encoding="utf-8")
+    print(rendered, end="")
 
 
 if __name__ == "__main__":

@@ -62,24 +62,133 @@
         "argmax_total": 30,
         "hidden_agreement_percent": 99.5745703125,
         "hidden_matches": 7647327,
-        "hidden_total": 7680000
+        "hidden_spike_metrics": {
+          "agreement_percent": 99.5745703125,
+          "f1": 0.7513299997716738,
+          "false_negatives": 17364,
+          "false_positives": 15309,
+          "jaccard": 0.6017042129900526,
+          "matches": 7647327,
+          "precision": 0.7632677676748933,
+          "predicted_firing_rate_percent": 0.8420312500000001,
+          "predicted_spikes": 64668,
+          "recall": 0.7397599028820646,
+          "reference_firing_rate_percent": 0.8687890625,
+          "reference_spikes": 66723,
+          "silent_baseline_agreement_percent": 99.1312109375,
+          "total": 7680000,
+          "true_negatives": 7597968,
+          "true_positives": 49359
+        },
+        "hidden_total": 7680000,
+        "layers": [
+          {
+            "agreement_percent": 99.88809895833334,
+            "f1": 0.90382075788437,
+            "false_negatives": 2392,
+            "false_positives": 1905,
+            "jaccard": 0.824519132600972,
+            "layer": 0,
+            "matches": 3835703,
+            "precision": 0.9137813985064495,
+            "predicted_firing_rate_percent": 0.575390625,
+            "predicted_spikes": 22095,
+            "recall": 0.8940749269329554,
+            "reference_firing_rate_percent": 0.5880729166666667,
+            "reference_spikes": 22582,
+            "silent_baseline_agreement_percent": 99.41192708333332,
+            "total": 3840000,
+            "true_negatives": 3815513,
+            "true_positives": 20190
+          },
+          {
+            "agreement_percent": 99.26104166666667,
+            "f1": 0.6727633369467445,
+            "false_negatives": 14972,
+            "false_positives": 13404,
+            "jaccard": 0.5068902597966809,
+            "layer": 1,
+            "matches": 3811624,
+            "precision": 0.6851525614826298,
+            "predicted_firing_rate_percent": 1.108671875,
+            "predicted_spikes": 42573,
+            "recall": 0.6608142090120296,
+            "reference_firing_rate_percent": 1.1495052083333335,
+            "reference_spikes": 44141,
+            "silent_baseline_agreement_percent": 98.85049479166666,
+            "total": 3840000,
+            "true_negatives": 3782455,
+            "true_positives": 29169
+          }
+        ]
       },
-      "git_sha": "eacaad308f219a80b1f0ff07515250b3bb85835f",
+      "gates": {
+        "drop_reset_mutant_caught": null,
+        "failures": [],
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": null,
+        "plugin_vs_reference_argmax_exact": true,
+        "plugin_vs_reference_positive_exact": true
+      },
+      "git_sha": "8b786060a308a6dcb9ce090934b6f9e21c65e4ee",
       "hidden_agreement_percent": 100.0,
       "hidden_matches": 7680000,
+      "hidden_spike_metrics": {
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 7680000,
+        "precision": 1.0,
+        "predicted_firing_rate_percent": 0.8420312500000001,
+        "predicted_spikes": 64668,
+        "recall": 1.0,
+        "reference_firing_rate_percent": 0.8420312500000001,
+        "reference_spikes": 64668,
+        "silent_baseline_agreement_percent": 99.15796875000001,
+        "total": 7680000,
+        "true_negatives": 7615332,
+        "true_positives": 64668
+      },
       "hidden_total": 7680000,
       "layer_agreement": [
         {
           "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
           "layer": 0,
           "matches": 3840000,
-          "total": 3840000
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.575390625,
+          "predicted_spikes": 22095,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.575390625,
+          "reference_spikes": 22095,
+          "silent_baseline_agreement_percent": 99.42460937499999,
+          "total": 3840000,
+          "true_negatives": 3817905,
+          "true_positives": 22095
         },
         {
           "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
           "layer": 1,
           "matches": 3840000,
-          "total": 3840000
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.108671875,
+          "predicted_spikes": 42573,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.108671875,
+          "reference_spikes": 42573,
+          "silent_baseline_agreement_percent": 98.891328125,
+          "total": 3840000,
+          "true_negatives": 3797427,
+          "true_positives": 42573
         }
       ],
       "mode": "fixed",
@@ -497,10 +606,10 @@
       },
       "saturation_total": 11340,
       "timings_seconds": {
-        "network_build_and_map": 0.790664664003998,
-        "reference": 10.281043352981214,
-        "sanafe": 15.12927677296102,
-        "total": 27.57759895500203
+        "network_build_and_map": 0.642983085999731,
+        "reference": 8.911275545993703,
+        "sanafe": 13.082236591988476,
+        "total": 23.770318113005487
       }
     }
   }

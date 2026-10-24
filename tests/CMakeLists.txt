@@ -12,6 +12,27 @@ FetchContent_MakeAvailable(googletest)
 # you can follow the template in tests/unit/CMakeLists.txt
 add_subdirectory(unit)
 
+# Positive-class icon gate regression.  It drives both compiled plug-ins with
+# a two-neuron network and covers fixed-mode selection plus every Q-format
+# width/integer-allocation attribute without loading the SHD dataset.
+find_program(GATEFIX_PYTHON
+    NAMES python
+    HINTS <venv>/bin
+    NO_DEFAULT_PATH)
+if(GATEFIX_PYTHON AND PYTHON_BUILD_ENABLED)
+    add_test(NAME icons_gatefix_fixed_mode
+        COMMAND ${CMAKE_COMMAND} -E env
+        CUDA_VISIBLE_DEVICES=
+        HIP_VISIBLE_DEVICES=
+        ROCR_VISIBLE_DEVICES=
+        HOME=${CMAKE_BINARY_DIR}
+        ${GATEFIX_PYTHON} ${CMAKE_SOURCE_DIR}/icons/test_gatefix.py)
+    set_tests_properties(icons_gatefix_fixed_mode PROPERTIES
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        LABELS "dev;icons"
+        TIMEOUT 120)
+endif()
+
 find_program(RUBY_EXE ruby)
 
 # Same unique id + logs dir

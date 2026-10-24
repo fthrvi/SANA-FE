@@ -1,6 +1,119 @@
 # P2-FIX results — C-SiLIF fixed-point representation repair
 
-## Outcome
+## GATE-FIX outcome (2026-10-24)
+
+The spike gates now use the positive class instead of treating silence as
+evidence of correctness. Every retained raw comparison reports TP/FP/FN/TN,
+precision, recall, F1, Jaccard, reference and predicted firing rates, the
+all-silent baseline, and the old agreement number. The compiled plug-in must
+have precision = recall = 1.0 against its matching reference. Generous fixed
+vs float64 double must have Jaccard >= 0.99 in **each** layer.
+
+All executable spike and format gates pass. The trained-model gate is
+**partial** for one external-provenance reason: the checkpoint exists at
+`<archive>/reference-run/best_model.pth`, but its required
+sibling `run.json` does not. The deterministic full-test accuracy and original
+readout comparison were run; the training run's own `test_acc` is not reported
+because there is no source file from which to read it. The earlier quoted
+`94.80%` is not substituted for the missing artifact.
+
+### Positive-class plugin gates
+
+Commands:
+
+```bash
+python icons/spike_match.py \
+  --samples 100 --start 0 --mode double \
+  --report icons/results/spike_match_report.json
+python icons/spike_match.py \
+  --samples 100 --start 0 --mode fixed --state-bits 32 --param-bits 24 \
+  --report icons/results/spike_match_report.json
+```
+
+On samples 0–99, compiled plug-in vs matching reference was exact in both
+modes and both layers: precision = recall = F1 = Jaccard = `1.0`, plus 100/100
+readout argmax. In double mode the layer firing rates were `18.013023%` and
+`20.514680%`; the corresponding all-silent baselines were `81.986977%` and
+`79.485320%`. Fixed-reference rates were `18.013055%` and `20.515656%`.
+
+For generous fixed vs double on the same cohort, the old combined agreement
+was `99.94869921875%`. The non-silence-dominated results are:
+
+| Layer | Precision | Recall | F1 | Jaccard | Old agreement | Silent baseline |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 0.9999141 | 0.9999159 | 0.9999150 | 0.9998300 | 99.996938% | 81.986977% |
+| 1 | 0.9975503 | 0.9975978 | 0.9975740 | 0.9951598 | 99.900461% | 79.485320% |
+
+The full 2,264-sample generous result retains the old combined agreement
+`99.96947017170936%`; layer 0 Jaccard is `0.9998888948` and layer 1 is
+`0.9971149026`, so the new per-layer gate passes. Full-test double firing rates
+are `17.932135%` and `20.443634%`; all-silent baselines are `82.067865%` and
+`79.556366%`.
+
+### Width sweep: old agreement beside positive Jaccard
+
+```bash
+python icons/fixed_sweep.py \
+  --batch-size 64 --report icons/results/fixed_sweep_report.json
+```
+
+| Point | Old combined agreement | Layer 0 Jaccard | Layer 1 Jaccard |
+|---|---:|---:|---:|
+| state 8 | 67.186182% | 0.277534 | 0.256828 |
+| state 12 | 88.825679% | 0.600075 | 0.552923 |
+| state 16 | 94.487682% | 0.799663 | 0.705664 |
+| state 24 | 99.532177% | 0.998126 | 0.956830 |
+| state 32 | 99.969470% | 0.999889 | 0.997115 |
+| params 6 | 88.845567% | 0.566431 | 0.492330 |
+| params 8 | 92.528719% | 0.704923 | 0.646892 |
+| params 12 | 95.501581% | 0.843336 | 0.745863 |
+| params 16 | 98.425966% | 0.976748 | 0.874982 |
+| params 24 | 99.969470% | 0.999889 | 0.997115 |
+
+This table is diagnostic: only state 32 / params 24 is the generous-format
+gate. It also demonstrates why agreement cannot stand alone; for example,
+state 24 clears 99.5% combined agreement while layer 1 Jaccard is only
+`0.956830`.
+
+### Automated fallback and knob test
+
+```bash
+ctest --test-dir build -R '^icons_gatefix_fixed_mode$' --output-on-failure
+```
+
+CTest passed in `1.73 s`. Its two-neuron networks drive the compiled C-SiLIF
+and SiLIF plug-ins and assert that low-bit fixed differs from double, then that
+changing `state_bits`, `param_bits`, and every integer-allocation knob changes
+the fixed potential trace. This catches a fixed-to-double fallback and ignored
+architecture attributes without relying on sparse SHD agreement.
+
+### Trained-model gate
+
+```bash
+python icons/reference.py \
+  --trained-gate --batch-size 128 --readout-samples 20 \
+  --report icons/results/reference_report.json
+```
+
+- float64 zero-init full SHD test: `2138/2264 = 94.43462897526501%`;
+- original `SNN` class readout vs folded reference on the same zero-init hidden
+  spikes: max absolute difference `1.4210854715202004e-14`, `20/20` argmax;
+- training `test_acc`: unavailable because
+  `<archive>/reference-run/run.json` is missing.
+
+The reference/hardware path deliberately initializes hidden and readout state
+to zero. The original training/evaluation class calls `torch.rand` for hidden
+and readout state, so its run accuracy can differ and is RNG/batch-state
+dependent. The gate code reads `test_acc` recursively from `run.json` when that
+artifact becomes available.
+
+### Quantization boundary
+
+Synaptic weights remain float64 in fixed mode. Quantization applies only to
+soma state, derived parameters, folded bias, and the summed incoming current.
+This boundary is unchanged by GATE-FIX.
+
+## Prior P2-FIX outcome (agreement-era evidence retained)
 
 P2-FIX is implemented in commits `ef7b2a7` and `a38f575` on
 `icons/silif-soma`.

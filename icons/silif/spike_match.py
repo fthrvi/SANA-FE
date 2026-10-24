@@ -14,6 +14,22 @@ from pathlib import Path
 
 import torch
 
+ICONS_DIR = Path(__file__).resolve().parents[1]
+if str(ICONS_DIR) not in sys.path:
+    # Keep this script's directory first so unqualified ``reference`` and
+    # ``export_snn`` resolve to the SiLIF implementations; the shared metric
+    # helper is found in the parent only after those local modules.
+    sys.path.append(str(ICONS_DIR))
+
+from spike_metrics import (
+    add_spike_counts,
+    combine_spike_counts,
+    empty_spike_counts,
+    exact_positive_match,
+    spike_counts,
+    spike_metrics,
+)
+
 from export_snn import (
     GROUP_HIDDEN0,
     GROUP_HIDDEN1,
@@ -103,14 +119,11 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
     chip.load(network)
     build_seconds = time.perf_counter() - build_started
 
-    layer_matches = [0, 0]
-    layer_totals = [0, 0]
+    plugin_reference_counts = [empty_spike_counts(), empty_spike_counts()]
     argmax_matches = 0
-    fixed_double_matches = [0, 0]
-    fixed_double_totals = [0, 0]
+    fixed_double_counts = [empty_spike_counts(), empty_spike_counts()]
     fixed_double_argmax = 0
-    mutation_matches = [0, 0]
-    mutation_totals = [0, 0]
+    mutation_counts = [empty_spike_counts(), empty_spike_counts()]
     fixed_stats: dict[str, int] = defaultdict(int)
     sample_details = []
     reference_seconds = 0.0
@@ -158,20 +171,20 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
             for layer_index in range(2):
                 expected = reference_hidden[layer_index][0]
                 observed = observed_hidden[layer_index]
-                matches = int((expected == observed).sum())
-                total = expected.numel()
-                layer_matches[layer_index] += matches
-                layer_totals[layer_index] += total
-                mismatches.append(total - matches)
-                fixed_double_matches[layer_index] += int(
-                    (reference_hidden[layer_index] == double_hidden[layer_index]).sum()
+                comparison = spike_counts(expected, observed)
+                add_spike_counts(plugin_reference_counts[layer_index], comparison)
+                mismatches.append(
+                    comparison["false_positives"] + comparison["false_negatives"]
                 )
-                fixed_double_totals[layer_index] += total
+                add_spike_counts(
+                    fixed_double_counts[layer_index],
+                    spike_counts(double_hidden[layer_index], reference_hidden[layer_index]),
+                )
                 if mutant_hidden is not None:
-                    mutation_matches[layer_index] += int(
-                        (mutant_hidden[layer_index][0] == observed).sum()
+                    add_spike_counts(
+                        mutation_counts[layer_index],
+                        spike_counts(mutant_hidden[layer_index][0], observed),
                     )
-                    mutation_totals[layer_index] += total
             observed_output = model.apply_readout(observed_hidden[1].unsqueeze(0))
             reference_argmax = int(torch.argmax(reference_output, dim=1)[0])
             observed_argmax = int(torch.argmax(observed_output, dim=1)[0])
@@ -188,10 +201,10 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
                     "layer_mismatches": mismatches,
                 }
             )
-    hidden_matches = sum(layer_matches)
-    hidden_total = sum(layer_totals)
-    fixed_matches = sum(fixed_double_matches)
-    fixed_total = sum(fixed_double_totals)
+    layer_metrics = [spike_metrics(counts) for counts in plugin_reference_counts]
+    combined_metrics = spike_metrics(combine_spike_counts(plugin_reference_counts))
+    fixed_double_layer_metrics = [spike_metrics(counts) for counts in fixed_double_counts]
+    fixed_double_metrics = spike_metrics(combine_spike_counts(fixed_double_counts))
     run = {
         "command": shlex.join([sys.executable, *sys.argv]),
         "git_sha": subprocess.check_output(
@@ -205,22 +218,26 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
         "layer_agreement": [
             {
                 "layer": index,
-                "matches": layer_matches[index],
-                "total": layer_totals[index],
-                "agreement_percent": 100.0 * layer_matches[index] / layer_totals[index],
+                **layer_metrics[index],
             }
             for index in range(2)
         ],
-        "hidden_matches": hidden_matches,
-        "hidden_total": hidden_total,
-        "hidden_agreement_percent": 100.0 * hidden_matches / hidden_total,
+        "hidden_matches": combined_metrics["matches"],
+        "hidden_total": combined_metrics["total"],
+        "hidden_agreement_percent": combined_metrics["agreement_percent"],
+        "hidden_spike_metrics": combined_metrics,
         "argmax_matches": argmax_matches,
         "argmax_total": args.samples,
         "argmax_agreement_percent": 100.0 * argmax_matches / args.samples,
         "fixed_vs_double": {
-            "hidden_matches": fixed_matches,
-            "hidden_total": fixed_total,
-            "hidden_agreement_percent": 100.0 * fixed_matches / fixed_total,
+            "layers": [
+                {"layer": index, **fixed_double_layer_metrics[index]}
+                for index in range(2)
+            ],
+            "hidden_matches": fixed_double_metrics["matches"],
+            "hidden_total": fixed_double_metrics["total"],
+            "hidden_agreement_percent": fixed_double_metrics["agreement_percent"],
+            "hidden_spike_metrics": fixed_double_metrics,
             "argmax_matches": fixed_double_argmax,
             "argmax_total": args.samples,
             "argmax_agreement_percent": 100.0 * fixed_double_argmax / args.samples,
@@ -236,21 +253,49 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
         "samples": sample_details,
     }
     if args.mutation_check:
-        mutant_matches = sum(mutation_matches)
-        mutant_total = sum(mutation_totals)
+        mutation_layer_metrics = [spike_metrics(counts) for counts in mutation_counts]
+        mutation_metrics = spike_metrics(combine_spike_counts(mutation_counts))
         run["drop_reset_mutant_vs_plugin"] = {
-            "matches": mutant_matches,
-            "total": mutant_total,
-            "agreement_percent": 100.0 * mutant_matches / mutant_total,
-            "caught": mutant_matches < mutant_total,
+            **mutation_metrics,
+            "layers": [
+                {"layer": index, **mutation_layer_metrics[index]}
+                for index in range(2)
+            ],
+            "caught": mutation_metrics["matches"] < mutation_metrics["total"],
         }
-    if hidden_matches != hidden_total or argmax_matches != args.samples:
-        raise AssertionError("plugin/reference identity gate failed")
+    gate_failures = []
+    for layer_index, metrics in enumerate(layer_metrics):
+        if not exact_positive_match(metrics):
+            gate_failures.append(
+                f"layer {layer_index} plugin/reference precision and recall are not 1.0"
+            )
+    if argmax_matches != args.samples:
+        gate_failures.append("plugin/reference readout argmax is not exact")
     if args.mode == "fixed" and args.state_bits == 32 and args.param_bits == 24:
-        if 100.0 * fixed_matches / fixed_total < 99.5:
-            raise AssertionError("generous fixed-vs-double spike gate failed")
-    if args.mutation_check and sum(mutation_matches) == sum(mutation_totals):
-        raise AssertionError("drop-reset equation mutant was not caught")
+        for layer_index, metrics in enumerate(fixed_double_layer_metrics):
+            if metrics["jaccard"] < 0.99:
+                gate_failures.append(
+                    f"layer {layer_index} generous fixed/double Jaccard is below 0.99"
+                )
+    if args.mutation_check and not run["drop_reset_mutant_vs_plugin"]["caught"]:
+        gate_failures.append("drop-reset equation mutant was not caught")
+    run["gates"] = {
+        "plugin_vs_reference_positive_exact": all(
+            exact_positive_match(metrics) for metrics in layer_metrics
+        ),
+        "plugin_vs_reference_argmax_exact": argmax_matches == args.samples,
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": (
+            None
+            if args.mode != "fixed" or args.state_bits != 32 or args.param_bits != 24
+            else all(metrics["jaccard"] >= 0.99 for metrics in fixed_double_layer_metrics)
+        ),
+        "drop_reset_mutant_caught": (
+            run["drop_reset_mutant_vs_plugin"]["caught"]
+            if args.mutation_check
+            else None
+        ),
+        "failures": gate_failures,
+    }
     return run
 
 
@@ -286,8 +331,7 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
     configs = _sweep_configs()
     accumulators = {
         name: {
-            "hidden_matches": [0, 0],
-            "hidden_totals": [0, 0],
+            "spike_counts": [empty_spike_counts(), empty_spike_counts()],
             "argmax_matches": 0,
             "stats": defaultdict(int),
         }
@@ -311,25 +355,34 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
                     (torch.argmax(fixed_output, dim=1) == double_argmax).sum()
                 )
                 for layer_index in range(2):
-                    accumulator["hidden_matches"][layer_index] += int(
-                        (fixed_hidden[layer_index] == double_hidden[layer_index]).sum()
+                    add_spike_counts(
+                        accumulator["spike_counts"][layer_index],
+                        spike_counts(
+                            double_hidden[layer_index], fixed_hidden[layer_index]
+                        ),
                     )
-                    accumulator["hidden_totals"][layer_index] += double_hidden[
-                        layer_index
-                    ].numel()
             print(f"completed {batch_stop}/{stop}", file=sys.stderr, flush=True)
     total = stop - args.start
     results = {}
     for name, config in configs:
         accumulator = accumulators[name]
-        matches = sum(accumulator["hidden_matches"])
-        decisions = sum(accumulator["hidden_totals"])
+        layer_metrics = [
+            spike_metrics(counts) for counts in accumulator["spike_counts"]
+        ]
+        combined_metrics = spike_metrics(
+            combine_spike_counts(accumulator["spike_counts"])
+        )
         stats = dict(accumulator["stats"])
         results[name] = {
             "config": config.as_dict(),
-            "hidden_matches": matches,
-            "hidden_total": decisions,
-            "hidden_agreement_vs_double_percent": 100.0 * matches / decisions,
+            "hidden_matches": combined_metrics["matches"],
+            "hidden_total": combined_metrics["total"],
+            "hidden_agreement_vs_double_percent": combined_metrics["agreement_percent"],
+            "hidden_spike_metrics_vs_double": combined_metrics,
+            "layers_vs_double": [
+                {"layer": layer_index, **metrics}
+                for layer_index, metrics in enumerate(layer_metrics)
+            ],
             "argmax_matches_vs_double": accumulator["argmax_matches"],
             "argmax_total": total,
             "argmax_agreement_vs_double_percent":
@@ -360,8 +413,13 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
         "monotonic": monotonic,
         "elapsed_seconds": time.perf_counter() - started,
     }
-    if not all(all(checks.values()) for checks in monotonic.values()):
-        raise AssertionError("fixed-point sweep is not monotone")
+    report["gates"] = {
+        "monotonic": all(all(checks.values()) for checks in monotonic.values()),
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": all(
+            layer["jaccard"] >= 0.99
+            for layer in results["state_32"]["layers_vs_double"]
+        ),
+    }
     return report
 
 
@@ -395,6 +453,12 @@ def main() -> None:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(run, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(json.dumps(run, indent=2, sort_keys=True))
+        if not run["gates"]["monotonic"]:
+            raise AssertionError("fixed-point sweep is not monotone")
+        if not run["gates"][
+            "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99"
+        ]:
+            raise AssertionError("generous fixed-vs-double per-layer Jaccard gate failed")
         return
     run = run_match(args)
     if args.report.exists():
@@ -408,6 +472,8 @@ def main() -> None:
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({key: run}, indent=2, sort_keys=True))
+    if run["gates"]["failures"]:
+        raise AssertionError("; ".join(run["gates"]["failures"]))
 
 
 if __name__ == "__main__":

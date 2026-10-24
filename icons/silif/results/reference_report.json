@@ -29,5 +29,13 @@
     "bn_samples": 256,
     "kind": "random_init_calibrated",
     "seed": 20261024
+  },
+  "trained_model_gate": {
+    "ready_command_requires": [
+      "--checkpoint",
+      "--run-json"
+    ],
+    "reason": "no trained SiLIF checkpoint was supplied",
+    "status": "not_run"
   }
 }
