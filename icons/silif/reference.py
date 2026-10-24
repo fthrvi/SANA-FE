@@ -34,6 +34,9 @@ DEFAULT_DECAY_INT_BITS = 0
 DEFAULT_A_INT_BITS = 0
 DEFAULT_B_INT_BITS = 1
 DEFAULT_BIAS_INT_BITS = 4
+DEFAULT_DRIVE_INT_BITS = 8
+DEFAULT_AUTORANGE_SAMPLES = 64
+DEFAULT_AUTORANGE_BATCH_SIZE = 8
 
 
 def _load_parent_helpers():
@@ -105,14 +108,16 @@ class FixedPointConfig:
     a_int_bits: int = DEFAULT_A_INT_BITS
     b_int_bits: int = DEFAULT_B_INT_BITS
     bias_int_bits: int = DEFAULT_BIAS_INT_BITS
+    drive_int_bits: int = DEFAULT_DRIVE_INT_BITS
 
     def formats(self) -> dict[str, FixedFormat]:
         return {
-            "state": FixedFormat(self.state_bits, min(self.state_int_bits, self.state_bits - 1)),
-            "decay": FixedFormat(self.param_bits, min(self.decay_int_bits, self.param_bits - 1)),
-            "a": FixedFormat(self.param_bits, min(self.a_int_bits, self.param_bits - 1)),
-            "b": FixedFormat(self.param_bits, min(self.b_int_bits, self.param_bits - 1)),
-            "bias": FixedFormat(self.param_bits, min(self.bias_int_bits, self.param_bits - 1)),
+            "state": FixedFormat(self.state_bits, self.state_int_bits),
+            "decay": FixedFormat(self.param_bits, self.decay_int_bits),
+            "a": FixedFormat(self.param_bits, self.a_int_bits),
+            "b": FixedFormat(self.param_bits, self.b_int_bits),
+            "bias": FixedFormat(self.param_bits, self.bias_int_bits),
+            "drive": FixedFormat(self.state_bits, self.drive_int_bits),
         }
 
     def as_dict(self) -> dict[str, object]:
@@ -210,7 +215,27 @@ class SiLIFReference:
             if isinstance(state, dict) and "state_dict" in state:
                 state = state["state_dict"]
             self.original_model.load_state_dict(state, strict=True)
-            self.provenance = {"kind": "checkpoint", "path": str(self.checkpoint)}
+            checkpoint_kind = (
+                "random_init_calibrated_checkpoint"
+                if self.checkpoint.name == "random_init_calibrated.pth"
+                else "trained_checkpoint"
+            )
+            self.provenance = {"kind": checkpoint_kind, "path": str(self.checkpoint)}
+            run_json = (
+                self.checkpoint.parent.parent / "run.json"
+                if self.checkpoint.parent.name == "checkpoints"
+                else self.checkpoint.parent / "run.json"
+            )
+            if run_json.exists():
+                run = json.loads(run_json.read_text(encoding="utf-8"))
+                self.provenance.update(
+                    {
+                        "run_json": str(run_json),
+                        "run_status": run.get("status"),
+                        "best_valid_epoch": run.get("best_valid_epoch"),
+                        "epochs_done": run.get("epochs_done"),
+                    }
+                )
         self.original_model.eval()
         self.hidden: list[dict[str, torch.Tensor | FoldedLayer]] = []
         for layer in self.original_model.snn[:2]:
@@ -291,6 +316,145 @@ class SiLIFReference:
         result["bias_min"] = float(biases.detach().min())
         result["bias_max"] = float(biases.detach().max())
         return result
+
+    @staticmethod
+    def _headroom_integer_bits(maximum_absolute_value: float) -> int:
+        """Magnitude bits selected by AUTORANGE (the sign bit is separate)."""
+        if not math.isfinite(maximum_absolute_value) or maximum_absolute_value < 0.0:
+            raise ValueError("AUTORANGE maxima must be finite and non-negative")
+        if maximum_absolute_value == 0.0:
+            return 0
+        return max(0, math.ceil(math.log2(maximum_absolute_value)) + 1)
+
+    @staticmethod
+    def _update_maximum(maxima: dict[str, float], key: str, value: torch.Tensor) -> None:
+        if value.numel():
+            maxima[key] = max(maxima.get(key, 0.0), float(torch.max(torch.abs(value))))
+
+    def _calibration_hidden(
+        self,
+        x: torch.Tensor,
+        layer: dict[str, torch.Tensor | FoldedLayer],
+        layer_index: int,
+        maxima: dict[str, float],
+        detail: dict[str, float],
+    ) -> torch.Tensor:
+        folded = layer["folded"]
+        assert isinstance(folded, FoldedLayer)
+        current = self._linear(x, folded.weight, sequential=True)
+        prefix = f"layer{layer_index}"
+        self._update_maximum(detail, f"{prefix}_summed_input", current)
+        self._update_maximum(maxima, "drive", current)
+        u = torch.zeros((x.shape[0], folded.weight.shape[0]), dtype=torch.float64)
+        w = torch.zeros_like(u)
+        spike = torch.zeros_like(u)
+        spikes = []
+        for timestep in range(x.shape[1]):
+            w = layer["beta"] * w + layer["a"] * u + layer["b"] * spike
+            reset = u - spike
+            input_bias = current[:, timestep, :] + folded.bias
+            drive = input_bias - w
+            u = layer["alpha"] * reset + (1.0 - layer["alpha"]) * drive
+            spike = (u > 1.0).to(torch.float64)
+            self._update_maximum(detail, f"{prefix}_u", u)
+            self._update_maximum(detail, f"{prefix}_w", w)
+            self._update_maximum(detail, f"{prefix}_input_plus_bias", input_bias)
+            self._update_maximum(detail, f"{prefix}_drive", drive)
+            self._update_maximum(maxima, "state", u)
+            self._update_maximum(maxima, "state", w)
+            self._update_maximum(maxima, "drive", input_bias)
+            self._update_maximum(maxima, "drive", drive)
+            spikes.append(spike)
+        return torch.stack(spikes, dim=1)
+
+    def autorange(
+        self,
+        samples: int = DEFAULT_AUTORANGE_SAMPLES,
+        batch_size: int = DEFAULT_AUTORANGE_BATCH_SIZE,
+        state_bits: int = 32,
+        param_bits: int = 24,
+    ) -> tuple[FixedPointConfig, dict[str, object]]:
+        """Measure trained parameters and SHD-train dynamics, then select Q formats."""
+        if samples < 64:
+            raise ValueError("AUTORANGE requires at least 64 SHD training samples")
+        if batch_size <= 0:
+            raise ValueError("AUTORANGE batch size must be positive")
+        dataset = SHDDataset(SHD_TRAIN)
+        if samples > len(dataset):
+            raise ValueError("AUTORANGE samples exceed the SHD training set")
+
+        decay_values = torch.cat(
+            [layer[key] for layer in self.hidden for key in ("alpha", "beta")]
+        )
+        gain_values = torch.cat(
+            [layer[key] for layer in self.hidden for key in ("a", "b")]
+        )
+        bias_values = torch.cat([layer["folded"].bias for layer in self.hidden])
+        maxima = {
+            "state": 0.0,
+            "decay": float(torch.max(torch.abs(decay_values)).detach()),
+            "gain": float(torch.max(torch.abs(gain_values)).detach()),
+            "bias": float(torch.max(torch.abs(bias_values)).detach()),
+            "drive": 0.0,
+        }
+        detail: dict[str, float] = {}
+        with torch.inference_mode():
+            for start in range(0, samples, batch_size):
+                stop = min(start + batch_size, samples)
+                x, _ = dataset.batch(range(start, stop))
+                x = x.to(dtype=torch.float64)
+                for layer_index, layer in enumerate(self.hidden):
+                    x = self._calibration_hidden(
+                        x, layer, layer_index, maxima, detail
+                    )
+
+        integer_bits = {
+            key: self._headroom_integer_bits(value) for key, value in maxima.items()
+        }
+        widths = {
+            "state": state_bits,
+            "drive": state_bits,
+            "decay": param_bits,
+            "gain": param_bits,
+            "bias": param_bits,
+        }
+        for key, magnitude_bits in integer_bits.items():
+            if magnitude_bits >= widths[key]:
+                raise ValueError(
+                    f"AUTORANGE {key} needs {magnitude_bits} magnitude integer bits "
+                    f"plus sign, which does not fit width {widths[key]}"
+                )
+        config = FixedPointConfig(
+            state_bits=state_bits,
+            param_bits=param_bits,
+            state_int_bits=integer_bits["state"],
+            decay_int_bits=integer_bits["decay"],
+            a_int_bits=integer_bits["gain"],
+            b_int_bits=integer_bits["gain"],
+            bias_int_bits=integer_bits["bias"],
+            drive_int_bits=integer_bits["drive"],
+        )
+        formats = config.formats()
+        class_formats = {
+            "state": formats["state"].as_dict(),
+            "decay": formats["decay"].as_dict(),
+            "gain": formats["a"].as_dict(),
+            "bias": formats["bias"].as_dict(),
+            "drive": formats["drive"].as_dict(),
+        }
+        report: dict[str, object] = {
+            "method": "ceil(log2(max_abs)) + 1 magnitude headroom bit, plus sign",
+            "dataset": str(SHD_TRAIN),
+            "sample_start": 0,
+            "sample_count": samples,
+            "batch_size": batch_size,
+            "sequential_synaptic_accumulation": True,
+            "measured_max_abs": maxima,
+            "measured_dynamic_detail_max_abs": detail,
+            "selected_integer_magnitude_bits": integer_bits,
+            "selected_formats": class_formats,
+        }
+        return config, report
 
     def bn_fold_max_abs_diff(self, seed: int = 9) -> float:
         generator = torch.Generator(device="cpu").manual_seed(seed)
@@ -422,6 +586,42 @@ class SiLIFReference:
             key,
         )
 
+    def _convert_format(
+        self,
+        value: torch.Tensor,
+        source_format: FixedFormat,
+        target_format: FixedFormat,
+        stats: dict[str, int] | None,
+        key: str,
+    ) -> torch.Tensor:
+        fractional_shift = source_format.fractional_bits - target_format.fractional_bits
+        if fractional_shift >= 0:
+            converted = self._round_divide(value, 1 << fractional_shift)
+        else:
+            converted = value * (1 << -fractional_shift)
+        return self._saturate(converted, target_format, stats, key)
+
+    def _multiply_to_format(
+        self,
+        left: torch.Tensor,
+        right: torch.Tensor,
+        left_format: FixedFormat,
+        right_format: FixedFormat,
+        target_format: FixedFormat,
+        stats: dict[str, int] | None,
+        key: str,
+    ) -> torch.Tensor:
+        source_fractional_bits = (
+            left_format.fractional_bits + right_format.fractional_bits
+        )
+        fractional_shift = source_fractional_bits - target_format.fractional_bits
+        product = left * right
+        if fractional_shift >= 0:
+            converted = self._round_divide(product, 1 << fractional_shift)
+        else:
+            converted = product * (1 << -fractional_shift)
+        return self._saturate(converted, target_format, stats, key)
+
     def _fixed_hidden(
         self,
         x: torch.Tensor,
@@ -438,6 +638,7 @@ class SiLIFReference:
         a_format = formats["a"]
         b_format = formats["b"]
         bias_format = formats["bias"]
+        drive_format = formats["drive"]
         prefix = f"layer{layer_index}"
         folded = layer["folded"]
         assert isinstance(folded, FoldedLayer)
@@ -447,8 +648,8 @@ class SiLIFReference:
         a = self._quantize(layer["a"], a_format, stats, f"{prefix}_a")
         b = self._quantize(layer["b"], b_format, stats, f"{prefix}_b")
         bias = self._quantize(folded.bias, bias_format, stats, f"{prefix}_bias")
-        bias_state = self._parameter_to_state(
-            bias, bias_format, state_format, stats, f"{prefix}_bias_to_state"
+        bias_drive = self._convert_format(
+            bias, bias_format, drive_format, stats, f"{prefix}_bias_to_drive"
         )
         u = torch.zeros((x.shape[0], folded.weight.shape[0]), dtype=torch.int64)
         w = torch.zeros_like(u)
@@ -477,22 +678,29 @@ class SiLIFReference:
                 alpha, reset, decay_format, state_format, stats, f"{prefix}_u_alpha"
             )
             input_fixed = self._quantize(
-                current[:, timestep, :], state_format, stats, f"{prefix}_input"
+                current[:, timestep, :], drive_format, stats, f"{prefix}_input"
+            )
+            w_drive = self._convert_format(
+                w, state_format, drive_format, stats, f"{prefix}_w_to_drive"
             )
             drive = self._saturate(
                 self._saturate(
-                    input_fixed + bias_state, state_format, stats, f"{prefix}_input_bias"
+                    input_fixed + bias_drive,
+                    drive_format,
+                    stats,
+                    f"{prefix}_input_bias",
                 )
-                - w,
-                state_format,
+                - w_drive,
+                drive_format,
                 stats,
                 f"{prefix}_drive",
             )
             one_minus_alpha = decay_format.scale - alpha
-            u_drive = self._multiply(
+            u_drive = self._multiply_to_format(
                 one_minus_alpha,
                 drive,
                 decay_format,
+                drive_format,
                 state_format,
                 stats,
                 f"{prefix}_u_drive",
@@ -646,7 +854,12 @@ def main() -> None:
         else:
             dataset = SHDDataset(SHD_TEST)
             correct, total, percent = model.accuracy(dataset, args.batch_size)
-            run_json = args.run_json or args.checkpoint.parent / "run.json"
+            default_run_json = (
+                args.checkpoint.parent.parent / "run.json"
+                if args.checkpoint.parent.name == "checkpoints"
+                else args.checkpoint.parent / "run.json"
+            )
+            run_json = args.run_json or default_run_json
             training = _helpers.training_test_acc(run_json)
             trained: dict[str, object] = {
                 "status": "complete" if training["status"] == "found" else "partial",

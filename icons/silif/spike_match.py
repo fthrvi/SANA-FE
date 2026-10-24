@@ -42,6 +42,8 @@ from reference import (
     DEFAULT_A_INT_BITS,
     DEFAULT_BIAS_INT_BITS,
     DEFAULT_B_INT_BITS,
+    DEFAULT_AUTORANGE_BATCH_SIZE,
+    DEFAULT_AUTORANGE_SAMPLES,
     DEFAULT_BN_SAMPLES,
     DEFAULT_DECAY_INT_BITS,
     DEFAULT_SEED,
@@ -70,7 +72,32 @@ def _saturation_total(stats: dict[str, int]) -> int:
     return sum(value for key, value in stats.items() if key.endswith("_saturations"))
 
 
-def _config(args: argparse.Namespace) -> FixedPointConfig:
+def _saturations_by_class(stats: dict[str, int]) -> dict[str, int]:
+    grouped = {name: 0 for name in ("state", "decay", "gain", "bias", "drive")}
+    for key, value in stats.items():
+        if not key.endswith("_saturations"):
+            continue
+        operation = key.removesuffix("_saturations").split("_", 1)[1]
+        if operation in {"alpha", "beta"}:
+            grouped["decay"] += value
+        elif operation in {"a", "b"}:
+            grouped["gain"] += value
+        elif operation == "bias":
+            grouped["bias"] += value
+        elif operation in {
+            "input",
+            "input_bias",
+            "drive",
+            "bias_to_drive",
+            "w_to_drive",
+        }:
+            grouped["drive"] += value
+        else:
+            grouped["state"] += value
+    return grouped
+
+
+def _manual_config(args: argparse.Namespace) -> FixedPointConfig:
     return FixedPointConfig(
         state_bits=args.state_bits,
         param_bits=args.param_bits,
@@ -79,7 +106,27 @@ def _config(args: argparse.Namespace) -> FixedPointConfig:
         a_int_bits=args.a_int_bits,
         b_int_bits=args.b_int_bits,
         bias_int_bits=args.bias_int_bits,
+        drive_int_bits=(
+            args.state_int_bits
+            if args.drive_int_bits is None
+            else args.drive_int_bits
+        ),
     )
+
+
+def _select_config(
+    args: argparse.Namespace, model: SiLIFReference
+) -> tuple[FixedPointConfig, dict[str, object]]:
+    if args.format == "auto":
+        config, calibration = model.autorange(
+            samples=args.calibration_samples,
+            batch_size=args.calibration_batch_size,
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+        )
+        return config, {"mode": "auto", "calibration": calibration}
+    config = _manual_config(args)
+    return config, {"mode": "manual", "calibration": None}
 
 
 def run_match(args: argparse.Namespace) -> dict[str, object]:
@@ -94,7 +141,7 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
     if args.start < 0 or args.samples <= 0 or stop > len(dataset):
         raise ValueError("requested sample range is outside the SHD test set")
     indices = list(range(args.start, stop))
-    config = _config(args)
+    config, format_selection = _select_config(args, model)
     result_dir = args.report.parent
     result_dir.mkdir(parents=True, exist_ok=True)
     arch_path = result_dir / (
@@ -105,11 +152,12 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
         args.mode,
         args.state_bits,
         args.param_bits,
-        args.state_int_bits,
-        args.decay_int_bits,
-        args.a_int_bits,
-        args.b_int_bits,
-        args.bias_int_bits,
+        config.state_int_bits,
+        config.decay_int_bits,
+        config.a_int_bits,
+        config.b_int_bits,
+        config.bias_int_bits,
+        config.drive_int_bits,
     )
     arch = sanafe.load_arch(str(arch_path))
     first_sample, _ = dataset.sample(indices[0])
@@ -213,6 +261,7 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
         "provenance": model.provenance,
         "mode": args.mode,
         "fixed_config": config.as_dict(),
+        "format_selection": format_selection,
         "sample_start": args.start,
         "sample_count": args.samples,
         "layer_agreement": [
@@ -243,6 +292,7 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
             "argmax_agreement_percent": 100.0 * fixed_double_argmax / args.samples,
         },
         "saturation_counts": dict(fixed_stats),
+        "saturation_counts_by_class": _saturations_by_class(fixed_stats),
         "saturation_total": _saturation_total(fixed_stats),
         "timings_seconds": {
             "network_build_and_map": build_seconds,
@@ -299,7 +349,9 @@ def run_match(args: argparse.Namespace) -> dict[str, object]:
     return run
 
 
-def _sweep_configs() -> list[tuple[str, FixedPointConfig]]:
+def _sweep_configs(
+    base: FixedPointConfig, hold_integer_bits: bool
+) -> list[tuple[str, FixedPointConfig]]:
     configs = []
     for bits in (8, 12, 16, 24, 32):
         configs.append(
@@ -307,13 +359,40 @@ def _sweep_configs() -> list[tuple[str, FixedPointConfig]]:
                 f"state_{bits}",
                 FixedPointConfig(
                     state_bits=bits,
-                    param_bits=24,
-                    state_int_bits=min(DEFAULT_STATE_INT_BITS, bits - 1),
+                    param_bits=base.param_bits,
+                    state_int_bits=(
+                        base.state_int_bits
+                        if hold_integer_bits
+                        else min(base.state_int_bits, bits - 1)
+                    ),
+                    decay_int_bits=base.decay_int_bits,
+                    a_int_bits=base.a_int_bits,
+                    b_int_bits=base.b_int_bits,
+                    bias_int_bits=base.bias_int_bits,
+                    drive_int_bits=(
+                        base.drive_int_bits
+                        if hold_integer_bits
+                        else min(base.drive_int_bits, bits - 1)
+                    ),
                 ),
             )
         )
     for bits in (6, 8, 12, 16, 24):
-        configs.append((f"param_{bits}", FixedPointConfig(state_bits=32, param_bits=bits)))
+        configs.append(
+            (
+                f"param_{bits}",
+                FixedPointConfig(
+                    state_bits=base.state_bits,
+                    param_bits=bits,
+                    state_int_bits=base.state_int_bits,
+                    decay_int_bits=base.decay_int_bits,
+                    a_int_bits=base.a_int_bits,
+                    b_int_bits=base.b_int_bits,
+                    bias_int_bits=base.bias_int_bits,
+                    drive_int_bits=base.drive_int_bits,
+                ),
+            )
+        )
     return configs
 
 
@@ -328,7 +407,8 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
     stop = len(dataset) if args.samples is None else args.start + args.samples
     if args.start < 0 or stop <= args.start or stop > len(dataset):
         raise ValueError("invalid sweep sample range")
-    configs = _sweep_configs()
+    base_config, format_selection = _select_config(args, model)
+    configs = _sweep_configs(base_config, hold_integer_bits=args.format == "auto")
     accumulators = {
         name: {
             "spike_counts": [empty_spike_counts(), empty_spike_counts()],
@@ -388,6 +468,7 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
             "argmax_agreement_vs_double_percent":
                 100.0 * accumulator["argmax_matches"] / total,
             "saturation_counts": stats,
+            "saturation_counts_by_class": _saturations_by_class(stats),
             "saturation_total": _saturation_total(stats),
         }
     monotonic = {}
@@ -407,6 +488,8 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),
         "provenance": model.provenance,
+        "format_selection": format_selection,
+        "base_fixed_config": base_config.as_dict(),
         "sample_start": args.start,
         "sample_count": total,
         "results": results,
@@ -431,6 +514,13 @@ def main() -> None:
     parser.add_argument("--samples", type=int, default=100)
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
+    parser.add_argument("--format", choices=("auto", "manual"), default="auto")
+    parser.add_argument(
+        "--calibration-samples", type=int, default=DEFAULT_AUTORANGE_SAMPLES
+    )
+    parser.add_argument(
+        "--calibration-batch-size", type=int, default=DEFAULT_AUTORANGE_BATCH_SIZE
+    )
     parser.add_argument("--state-bits", type=int, default=32)
     parser.add_argument("--param-bits", type=int, default=24)
     parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
@@ -438,6 +528,11 @@ def main() -> None:
     parser.add_argument("--a-int-bits", type=int, default=DEFAULT_A_INT_BITS)
     parser.add_argument("--b-int-bits", type=int, default=DEFAULT_B_INT_BITS)
     parser.add_argument("--bias-int-bits", type=int, default=DEFAULT_BIAS_INT_BITS)
+    parser.add_argument(
+        "--drive-int-bits",
+        type=int,
+        help="manual drive magnitude bits (defaults to --state-int-bits)",
+    )
     parser.add_argument("--mutation-check", action="store_true")
     parser.add_argument("--sweep", action="store_true")
     parser.add_argument("--batch-size", type=int, default=64)
@@ -465,7 +560,10 @@ def main() -> None:
         report = json.loads(args.report.read_text(encoding="utf-8"))
     else:
         report = {"runs": {}}
-    key = f"{args.mode}_start{args.start}_n{args.samples}_s{args.state_bits}_p{args.param_bits}"
+    key = (
+        f"{args.mode}_{args.format}_start{args.start}_n{args.samples}"
+        f"_s{args.state_bits}_p{args.param_bits}"
+    )
     if args.mutation_check:
         key += "_mutation"
     report.setdefault("runs", {})[key] = run

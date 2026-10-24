@@ -1,5 +1,125 @@
 # SiLIF neuron plug-in results
 
+## AUTORANGE outcome (2026-10-24)
+
+`--format auto` is now the default. It measures checkpoint parameters and a
+sequential float64 pass over the first 64 SHD **training** samples, applies
+`ceil(log2(max_abs)) + 1` magnitude headroom bit plus a sign bit, and gives
+state, decay, gain, folded bias, and summed-input/drive their own formats.
+`a` and `b` share the measured gain-class allocation. Synaptic weights remain
+float64. `--format manual` retains explicit integer-bit control.
+
+### Trained status: PENDING-TRAINED
+
+There is still no trained SiLIF checkpoint under
+`<icons-archive>/runs/`. The two matching run directories,
+`SiLIF-N512-s9` and `SiLIF-N512-s15`, both failed at epoch 0 on 2026-10-24
+because the CARC jobs attempted to open
+`//Local/datasets/SHD//shd_train.h5`; each `run.json` has `checkpoint: null`.
+Consequently trained G3a/G3b/G3c are honestly **PENDING-TRAINED**. The results
+below use the committed calibrated random-init checkpoint and are labeled as
+such; they are not evidence about a trained model.
+
+When a matching checkpoint arrives, these are the exact trained commands (the
+glob deliberately matches the real `SiLIF-N512-s9*` directory naming):
+
+```bash
+checkpoint="$(ls -1t <icons-archive>/runs/SiLIF-N512-s9*/checkpoints/best_model.pth | head -n 1)"
+run_json="${checkpoint%/checkpoints/best_model.pth}/run.json"
+
+python icons/silif/reference.py \
+  --checkpoint "$checkpoint" --run-json "$run_json" --trained-gate \
+  --batch-size 64 --readout-samples 20 \
+  --report icons/silif/results/reference_report.json
+
+python icons/silif/spike_match.py \
+  --checkpoint "$checkpoint" --format auto --calibration-samples 64 \
+  --samples 100 --start 0 --mode fixed --mutation-check \
+  --report icons/silif/results/spike_match_report.json
+
+python icons/silif/spike_match.py \
+  --checkpoint "$checkpoint" --format auto --calibration-samples 64 \
+  --sweep --samples 2264 --start 0 --batch-size 64 \
+  --report icons/silif/results/fixed_sweep_report.json
+```
+
+For a trained checkpoint, each JSON report records the selected checkpoint,
+its sibling `run.json`, `best_valid_epoch`, and `epochs_done`; the current
+failed runs have no best epoch to report.
+
+### Random-init calibration ranges and selected formats
+
+Command:
+
+```bash
+python icons/silif/spike_match.py \
+  --checkpoint icons/silif/results/random_init_calibrated.pth \
+  --format auto --calibration-samples 64 --samples 100 --start 0 \
+  --mode fixed --mutation-check \
+  --report icons/silif/results/spike_match_report.json
+```
+
+The training calibration pass measured these maximum absolute values and chose
+these generous widths. Integer counts below exclude the sign bit.
+
+| Class | Measured max abs | Total bits | Magnitude integer bits | Fraction bits | Representable range |
+|---|---:|---:|---:|---:|---:|
+| state (`u`, `w`) | 10.466455530 | 32 | 5 | 26 | `[-32, 31.9999999851]` |
+| decay (`alpha`, `beta`) | 0.990044008 | 24 | 1 | 22 | `[-2, 1.9999997616]` |
+| gain (`a`, `b`) | 1.998307941 | 24 | 2 | 21 | `[-4, 3.9999995232]` |
+| folded bias | 0.631566443 | 24 | 1 | 22 | `[-2, 1.9999997616]` |
+| summed input / drive | 18.309552105 | 32 | 6 | 25 | `[-64, 63.9999999702]` |
+
+The dynamic detail is also preserved in the JSON: layer-0 maxima were
+`|u|=8.434896326`, `|w|=10.466455530`, summed input `13.559851573`, and drive
+`12.614303894`; layer-1 maxima were `8.960965218`, `10.393250255`,
+`18.309552105`, and `16.835909690`, respectively.
+
+On test samples 0–99, G3a compiled fixed vs fixed reference is exact in both
+layers (precision = recall = F1 = Jaccard = `1.0`) and readout argmax is
+100/100. G3b auto-fixed vs double has Jaccard `0.9999878800` in layer 0 and
+`0.9996125604` in layer 1, with 100/100 argmax and zero saturations in every
+class. The drop-reset mutant is caught (combined Jaccard `0.5157217275`).
+
+### Random-init full-test G3c
+
+```bash
+python icons/silif/spike_match.py \
+  --checkpoint icons/silif/results/random_init_calibrated.pth \
+  --format auto --calibration-samples 64 --sweep --samples 2264 \
+  --start 0 --batch-size 64 \
+  --report icons/silif/results/fixed_sweep_report.json
+```
+
+Every point keeps the auto integer allocations above and changes only total
+width. Both hidden agreement and argmax are non-decreasing on both axes. The
+per-class saturation vector is `[state=0, decay=0, gain=0, bias=0, drive=0]`
+at every point; coarse points lose fractional precision, not range.
+
+| Point | Old agreement | Layer 0 Jaccard | Layer 1 Jaccard | Argmax vs double |
+|---|---:|---:|---:|---:|
+| state 8 | 98.933331% | 0.466575 | 0.219955 | 23.056537% |
+| state 12 | 99.732413% | 0.934819 | 0.668383 | 52.738516% |
+| state 16 | 99.967698% | 0.996173 | 0.951642 | 84.098940% |
+| state 24 | 99.999881% | 0.999988 | 0.999817 | 100.000000% |
+| state 32 | 99.999931% | 0.999993 | 0.999893 | 100.000000% |
+| params 6 | 99.330405% | 0.716069 | 0.392407 | 33.215548% |
+| params 8 | 99.680463% | 0.911056 | 0.624462 | 50.132509% |
+| params 12 | 99.949020% | 0.993135 | 0.925196 | 78.003534% |
+| params 16 | 99.996391% | 0.999593 | 0.994473 | 97.393993% |
+| params 24 | 99.999931% | 0.999993 | 0.999893 | 100.000000% |
+
+The full-test generous gate passes: both per-layer Jaccards exceed `0.99`,
+argmax matches 2,264/2,264, and all class saturation counts are zero. The raw
+report elapsed time was `633.009 s`.
+
+The offline build used the exact commands in `icons/BUILD-OFFLINE.md` and
+completed successfully. `icons_gatefix_fixed_mode` passed in `1.18 s` and now
+also proves that the new `drive_int_bits` control affects executed arithmetic.
+
+The GATE-FIX and original agreement-era evidence below are retained as
+historical, manually selected-format results.
+
 ## GATE-FIX outcome (2026-10-24)
 
 All executable positive-class, fixed-format, mutation, and monotonicity gates
@@ -10,7 +130,8 @@ agreement value. Plug-in vs matching reference requires precision = recall =
 layer.
 
 The trained-model gate is ready but **not run** for SiLIF because no trained
-SiLIF checkpoint or associated `run.json` is present. The committed
+SiLIF checkpoint is present. The only current SiLIF `run.json` files describe
+the two epoch-0 failures documented above. The committed
 `random_init_calibrated.pth` is deliberately random-init calibration evidence,
 not a trained checkpoint, and is not mislabeled as one.
 
@@ -19,15 +140,15 @@ not a trained checkpoint, and is not mislabeled as one.
 ```bash
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 100 --start 0 --mode double \
+  --format manual --samples 100 --start 0 --mode double \
   --report icons/silif/results/spike_match_report.json
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 100 --start 100 --mode double \
+  --format manual --samples 100 --start 100 --mode double \
   --report icons/silif/results/spike_match_report.json
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 100 --start 0 --mode fixed --mutation-check \
+  --format manual --samples 100 --start 0 --mode fixed --mutation-check \
   --report icons/silif/results/spike_match_report.json
 ```
 
@@ -52,7 +173,7 @@ caught.
 ```bash
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --sweep --samples 2264 --batch-size 64 \
+  --format manual --sweep --samples 2264 --batch-size 64 \
   --report icons/silif/results/fixed_sweep_report.json
 ```
 
@@ -120,7 +241,9 @@ The pinned `SiLIFLayer._rf_cell` equations are implemented by the independent
 `libsilif_soma.so` plug-in in double and fixed-point modes. All required gates
 passed. Raw machine-readable evidence is in `icons/silif/results/`.
 
-No trained SHD SiLIF checkpoint was available. The committed
+At the time of this prior run, no trained SHD SiLIF checkpoint was available.
+The archive still has none; the two newer attempts failed at epoch 0 as
+documented in the AUTORANGE section. The committed
 `random_init_calibrated.pth` was therefore created from the original pinned
 `SNN(..., neuron_type="SiLIF")` class with seed `20261024`. BatchNorm running
 statistics were computed from the first 256 SHD training samples, using
@@ -210,12 +333,12 @@ python icons/silif/reference.py \
 ```bash
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 100 --start 0 --mode double \
+  --format manual --samples 100 --start 0 --mode double \
   --report icons/silif/results/spike_match_report.json
 
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 100 --start 100 --mode double \
+  --format manual --samples 100 --start 100 --mode double \
   --report icons/silif/results/spike_match_report.json
 ```
 
@@ -229,7 +352,7 @@ Both samples 0–99 and samples 100–199 produced:
 ```bash
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 100 --start 0 --mode fixed --mutation-check \
+  --format manual --samples 100 --start 0 --mode fixed --mutation-check \
   --report icons/silif/results/spike_match_report.json
 ```
 
@@ -249,7 +372,7 @@ saturations. This exceeds the required `99.5%` spike threshold.
 ```bash
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --sweep --samples 2264 --batch-size 64 \
+  --format manual --sweep --samples 2264 --batch-size 64 \
   --report icons/silif/results/fixed_sweep_report.json
 ```
 
@@ -276,13 +399,13 @@ State-8 has no clipping; its degradation is caused by its Q7.0 quantum.
 ```bash
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 30 --start 2000 --mode fixed \
+  --format manual --samples 30 --start 2000 --mode fixed \
   --state-bits 8 --state-int-bits 7 --param-bits 24 \
   --report icons/silif/results/spike_match_report.json
 
 python icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --samples 30 --start 2000 --mode fixed \
+  --format manual --samples 30 --start 2000 --mode fixed \
   --state-bits 32 --param-bits 6 \
   --report icons/silif/results/spike_match_param6_report.json
 ```
@@ -302,7 +425,7 @@ term from the matching reference. The unmutated plug-in then disagreed on
 ```bash
 python icons/silif/export_snn.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
-  --sample 0 --mode fixed --state-bits 32 --param-bits 24 \
+  --format manual --sample 0 --mode fixed --state-bits 32 --param-bits 24 \
   --arch icons/silif/results/silif_arch.yaml \
   --snn icons/silif/results/silif_snn.yaml
 ./build/sim icons/silif/results/silif_arch.yaml \

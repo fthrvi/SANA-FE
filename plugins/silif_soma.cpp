@@ -82,6 +82,54 @@ struct FixedFormat
         return std::clamp(value, minimum, maximum);
     }
 
+    int64_t convert_from(
+            const int64_t value, const FixedFormat &source) const
+    {
+        const int fractional_shift =
+                source.fractional_bits - fractional_bits;
+        if (fractional_shift >= 0)
+        {
+            return saturate(round_divide_away_from_zero(
+                    value, 1LL << fractional_shift));
+        }
+        const int64_t multiplier = 1LL << (-fractional_shift);
+        if (value > maximum / multiplier)
+        {
+            return maximum;
+        }
+        if (value < minimum / multiplier)
+        {
+            return minimum;
+        }
+        return saturate(value * multiplier);
+    }
+
+    int64_t multiply_from(const int64_t left, const int64_t right,
+            const FixedFormat &left_format,
+            const FixedFormat &right_format) const
+    {
+        const int source_fractional_bits = left_format.fractional_bits +
+                right_format.fractional_bits;
+        const int fractional_shift = source_fractional_bits - fractional_bits;
+        // Each operand is at most signed 32-bit, so the product fits int64_t.
+        const int64_t product = left * right;
+        if (fractional_shift >= 0)
+        {
+            return saturate(round_divide_away_from_zero(
+                    product, 1LL << fractional_shift));
+        }
+        const int64_t multiplier = 1LL << (-fractional_shift);
+        if (product > maximum / multiplier)
+        {
+            return maximum;
+        }
+        if (product < minimum / multiplier)
+        {
+            return minimum;
+        }
+        return saturate(product * multiplier);
+    }
+
     int64_t quantize(const double value) const
     {
         const long double scaled = static_cast<long double>(value) * scale;
@@ -123,6 +171,7 @@ public:
                 {"a_int_bits", "a magnitude bits (sign excluded)."},
                 {"b_int_bits", "b magnitude bits (sign excluded)."},
                 {"bias_int_bits", "Bias magnitude bits (sign excluded)."},
+                {"drive_int_bits", "Input/drive magnitude bits (sign excluded)."},
         });
     }
 
@@ -140,7 +189,9 @@ public:
         }
         else if (attribute_name == "state_bits")
         {
-            state_format.configure_width(static_cast<int>(param));
+            const int bits = static_cast<int>(param);
+            state_format.configure_width(bits);
+            drive_format.configure_width(bits);
         }
         else if (attribute_name == "param_bits")
         {
@@ -169,6 +220,10 @@ public:
         else if (attribute_name == "bias_int_bits")
         {
             bias_format.configure(bias_format.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "drive_int_bits")
+        {
+            drive_format.configure(drive_format.bits, static_cast<int>(param));
         }
     }
 
@@ -281,6 +336,8 @@ private:
             (1LL << 23) - 1LL};
     FixedFormat bias_format{24, 4, 19, 1LL << 19, -(1LL << 23),
             (1LL << 23) - 1LL};
+    FixedFormat drive_format{32, 8, 23, 1LL << 23, -(1LL << 31),
+            (1LL << 31) - 1LL};
     std::vector<Neuron> neurons;
 
     void ensure_neuron(const size_t neuron_address)
@@ -343,15 +400,17 @@ private:
                 (neuron.spike ? state_format.scale : 0LL));
         const int64_t u_alpha = multiply_param_state(
                 neuron.alpha_fixed, reset, decay_format);
-        const int64_t input_fixed = state_format.quantize(input);
+        const int64_t input_fixed = drive_format.quantize(input);
         const int64_t bias_fixed =
-                parameter_to_state(neuron.bias_fixed, bias_format);
-        const int64_t drive = state_format.saturate(
-                state_format.saturate(input_fixed + bias_fixed) - next_w);
+                drive_format.convert_from(neuron.bias_fixed, bias_format);
+        const int64_t w_drive =
+                drive_format.convert_from(next_w, state_format);
+        const int64_t drive = drive_format.saturate(
+                drive_format.saturate(input_fixed + bias_fixed) - w_drive);
         const int64_t one_minus_alpha =
                 decay_format.scale - neuron.alpha_fixed;
-        const int64_t u_drive = multiply_param_state(
-                one_minus_alpha, drive, decay_format);
+        const int64_t u_drive = state_format.multiply_from(one_minus_alpha,
+                drive, decay_format, drive_format);
         const int64_t next_u = state_format.saturate(u_alpha + u_drive);
 
         neuron.w_fixed = next_w;

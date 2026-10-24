@@ -60,7 +60,8 @@ def _write_test_architecture(path: Path, family: str, config: dict[str, int | st
     )
     text = text.replace(
         f"gain_int_bits: {config['b_int_bits']}",
-        f"b_int_bits: {config['b_int_bits']}",
+        f"b_int_bits: {config['b_int_bits']}\n"
+        f"                drive_int_bits: {config['drive_int_bits']}",
     )
     path.write_text(text, encoding="utf-8")
 
@@ -189,6 +190,7 @@ class FixedModeGateTest(unittest.TestCase):
             "a_int_bits": 0,
             "b_int_bits": 1,
             "bias_int_bits": 4,
+            "drive_int_bits": 3,
         }
         self._assert_family_knobs(
             "silif",
@@ -202,6 +204,7 @@ class FixedModeGateTest(unittest.TestCase):
                 "a_int_bits": {"a_int_bits": 5},
                 "b_int_bits": {"b_int_bits": 0},
                 "bias_int_bits": {"bias_int_bits": 0},
+                "drive_int_bits": {"drive_int_bits": 6},
             },
         )
 
