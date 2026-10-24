@@ -26,3 +26,10 @@ add_library(silif_family SHARED "silif_family.cpp")
 target_include_directories(silif_family PRIVATE ../src)
 target_link_libraries(silif_family PRIVATE ${CMAKE_DL_LIBS})
 set_target_properties(silif_family PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+
+# SiLIF gets its own plug-in while reusing the already-reviewed graded-input
+# and synapse implementation from silif_family.cpp unchanged.
+add_library(silif_soma SHARED "silif_soma.cpp" "silif_family.cpp")
+target_include_directories(silif_soma PRIVATE ../src)
+target_link_libraries(silif_soma PRIVATE ${CMAKE_DL_LIBS})
+set_target_properties(silif_soma PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

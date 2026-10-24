@@ -1,0 +1,33 @@
+{
+  "bn_fold_max_abs_diff": 1.0302869668521453e-13,
+  "original_zero_init_spikes": {
+    "combined_agreement_percent": 100.0,
+    "layer_matches": [
+      512000,
+      512000
+    ],
+    "layer_totals": [
+      512000,
+      512000
+    ],
+    "samples": 4
+  },
+  "parameter_extrema": {
+    "a_max": 0.9998328903243583,
+    "a_min": 0.00020660218860413249,
+    "alpha_max": 0.9606010147950188,
+    "alpha_min": 0.3690897120380775,
+    "b_max": 1.9983079407381474,
+    "b_min": 0.002729053372910739,
+    "beta_max": 0.9900440082210559,
+    "beta_min": 0.9608527917671577,
+    "bias_max": 0.6315664433180005,
+    "bias_min": -0.6254868205531278
+  },
+  "provenance": {
+    "bn_dataset": "<silif-repo>/data/SHD/shd_train.h5",
+    "bn_samples": 256,
+    "kind": "random_init_calibrated",
+    "seed": 20261024
+  }
+}
