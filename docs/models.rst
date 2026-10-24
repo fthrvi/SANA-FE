@@ -63,7 +63,7 @@ update scheduling, and apply equally to built-in and plugin models.
    * - ``n_update_ops``
      - (int) Operations charged for each soma update.
    * - ``neuron_bits``
-     - (int) Stored bits charged for each neuron mapped to this soma.
+     - (int) Per-soma-unit stored bits charged for each mapped neuron.
    * - ``plugin``
      - (str) Plug-in library path.
    * - ``soma_hw_name``

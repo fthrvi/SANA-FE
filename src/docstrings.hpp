@@ -247,6 +247,9 @@ Args:
     max_neurons_supported (int, optional): Maximum neurons per core. Default is None.
     log_energy (bool, optional): Enable core energy logging. Default is False.
     log_latency (bool, optional): Enable core latency logging. Default is False.
+    memory_bits (int, optional): Core memory budget in bits. Default is None.
+    memory_mode (str, optional): "split" charges soma state; "unified" also
+        charges incoming weights. Default is "split".
 
 Returns:
     Core: Reference to created core configuration

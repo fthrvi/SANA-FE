@@ -1,8 +1,8 @@
 #include <array>
-#include <cmath>
 #include <cstddef>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -12,6 +12,7 @@
 
 #include "arch.hpp"
 #include "attribute.hpp"
+#include "chip.hpp"
 #include "core.hpp"
 #include "mapped.hpp"
 #include "models.hpp"
@@ -54,10 +55,10 @@ sanafe::PipelineUnitConfiguration pipeline_unit(
 
 std::unique_ptr<sanafe::Core> make_memory_core(const size_t budget,
         const sanafe::CoreMemoryMode mode, const int neuron_bits,
-        const int weight_bits = 8)
+        const int weight_bits = 8, const size_t max_neurons = 1024UL)
 {
     sanafe::CorePipelineConfiguration pipeline;
-    pipeline.max_neurons_supported = 1024UL;
+    pipeline.max_neurons_supported = max_neurons;
     pipeline.memory_bits = budget;
     pipeline.memory_mode = mode;
     const sanafe::CoreAddress address{0UL, 0UL, 7UL};
@@ -77,53 +78,134 @@ std::unique_ptr<sanafe::Core> make_memory_core(const size_t budget,
             sanafe::AxonOutConfiguration(sanafe::AxonOutPowerMetrics{}, "out"));
     return core;
 }
+
+size_t mapped_capacity(const size_t budget, const sanafe::CoreMemoryMode mode,
+        const int neuron_bits, const int weight_bits, const size_t fan_in,
+        const size_t max_neurons = 1024UL)
+{
+    auto core = make_memory_core(
+            budget, mode, neuron_bits, weight_bits, max_neurons);
+    sanafe::SpikingNetwork network("capacity");
+    auto &group = network.create_neuron_group(
+            "neurons", max_neurons + 1UL, {});
+    const std::vector<std::string> incoming(fan_in, "synapse");
+
+    for (size_t i = 0UL; i < group.neurons.size(); ++i)
+    {
+        try
+        {
+            core->map_neuron(group.neurons.at(i), i, incoming);
+        }
+        catch (const sanafe::HardwareMappingError &)
+        {
+            return i;
+        }
+    }
+    return group.neurons.size();
+}
+
+void add_test_units(sanafe::CoreConfiguration &core)
+{
+    core.pipeline_hw.push_back(pipeline_unit("narrow", "current_based",
+            sanafe::implements_synapse, {{"weight_bits", int_attribute(8)}}));
+    core.pipeline_hw.push_back(pipeline_unit("wide", "current_based",
+            sanafe::implements_synapse,
+            {{"weight_bits", int_attribute(16)}}));
+    core.pipeline_hw.push_back(pipeline_unit(
+            "dendrite", "accumulator", sanafe::implements_dendrite));
+    core.pipeline_hw.push_back(pipeline_unit("input", "input",
+            sanafe::implements_soma, {{"neuron_bits", int_attribute(1)}}));
+    core.pipeline_hw.push_back(pipeline_unit("soma", "leaky_integrate_fire",
+            sanafe::implements_soma, {{"neuron_bits", int_attribute(10)}}));
+    core.create_axon_in("in", {});
+    core.create_axon_out("out", {});
+}
+
+sanafe::Architecture make_chip_arch(
+        const std::vector<std::optional<size_t>> &budgets)
+{
+    sanafe::Architecture arch("memory_test", {});
+    arch.create_tile("tile", {});
+    for (size_t i = 0UL; i < budgets.size(); ++i)
+    {
+        sanafe::CorePipelineConfiguration pipeline;
+        pipeline.memory_bits = budgets.at(i);
+        pipeline.memory_mode = sanafe::CoreMemoryMode::unified;
+        auto &core = arch.create_core(
+                "core" + std::to_string(i), 0UL, pipeline);
+        add_test_units(core);
+    }
+    return arch;
+}
+
+sanafe::NeuronConfiguration neuron_config(
+        const std::string &soma, const std::string &synapse = "")
+{
+    sanafe::NeuronConfiguration config;
+    config.soma_hw_name = soma;
+    if (!synapse.empty())
+    {
+        config.default_synapse_hw_name = synapse;
+    }
+    return config;
+}
 }
 
 TEST(MemoryAwareCoreTest, CapacityMatchesPinnedAnalyticModelMatrix)
 {
-    const std::array<std::pair<const char *, size_t>, 4> neuron_types{{
-            {"LIF", 49UL},
-            {"adLIF", 109UL},
-            {"SiLIF", 109UL},
-            {"C-SiLIF", 97UL},
+    const std::array<std::pair<const char *, int>, 4> neuron_types{{
+            {"LIF", 49},
+            {"adLIF", 109},
+            {"SiLIF", 109},
+            {"C-SiLIF", 97},
     }};
-    const std::map<std::tuple<int, std::string, std::string>, size_t> expected{
-            {{49, "split", "LIF"}, 1024UL},
-            {{49, "split", "adLIF"}, 460UL},
-            {{49, "split", "SiLIF"}, 460UL},
-            {{49, "split", "C-SiLIF"}, 517UL},
-            {{49, "unified", "LIF"}, 1024UL},
-            {{49, "unified", "adLIF"}, 1024UL},
-            {{49, "unified", "SiLIF"}, 1024UL},
-            {{49, "unified", "C-SiLIF"}, 1024UL},
-            {{64, "split", "LIF"}, 1024UL},
-            {{64, "split", "adLIF"}, 601UL},
-            {{64, "split", "SiLIF"}, 601UL},
-            {{64, "split", "C-SiLIF"}, 675UL},
-            {{64, "unified", "LIF"}, 1024UL},
-            {{64, "unified", "adLIF"}, 1024UL},
-            {{64, "unified", "SiLIF"}, 1024UL},
-            {{64, "unified", "C-SiLIF"}, 1024UL},
-    };
+    const std::map<std::tuple<int, std::string, size_t, std::string>, size_t>
+            expected{
+                    {{49, "split", 140UL, "LIF"}, 1024UL},
+                    {{49, "split", 140UL, "adLIF"}, 460UL},
+                    {{49, "split", 140UL, "SiLIF"}, 460UL},
+                    {{49, "split", 140UL, "C-SiLIF"}, 517UL},
+                    {{64, "split", 140UL, "LIF"}, 1024UL},
+                    {{64, "split", 140UL, "adLIF"}, 601UL},
+                    {{64, "split", 140UL, "SiLIF"}, 601UL},
+                    {{64, "split", 140UL, "C-SiLIF"}, 675UL},
+                    {{49, "unified", 140UL, "LIF"}, 1024UL},
+                    {{49, "unified", 140UL, "adLIF"}, 1024UL},
+                    {{49, "unified", 140UL, "SiLIF"}, 1024UL},
+                    {{49, "unified", 140UL, "C-SiLIF"}, 1024UL},
+                    {{64, "unified", 140UL, "LIF"}, 1024UL},
+                    {{64, "unified", 140UL, "adLIF"}, 1024UL},
+                    {{64, "unified", 140UL, "SiLIF"}, 1024UL},
+                    {{64, "unified", 140UL, "C-SiLIF"}, 1024UL},
+                    {{49, "unified", 700UL, "LIF"}, 278UL},
+                    {{49, "unified", 700UL, "adLIF"}, 275UL},
+                    {{49, "unified", 700UL, "SiLIF"}, 275UL},
+                    {{49, "unified", 700UL, "C-SiLIF"}, 276UL},
+                    {{64, "unified", 700UL, "LIF"}, 278UL},
+                    {{64, "unified", 700UL, "adLIF"}, 275UL},
+                    {{64, "unified", 700UL, "SiLIF"}, 275UL},
+                    {{64, "unified", 700UL, "C-SiLIF"}, 276UL},
+            };
 
-    constexpr size_t fan_in = 140UL;
-    constexpr size_t weight_bits = 8UL;
     for (const int calibration : {49, 64})
     {
-        const size_t budget = static_cast<size_t>(calibration) * 1024UL;
         for (const auto &[name, bits] : neuron_types)
         {
-            for (const std::string mode : {"split", "unified"})
+            for (const auto &[mode_name, fan_in] :
+                    {std::pair{"split", 140UL},
+                            std::pair{"unified", 140UL},
+                            std::pair{"unified", 700UL}})
             {
-                constexpr size_t unified_budget = 192UL * 1024UL * 8UL;
-                const size_t selected_budget =
-                        mode == "unified" ? unified_budget : budget;
-                const size_t synapse_bits =
-                        mode == "unified" ? fan_in * weight_bits : 0UL;
-                EXPECT_EQ(sanafe::memory_limited_neurons_per_core(
-                                  selected_budget, 1024UL, bits, synapse_bits),
-                        expected.at({calibration, mode, name}))
-                        << calibration << "-bit " << mode << ' ' << name;
+                const auto mode = mode_name == std::string("split") ?
+                        sanafe::CoreMemoryMode::split :
+                        sanafe::CoreMemoryMode::unified;
+                const size_t budget = mode == sanafe::CoreMemoryMode::split ?
+                        static_cast<size_t>(calibration) * 1024UL :
+                        192UL * 1024UL * 8UL;
+                EXPECT_EQ(mapped_capacity(budget, mode, bits, 8, fan_in),
+                        expected.at({calibration, mode_name, fan_in, name}))
+                        << calibration << "-bit " << mode_name << " fan-in "
+                        << fan_in << ' ' << name;
             }
         }
     }
@@ -133,31 +215,25 @@ TEST(MemoryAwareCoreTest, WeightWidthMutationOnlyChangesUnifiedCapacity)
 {
     constexpr size_t budget = 65536UL;
     constexpr size_t fan_in = 128UL;
-    constexpr size_t neurons = 2048UL;
-    const size_t split8 = sanafe::memory_limited_neurons_per_core(
-            budget, neurons, 64UL, 0UL);
-    const size_t split16 = sanafe::memory_limited_neurons_per_core(
-            budget, neurons, 64UL, 0UL);
-    const size_t unified8 = sanafe::memory_limited_neurons_per_core(
-            budget, neurons, 0UL, fan_in * 8UL);
-    const size_t unified16 = sanafe::memory_limited_neurons_per_core(
-            budget, neurons, 0UL, fan_in * 16UL);
-
-    EXPECT_EQ(split8, split16);
-    EXPECT_EQ(unified8, 2UL * unified16);
-    EXPECT_EQ(static_cast<size_t>(std::ceil(
-                      static_cast<double>(neurons) / unified16)),
-            2UL * static_cast<size_t>(std::ceil(
-                          static_cast<double>(neurons) / unified8)));
+    EXPECT_EQ(mapped_capacity(
+                      budget, sanafe::CoreMemoryMode::split, 64, 8, fan_in),
+            1024UL);
+    EXPECT_EQ(mapped_capacity(
+                      budget, sanafe::CoreMemoryMode::split, 64, 16, fan_in),
+            1024UL);
+    EXPECT_EQ(mapped_capacity(
+                      budget, sanafe::CoreMemoryMode::unified, 64, 8, fan_in),
+            60UL);
+    EXPECT_EQ(mapped_capacity(
+                      budget, sanafe::CoreMemoryMode::unified, 64, 16, fan_in),
+            31UL);
 }
 
 TEST(MemoryAwareCoreTest, OverflowNamesCoreBudgetAndCharge)
 {
     auto core = make_memory_core(98UL, sanafe::CoreMemoryMode::split, 49);
     sanafe::SpikingNetwork network("overflow");
-    sanafe::NeuronConfiguration neuron_configuration;
-    auto &group = network.create_neuron_group(
-            "neurons", 3UL, neuron_configuration);
+    auto &group = network.create_neuron_group("neurons", 3UL, {});
 
     core->map_neuron(group.neurons.at(0), 0UL);
     core->map_neuron(group.neurons.at(1), 1UL);
@@ -176,35 +252,74 @@ TEST(MemoryAwareCoreTest, OverflowNamesCoreBudgetAndCharge)
     }
 }
 
-TEST(MemoryAwareCoreTest, UnifiedMappingUsesWeightBitsButSplitDoesNot)
+TEST(MemoryAwareCoreTest, SingleNeuronLargerThanBudgetIsRejected)
 {
-    sanafe::SpikingNetwork network("weight_width");
-    sanafe::NeuronConfiguration neuron_configuration;
-    auto &group = network.create_neuron_group(
-            "neurons", 2UL, neuron_configuration);
-    const std::vector<std::string> five_inputs(5UL, "synapse");
-
-    auto unified8 =
-            make_memory_core(100UL, sanafe::CoreMemoryMode::unified, 10, 8);
-    EXPECT_NO_THROW(unified8->map_neuron(
-            group.neurons.at(0), 0UL, five_inputs));
-    EXPECT_NO_THROW(unified8->map_neuron(
-            group.neurons.at(1), 1UL, five_inputs));
-
-    auto unified16 =
-            make_memory_core(100UL, sanafe::CoreMemoryMode::unified, 10, 16);
-    EXPECT_NO_THROW(unified16->map_neuron(
-            group.neurons.at(0), 0UL, five_inputs));
-    EXPECT_THROW(unified16->map_neuron(
-                         group.neurons.at(1), 1UL, five_inputs),
+    auto core = make_memory_core(48UL, sanafe::CoreMemoryMode::split, 49);
+    sanafe::SpikingNetwork network("oversized");
+    auto &group = network.create_neuron_group("neurons", 1UL, {});
+    EXPECT_THROW(core->map_neuron(group.neurons.at(0), 0UL),
             sanafe::HardwareMappingError);
+    EXPECT_EQ(core->memory_bits_used, 0UL);
+}
 
-    auto split16 =
-            make_memory_core(20UL, sanafe::CoreMemoryMode::split, 10, 16);
-    EXPECT_NO_THROW(
-            split16->map_neuron(group.neurons.at(0), 0UL, five_inputs));
-    EXPECT_NO_THROW(
-            split16->map_neuron(group.neurons.at(1), 1UL, five_inputs));
+TEST(MemoryAwareCoreTest, CountCapRejectsFirstNeuronPastBoundary)
+{
+    auto core = make_memory_core(
+            1000UL, sanafe::CoreMemoryMode::split, 1, 8, 2UL);
+    sanafe::SpikingNetwork network("count_cap");
+    auto &group = network.create_neuron_group("neurons", 3UL, {});
+    EXPECT_NO_THROW(core->map_neuron(group.neurons.at(0), 0UL));
+    EXPECT_NO_THROW(core->map_neuron(group.neurons.at(1), 1UL));
+    EXPECT_THROW(core->map_neuron(group.neurons.at(2), 2UL),
+            sanafe::HardwareMappingError);
+}
+
+TEST(MemoryAwareCoreTest, FanInPreservesExplicitSynapseHardwareName)
+{
+    auto arch = make_chip_arch({26UL});
+    sanafe::SpikingNetwork network("named_synapse");
+    auto &source = network.create_neuron_group(
+            "source", 1UL, neuron_config("input"));
+    auto &target = network.create_neuron_group(
+            "target", 1UL, neuron_config("soma", "wide"));
+    source.neurons.at(0).connect_to_neuron(target.neurons.at(0));
+    source.map_to_core(arch.tiles.at(0).cores.at(0));
+    target.map_to_core(arch.tiles.at(0).cores.at(0));
+
+    sanafe::SpikingChip chip(arch);
+    EXPECT_THROW(chip.load(network), sanafe::HardwareMappingError);
+}
+
+TEST(MemoryAwareCoreTest, FanInIsCreditedToActualPostNeuron)
+{
+    auto arch = make_chip_arch({std::nullopt, 10UL});
+    sanafe::SpikingNetwork network("fanin_destination");
+    auto &source = network.create_neuron_group(
+            "source", 1UL, neuron_config("input"));
+    auto &target = network.create_neuron_group(
+            "target", 2UL, neuron_config("soma", "wide"));
+    source.neurons.at(0).connect_to_neuron(target.neurons.at(1));
+    source.map_to_core(arch.tiles.at(0).cores.at(0));
+    target.neurons.at(0).map_to_core(arch.tiles.at(0).cores.at(0));
+    target.neurons.at(1).map_to_core(arch.tiles.at(0).cores.at(1));
+
+    sanafe::SpikingChip chip(arch);
+    EXPECT_THROW(chip.load(network), sanafe::HardwareMappingError);
+}
+
+TEST(MemoryAwareCoreTest, ReloadResetsMemoryAccounting)
+{
+    auto arch = make_chip_arch({10UL});
+    sanafe::SpikingNetwork network("reload");
+    auto &group = network.create_neuron_group(
+            "target", 1UL, neuron_config("soma"));
+    group.map_to_core(arch.tiles.at(0).cores.at(0));
+
+    sanafe::SpikingChip chip(arch);
+    ASSERT_NO_THROW(chip.load(network));
+    EXPECT_EQ(chip.cores().at(0).get().memory_bits_used, 10UL);
+    ASSERT_NO_THROW(chip.load(network));
+    EXPECT_EQ(chip.cores().at(0).get().memory_bits_used, 10UL);
 }
 
 TEST(MemoryAwareCoreTest, LifCalibrationReproducesStockEnergyExactly)
@@ -227,4 +342,42 @@ TEST(MemoryAwareCoreTest, LifCalibrationReproducesStockEnergyExactly)
 
     EXPECT_DOUBLE_EQ(soma.get_soma_access_energy(), stock_access);
     EXPECT_DOUBLE_EQ(soma.get_soma_update_energy(), stock_update);
+}
+
+TEST(MemoryAwareCoreTest, UpdateEnergyScalesByOperationCount)
+{
+    constexpr double energy_per_op = 7.2e-12;
+    sanafe::ModelInfo info;
+    info.name = "leaky_integrate_fire";
+    info.model_attributes = {
+            {"energy_access_neuron", double_attribute(0.0)},
+            {"energy_update_neuron", double_attribute(0.0)},
+            {"energy_spike_out", double_attribute(0.0)},
+            {"n_update_ops", int_attribute(3)},
+            {"energy_update_per_op", double_attribute(energy_per_op)},
+    };
+    sanafe::LoihiLifModel soma;
+    soma.set_attributes_hw("lif", info);
+    EXPECT_DOUBLE_EQ(soma.get_soma_update_energy(), 3.0 * energy_per_op);
+}
+
+TEST(MemoryAwareCoreTest, ScaledEnergyRequiresLegacyTriplet)
+{
+    sanafe::ModelInfo info;
+    info.name = "leaky_integrate_fire";
+    info.model_attributes = {
+            {"neuron_bits", int_attribute(49)},
+            {"energy_access_per_bit", double_attribute(1.0e-12)},
+    };
+    sanafe::LoihiLifModel soma;
+    try
+    {
+        soma.set_attributes_hw("lif", info);
+        FAIL() << "Expected incomplete energy configuration to be rejected";
+    }
+    catch (const std::invalid_argument &error)
+    {
+        EXPECT_NE(std::string(error.what()).find("legacy soma energy triplet"),
+                std::string::npos);
+    }
 }

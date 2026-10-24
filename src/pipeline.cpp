@@ -264,7 +264,7 @@ void sanafe::PipelineUnit::set_memory_energy_attributes()
     const auto parsed_weight_bits = parse_size("weight_bits", false);
     if (parsed_weight_bits.has_value())
     {
-        weight_bits = parsed_weight_bits.value();
+        weight_bits = static_cast<int>(parsed_weight_bits.value());
     }
     energy_access_per_bit = parse_energy("energy_access_per_bit");
     energy_update_per_op = parse_energy("energy_update_per_op");
@@ -278,6 +278,22 @@ void sanafe::PipelineUnit::set_memory_energy_attributes()
     {
         throw std::invalid_argument(
                 "energy_update_per_op requires n_update_ops");
+    }
+    if (energy_access_per_bit.has_value() || energy_update_per_op.has_value())
+    {
+        for (const char *metric : {"energy_access_neuron",
+                     "energy_update_neuron", "energy_spike_out"})
+        {
+            if (model_attributes.find(metric) == model_attributes.end())
+            {
+                throw std::invalid_argument(
+                        "energy_access_per_bit and energy_update_per_op require "
+                        "the legacy soma energy triplet: "
+                        "energy_access_neuron, energy_update_neuron, and "
+                        "energy_spike_out (missing " +
+                        std::string(metric) + ")");
+            }
+        }
     }
 }
 

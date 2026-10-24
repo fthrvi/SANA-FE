@@ -66,6 +66,13 @@ def _greedy_map_to_arch(network, arch):
     Each core is filled up to its ``max_neurons_supported`` limit before
     moving on to the next core.
 
+    Warning:
+        This placement helper does not estimate ``memory_bits`` usage from
+        soma ``neuron_bits``, fan-in, or synapse ``weight_bits``. A converted
+        network can therefore pass this count-only placement and later be
+        rejected by ``SpikingChip.load`` on a memory-constrained architecture.
+        Use explicit placement for architectures that define ``memory_bits``.
+
     Args:
         network (sanafe.Network): The network whose neurons will be mapped.
         arch (sanafe.Architecture): Target architecture (e.g. from

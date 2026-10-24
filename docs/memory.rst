@@ -18,6 +18,17 @@ connection. ``weight_bits`` defaults to 8 when omitted. Mapping fails before
 the neuron is installed if either the count or memory limit would be exceeded;
 the error identifies the core and the limiting count or bit charge.
 
+``neuron_bits`` is a per-soma-hardware-unit attribute. Every soma unit that
+can receive a mapped neuron must define it when its core has ``memory_bits``
+enabled, including a soma whose model is ``input``. Input neurons consume the
+same core budget as other mapped neurons.
+
+Neurons are packed greedily in mapping order. For a uniform fan-in and one
+soma representation, capacity is ``floor(memory_bits / per_neuron_charge)``.
+With mixed soma widths or fan-ins, that quotient is not a general capacity
+formula: placement succeeds until the next neuron in mapping order would
+exceed the remaining budget.
+
 .. code-block:: yaml
 
    core:
@@ -59,9 +70,12 @@ update terms at run time:
    access energy = neuron_bits * energy_access_per_bit
    update energy = n_update_ops * energy_update_per_op
 
-The legacy soma energy triplet remains present to specify spike energy and the
-fallback for either term whose scaling attribute is omitted. Latency accounting
-is unchanged. For the 49-bit LIF calibration,
+If either scaling attribute is present, the legacy soma energy triplet
+(``energy_access_neuron``, ``energy_update_neuron``, and
+``energy_spike_out``) is required and is validated while parsing the
+architecture. It supplies spike energy and the fallback for either term whose
+scaling attribute is omitted. Latency accounting is unchanged. For the 49-bit
+LIF calibration,
 ``energy_access_per_bit = 51.2e-12 / 49`` and
 ``energy_update_per_op = 21.6e-12`` with ``n_update_ops = 1`` reproduce the
 stock 51.2 pJ access and 21.6 pJ update costs.
@@ -74,3 +88,13 @@ optional keyword arguments. The resulting ``Core`` exposes
 ``max_neurons_supported``, ``memory_bits``, and ``memory_mode`` as read-only
 properties. Hardware-unit memory and energy attributes are supplied in the
 same model-attribute dictionaries used by architecture YAML.
+
+Lava backend limitation
+-----------------------
+
+The automatic greedy placement in ``sanafe.lava`` currently considers only
+``max_neurons_supported``. It does not estimate ``neuron_bits`` or incoming
+synaptic weight storage. A memory-constrained architecture can therefore be
+overfilled during conversion and later rejected by ``SpikingChip.load``.
+Use explicit placement (or an architecture without ``memory_bits``) for Lava
+conversion until the backend has model- and fan-in-aware placement.

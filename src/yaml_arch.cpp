@@ -295,6 +295,38 @@ void sanafe::description_parse_core_yaml(const ryml::Parser &parser,
                     section.parsing_function);
         }
     }
+
+    for (const PipelineUnitConfiguration &unit : core.pipeline_hw)
+    {
+        if (!unit.implements_soma)
+        {
+            continue;
+        }
+        const auto &model_attributes = unit.model_info.model_attributes;
+        const bool uses_scaled_energy =
+                model_attributes.find("energy_access_per_bit") !=
+                        model_attributes.end() ||
+                model_attributes.find("energy_update_per_op") !=
+                        model_attributes.end();
+        if (!uses_scaled_energy)
+        {
+            continue;
+        }
+        for (const char *metric : {"energy_access_neuron",
+                     "energy_update_neuron", "energy_spike_out"})
+        {
+            if (model_attributes.find(metric) == model_attributes.end())
+            {
+                throw YamlDescriptionParsingError(
+                        "energy_access_per_bit and energy_update_per_op require "
+                        "the legacy soma energy triplet: "
+                        "energy_access_neuron, energy_update_neuron, and "
+                        "energy_spike_out (missing " +
+                                std::string(metric) + ")",
+                        parser, core_node);
+            }
+        }
+    }
 }
 
 void sanafe::description_parse_core_section_yaml(const ryml::Parser &parser,

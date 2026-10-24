@@ -110,6 +110,60 @@ attributes:
     EXPECT_EQ(result.memory_mode, sanafe::CoreMemoryMode::unified);
 }
 
+TEST(YamlArchTest, RejectScaledEnergyWithoutLegacyTripletAtParseTime)
+{
+    const std::string yaml = R"(
+core:
+  name: memory_core
+  attributes:
+    buffer_position: soma
+    max_neurons_supported: 1024
+  axon_in:
+    name: in
+    attributes:
+      energy_message_in: 0.0
+      latency_message_in: 0.0
+  synapse:
+    name: synapse
+    attributes:
+      model: current_based
+  dendrite:
+    name: dendrite
+    attributes:
+      model: accumulator
+  soma:
+    name: soma
+    attributes:
+      model: leaky_integrate_fire
+      neuron_bits: 49
+      energy_access_per_bit: 1.0e-12
+  axon_out:
+    name: out
+    attributes:
+      energy_message_out: 0.0
+      latency_message_out: 0.0
+)";
+    ryml::EventHandlerTree event_handler = {};
+    ryml::Parser parser(&event_handler, ryml::ParserOptions().locations(true));
+    ryml::Tree tree = parse_yaml_snippet(yaml, parser);
+    sanafe::Architecture arch("test", {});
+    arch.create_tile("tile", {});
+
+    try
+    {
+        sanafe::description_parse_core_yaml(
+                parser, tree["core"], 0UL, arch, "memory_core");
+        FAIL() << "Expected incomplete energy configuration to be rejected";
+    }
+    catch (const sanafe::YamlDescriptionParsingError &error)
+    {
+        EXPECT_NE(std::string(error.what()).find("legacy soma energy triplet"),
+                std::string::npos);
+        EXPECT_NE(std::string(error.what()).find("energy_access_neuron"),
+                std::string::npos);
+    }
+}
+
 TEST(YamlArchTest, ParseProcessingUnitAttributesWithPlugin)
 {
     const std::string yaml = R"(

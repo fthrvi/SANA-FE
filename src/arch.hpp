@@ -139,9 +139,6 @@ enum class CoreMemoryMode : uint8_t
 
 CoreMemoryMode parse_core_memory_mode(const std::string &mode);
 std::string core_memory_mode_to_string(CoreMemoryMode mode);
-size_t memory_limited_neurons_per_core(size_t memory_bits,
-        size_t max_neurons_supported, size_t neuron_bits,
-        size_t synapse_bits_per_neuron = 0UL);
 
 struct CorePipelineConfiguration
 {

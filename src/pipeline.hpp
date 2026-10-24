@@ -22,7 +22,7 @@
 
 namespace sanafe
 {
-constexpr size_t default_weight_bits = 8UL;
+constexpr int default_weight_bits = 8;
 
 enum HardwareBitfield : uint8_t
 {
@@ -150,7 +150,7 @@ public:
     std::optional<SomaEnergyMetrics> default_soma_energy_metrics;
     std::optional<SomaLatencyMetrics> default_soma_latency_metrics;
     std::optional<size_t> neuron_bits{std::nullopt};
-    size_t weight_bits{default_weight_bits};
+    int weight_bits{default_weight_bits};
     std::optional<size_t> n_update_ops{std::nullopt};
     std::optional<double> energy_access_per_bit{std::nullopt};
     std::optional<double> energy_update_per_op{std::nullopt};
@@ -206,8 +206,8 @@ public:
             {"energy_update_per_op",
                     "(float) Soma update energy per operation (J)."},
             {"neuron_bits",
-                    "(int) Stored bits charged for each neuron mapped to this "
-                    "soma."},
+                    "(int) Per-soma-unit stored bits charged for each mapped "
+                    "neuron."},
             {"n_update_ops", "(int) Operations charged for each soma update."},
             {"weight_bits",
                     "(int) Stored bits charged for each synaptic weight."},

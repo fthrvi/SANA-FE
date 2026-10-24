@@ -211,8 +211,8 @@ void sanafe::Core::map_neuron(
             for (const std::string &synapse_hw_name :
                     incoming_synapse_hw_names)
             {
-                const size_t weight_bits =
-                        get_synapse_hw(synapse_hw_name)->weight_bits;
+                const size_t weight_bits = static_cast<size_t>(
+                        get_synapse_hw(synapse_hw_name)->weight_bits);
                 if (memory_charge >
                         std::numeric_limits<size_t>::max() - weight_bits)
                 {

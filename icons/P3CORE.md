@@ -19,22 +19,32 @@ count cap and stock behavior when the new attributes are absent.
 
 The accounting uses the synapse hardware actually selected for each incoming
 connection, so mixed-width synapse units are charged without a fan-in
-approximation. `clear_hw()` resets the accumulated bit charge.
+approximation. `clear_hw()` resets the accumulated bit charge. The unused
+analytic-capacity helper and its public API were removed; all capacity tests
+now saturate the production `Core::map_neuron` path.
+
+Every soma hardware unit that receives mapped neurons, including `model:
+input`, must define `neuron_bits` on a memory-constrained core. Packing is
+greedy first-fit in mapping order. The Lava conversion helper remains
+count-only; this limitation and the resulting load-time rejection are now
+documented in `sanafe/lava.py` and `docs/memory.rst`.
 
 ## Pinned capacity matrix
 
 The C++ unit test pins the stored neuron widths from the analytic model:
 LIF 49, adLIF 109, SiLIF 109, and C-SiLIF 97 bits. Split budgets are the
 49-bit or 64-bit calibration times 1,024. Unified uses the model's fixed
-192 KiB budget, dense fan-in 140, and 8-bit weights. All results retain the
-1,024-neuron simulator count ceiling.
+192 KiB budget and 8-bit weights. The test covers dense fan-in 140, where the
+1,024-neuron simulator count ceiling binds, and fan-in 700, where memory binds.
 
-| Calibration | Mode | LIF | adLIF | SiLIF | C-SiLIF |
-|---:|---|---:|---:|---:|---:|
-| 49-bit | split | 1,024 | 460 | 460 | 517 |
-| 49-bit | unified | 1,024 | 1,024 | 1,024 | 1,024 |
-| 64-bit | split | 1,024 | 601 | 601 | 675 |
-| 64-bit | unified | 1,024 | 1,024 | 1,024 | 1,024 |
+| Calibration | Mode | Fan-in | LIF | adLIF | SiLIF | C-SiLIF |
+|---:|---|---:|---:|---:|---:|---:|
+| 49-bit | split | 140 | 1,024 | 460 | 460 | 517 |
+| 49-bit | unified | 140 | 1,024 | 1,024 | 1,024 | 1,024 |
+| 49-bit | unified | 700 | 278 | 275 | 275 | 276 |
+| 64-bit | split | 140 | 1,024 | 601 | 601 | 675 |
+| 64-bit | unified | 140 | 1,024 | 1,024 | 1,024 | 1,024 |
+| 64-bit | unified | 700 | 278 | 275 | 275 | 276 |
 
 The uncapped unified analytic values remain 1,345, 1,279, 1,279, and 1,292;
 they are not advertised as simulator capacities because the existing count
@@ -58,7 +68,10 @@ access: 51.2 pJ
 update: 21.6 pJ
 ```
 
-The fixed spike-energy term and all latency terms are unchanged.
+The fixed spike-energy term and all latency terms are unchanged. If either
+scaled-energy attribute is present, parsing now requires the complete legacy
+energy triplet (`energy_access_neuron`, `energy_update_neuron`, and
+`energy_spike_out`) and reports the missing field directly.
 
 ## Verification
 
@@ -174,8 +187,8 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
 Observed:
 
 ```text
-100% tests passed, 0 tests failed out of 156
-Total Test time (real) = 0.45 sec
+100% tests passed, 0 tests failed out of 163
+Total Test time (real) = 0.26 sec
 ```
 
 This is the complete CTest registration: all existing GoogleTests plus the new
@@ -186,22 +199,44 @@ P3 tests.
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   ./build/tests/unit/unit \
-  --gtest_filter='MemoryAwareCoreTest.*:YamlArchTest.ParseMemoryAwareCoreAttributes'
+  --gtest_filter='MemoryAwareCoreTest.*:YamlArchTest.ParseMemoryAwareCoreAttributes:YamlArchTest.RejectScaledEnergyWithoutLegacyTripletAtParseTime'
 ```
 
-Observed: all six tests passed. The two intentional rejection paths emitted:
+Observed: all 13 tests passed. Representative intentional rejection paths
+emitted:
 
 ```text
 Error: Core 'memory_core' (id 7) memory limit bound: budget=98 bits, used=98 bits, charge=49 bits (mode=split).
-Error: Core 'memory_core' (id 7) memory limit bound: budget=100 bits, used=90 bits, charge=90 bits (mode=unified).
-[  PASSED  ] 6 tests.
+Error: Core 'memory_core' (id 7) memory limit bound: budget=48 bits, used=0 bits, charge=49 bits (mode=split).
+Error: Core 'core1' (id 1) memory limit bound: budget=10 bits, used=0 bits, charge=26 bits (mode=unified).
+[  PASSED  ] 13 tests.
 ```
 
-`CapacityMatchesPinnedAnalyticModelMatrix` covers all 16 combinations in the
-table above. `WeightWidthMutationOnlyChangesUnifiedCapacity` pins the 2x
-weight-width mutation, `LifCalibrationReproducesStockEnergyExactly` uses
-`EXPECT_DOUBLE_EQ` for 51.2/21.6 pJ, and the overflow test pins the core,
-budget, charge, mode, and binding limit in the error.
+`CapacityMatchesPinnedAnalyticModelMatrix` covers all 24 rows through
+`Core::map_neuron`, including unified fan-in 700. The observed memory-bound
+capacities are exactly 278/275/275/276 for both calibration rows.
+`WeightWidthMutationOnlyChangesUnifiedCapacity` also saturates the mapper:
+split 8/16 remain 1,024 while unified 8/16 are 60/31. The energy gates use
+`EXPECT_DOUBLE_EQ` for 51.2/21.6 pJ and verify `n_update_ops=3` multiplies the
+per-operation cost.
+
+### Mutation tests — PASS
+
+Each mutation was applied alone in the isolated offline scratch copy
+`/tmp/p3-fix-mutants.G2auTw/repo`, the `unit` target was rebuilt, the focused
+test was run, and the source mutation was reverted before the next case.
+
+| Mutant | Test that failed under mutant | Observed failure |
+|---|---|---|
+| Replace the fan-in synapse name with `""` | `FanInPreservesExplicitSynapseHardwareName` | Expected mapping rejection disappeared because the first, narrower synapse unit was selected. |
+| Credit every edge to destination `.at(0)` | `FanInIsCreditedToActualPostNeuron` | Expected rejection on the constrained core disappeared. |
+| Drop `memory_charge > budget` | `SingleNeuronLargerThanBudgetIsRejected` | A 49-bit neuron mapped into a 48-bit budget and usage became 49. |
+| Ignore `n_update_ops` multiplier | `UpdateEnergyScalesByOperationCount` | Returned 7.2 pJ instead of 21.6 pJ for three operations. |
+| Do not reset `memory_bits_used` in `clear_hw()` | `ReloadResetsMemoryAccounting` | The second load failed with used=10, charge=10, budget=10. |
+| Change count-cap `>=` to `>` | `CountCapRejectsFirstNeuronPastBoundary` | The third neuron mapped into a two-neuron core. |
+
+All six focused runs exited nonzero with exactly one failed test for the
+intended behavior.
 
 ### Full Python suite — PASS
 
@@ -220,7 +255,7 @@ env PYTHONPATH=build:. \
 Observed:
 
 ```text
-Ran 49 tests in 0.065s
+Ran 49 tests in 0.019s
 OK
 ```
 
