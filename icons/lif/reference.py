@@ -3,13 +3,14 @@
 
 Without ``--checkpoint`` the pinned class is initialized with a fixed seed and
 its BatchNorm running statistics are calibrated on the first 256 SHD training
-samples. This is the temporary random-init model contract until a trained LIF
-checkpoint is available.
+samples. Trained checkpoints use model- and calibration-derived fixed-point
+integer widths through :meth:`LIFReference.auto_fixed_point_config`.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
@@ -38,6 +39,8 @@ BN_EPS = 1.0e-5
 MODEL_SEED = 1729
 CALIBRATION_SAMPLES = 256
 CALIBRATION_BATCH_SIZE = 64
+AUTORANGE_CALIBRATION_SAMPLES = 64
+AUTORANGE_CALIBRATION_BATCH_SIZE = 16
 DEFAULT_STATE_INT_BITS = 4
 DEFAULT_ALPHA_INT_BITS = 0
 DEFAULT_BIAS_INT_BITS = 2
@@ -154,6 +157,15 @@ class FixedPointConfig:
         }
 
 
+def integer_bits_with_headroom(maximum_absolute_value: float) -> int:
+    """Return magnitude integer bits for a signed format plus one headroom bit."""
+    if not math.isfinite(maximum_absolute_value) or maximum_absolute_value < 0.0:
+        raise ValueError("maximum absolute value must be finite and nonnegative")
+    if maximum_absolute_value == 0.0:
+        return 0
+    return max(0, math.ceil(math.log2(maximum_absolute_value)) + 1)
+
+
 @dataclass
 class FoldedLayer:
     weight: torch.Tensor
@@ -187,6 +199,9 @@ class LIFReference:
             self._calibrate_batch_norm()
             self.model_source = "fixed-seed random init; BN calibrated on 256 SHD train samples"
         else:
+            self.checkpoint_sha256 = hashlib.sha256(
+                self.checkpoint.read_bytes()
+            ).hexdigest()
             payload = torch.load(
                 self.checkpoint, map_location="cpu", weights_only=True
             )
@@ -372,6 +387,136 @@ class LIFReference:
             spike = potential > 1.0
             spikes.append(spike.to(torch.float64))
         return torch.stack(spikes, dim=1)
+
+    def _calibration_hidden(
+        self,
+        x: torch.Tensor,
+        layer: dict[str, torch.Tensor | FoldedLayer],
+        maxima: dict[str, float | None],
+    ) -> torch.Tensor:
+        """Run one float64 layer while collecting hardware-value extrema."""
+        folded = layer["folded"]
+        assert isinstance(folded, FoldedLayer)
+        current = self._linear(x, folded.weight, sequential=True)
+        drive = current + folded.bias
+        maxima["summed_input"] = max(
+            float(maxima["summed_input"]), float(torch.max(torch.abs(current)))
+        )
+        maxima["drive"] = max(
+            float(maxima["drive"]), float(torch.max(torch.abs(drive)))
+        )
+        alpha = layer["alpha"]
+        assert isinstance(alpha, torch.Tensor)
+        potential = torch.zeros(
+            (x.shape[0], folded.weight.shape[0]), dtype=torch.float64
+        )
+        spike = torch.zeros_like(potential, dtype=torch.bool)
+        spikes = []
+        for timestep in range(x.shape[1]):
+            reset = potential - spike.to(torch.float64)
+            potential = alpha * reset + (1.0 - alpha) * drive[:, timestep, :]
+            maxima["state"] = max(
+                float(maxima["state"]),
+                float(torch.max(torch.abs(reset))),
+                float(torch.max(torch.abs(potential))),
+            )
+            spike = potential > 1.0
+            spikes.append(spike.to(torch.float64))
+        return torch.stack(spikes, dim=1)
+
+    def auto_fixed_point_config(
+        self,
+        dataset,
+        state_bits: int = 32,
+        param_bits: int = 24,
+        calibration_samples: int = AUTORANGE_CALIBRATION_SAMPLES,
+        calibration_batch_size: int = AUTORANGE_CALIBRATION_BATCH_SIZE,
+    ) -> tuple[FixedPointConfig, dict[str, object]]:
+        """Choose fixed formats from parameters and an SHD TRAIN calibration."""
+        if calibration_samples < AUTORANGE_CALIBRATION_SAMPLES:
+            raise ValueError(
+                "autorange requires at least "
+                f"{AUTORANGE_CALIBRATION_SAMPLES} SHD training samples"
+            )
+        if calibration_samples > len(dataset):
+            raise ValueError("autorange calibration exceeds the dataset")
+        if calibration_batch_size <= 0:
+            raise ValueError("autorange calibration batch size must be positive")
+
+        biases = []
+        alphas = []
+        for layer in self.hidden:
+            folded = layer["folded"]
+            alpha = layer["alpha"]
+            assert isinstance(folded, FoldedLayer)
+            assert isinstance(alpha, torch.Tensor)
+            biases.append(folded.bias)
+            alphas.append(alpha)
+        maxima: dict[str, float | None] = {
+            "state": 0.0,
+            "decay_parameters": float(
+                torch.max(torch.abs(torch.cat(alphas)))
+            ),
+            "gain_parameters": None,
+            "bias": float(torch.max(torch.abs(torch.cat(biases)))),
+            "summed_input": 0.0,
+            "drive": 0.0,
+        }
+        with torch.inference_mode():
+            for start in range(0, calibration_samples, calibration_batch_size):
+                stop = min(start + calibration_batch_size, calibration_samples)
+                x, _ = dataset.batch(range(start, stop))
+                for layer in self.hidden:
+                    x = self._calibration_hidden(x, layer, maxima)
+
+        state_maximum = max(
+            float(maxima[name]) for name in ("state", "summed_input", "drive")
+        )
+        state_integer_bits = integer_bits_with_headroom(state_maximum)
+        alpha_integer_bits = integer_bits_with_headroom(
+            float(maxima["decay_parameters"])
+        )
+        bias_integer_bits = integer_bits_with_headroom(float(maxima["bias"]))
+        config = FixedPointConfig(
+            state_bits=state_bits,
+            param_bits=param_bits,
+            state_int_bits=state_integer_bits,
+            alpha_int_bits=alpha_integer_bits,
+            bias_int_bits=bias_integer_bits,
+        )
+        # Constructing the formats validates that every derived integer width
+        # leaves a sign bit within the requested total width.
+        config.formats()
+        selection = {
+            "strategy": "auto",
+            "rule": (
+                "ceil(log2(max_abs)) + 1 magnitude headroom bit; one "
+                "additional sign bit"
+            ),
+            "calibration_dataset": str(getattr(dataset, "path", SHD_TRAIN)),
+            "calibration_split": "SHD TRAIN",
+            "calibration_sample_start": 0,
+            "calibration_sample_count": calibration_samples,
+            "calibration_batch_size": calibration_batch_size,
+            "measured_max_abs": maxima,
+            "shared_format_classes": {
+                "state": ["state", "summed_input", "drive"],
+                "decay_parameters": ["decay_parameters"],
+                "gain_parameters": [],
+                "bias": ["bias"],
+            },
+            "gain_parameters_status": "not applicable to LIF",
+            "chosen_integer_magnitude_bits": {
+                "state": state_integer_bits,
+                "decay_parameters": alpha_integer_bits,
+                "gain_parameters": None,
+                "bias": bias_integer_bits,
+                "summed_input": state_integer_bits,
+                "drive": state_integer_bits,
+            },
+            "chosen_config": config.as_dict(),
+        }
+        return config, selection
 
     def _fixed_hidden(
         self,
@@ -696,6 +841,27 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--seed", type=int, default=MODEL_SEED)
+    parser.add_argument(
+        "--format",
+        dest="format_mode",
+        choices=("auto", "manual"),
+        help="default: auto with --checkpoint, manual otherwise",
+    )
+    parser.add_argument("--state-bits", type=int, default=32)
+    parser.add_argument("--param-bits", type=int, default=24)
+    parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
+    parser.add_argument("--alpha-int-bits", type=int, default=DEFAULT_ALPHA_INT_BITS)
+    parser.add_argument("--bias-int-bits", type=int, default=DEFAULT_BIAS_INT_BITS)
+    parser.add_argument(
+        "--calibration-samples",
+        type=int,
+        default=AUTORANGE_CALIBRATION_SAMPLES,
+    )
+    parser.add_argument(
+        "--calibration-batch-size",
+        type=int,
+        default=AUTORANGE_CALIBRATION_BATCH_SIZE,
+    )
     parser.add_argument("--bn-check", action="store_true")
     parser.add_argument("--original-check", action="store_true")
     parser.add_argument("--samples", type=int, default=4)
@@ -710,9 +876,35 @@ def main() -> None:
     model = LIFReference(args.checkpoint, args.seed)
     report: dict[str, object] = {
         "model_source": model.model_source,
+        "checkpoint_sha256": getattr(model, "checkpoint_sha256", None),
         "seed": args.seed,
         "parameter_extrema": model.parameter_extrema(),
     }
+    format_mode = args.format_mode or (
+        "auto" if args.checkpoint is not None else "manual"
+    )
+    if format_mode == "auto":
+        _, report["format_selection"] = model.auto_fixed_point_config(
+            SHDDataset(SHD_TRAIN),
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            calibration_samples=args.calibration_samples,
+            calibration_batch_size=args.calibration_batch_size,
+        )
+    else:
+        manual_config = FixedPointConfig(
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            state_int_bits=args.state_int_bits,
+            alpha_int_bits=args.alpha_int_bits,
+            bias_int_bits=args.bias_int_bits,
+        )
+        manual_config.formats()
+        report["format_selection"] = {
+            "strategy": "manual",
+            "measured_max_abs": None,
+            "chosen_config": manual_config.as_dict(),
+        }
     if args.bn_check:
         report["bn_fold_max_abs_diff"] = model.bn_fold_max_abs_diff()
     if args.original_check:

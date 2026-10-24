@@ -337,6 +337,10 @@ if(ENABLE_TESTING)
     endif()
     add_test(NAME lif_gatefix_fixed_mode COMMAND lif_gatefix_test)
     set_tests_properties(lif_gatefix_fixed_mode PROPERTIES LABELS "dev;ci;unit")
+    add_test(
+        NAME lif_autorange
+        COMMAND ${Python_EXECUTABLE} ${CMAKE_SOURCE_DIR}/icons/lif/autorange_test.py)
+    set_tests_properties(lif_autorange PROPERTIES LABELS "dev;ci;unit")
 
     add_subdirectory(tests)
 

@@ -18,6 +18,8 @@ import numpy as np
 import torch
 
 from reference import (
+    AUTORANGE_CALIBRATION_BATCH_SIZE,
+    AUTORANGE_CALIBRATION_SAMPLES,
     FixedPointConfig,
     FoldedLayer,
     LIFReference,
@@ -25,6 +27,7 @@ from reference import (
     ROOT,
     SHDDataset,
     SHD_TEST,
+    SHD_TRAIN,
 )
 from spike_metrics import SpikeMetricAccumulator, combined_metrics
 
@@ -42,6 +45,7 @@ def load_bridge(path: Path):
         np.ctypeslib.ndpointer(np.uint8, flags="C_CONTIGUOUS"),
         ctypes.POINTER(ctypes.c_double),
         ctypes.POINTER(ctypes.c_double),
+        np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS"),
     ]
     run.restype = ctypes.c_int
     return run
@@ -66,6 +70,7 @@ def run_layer(
     spikes = np.zeros((timesteps, batch * neurons), np.uint8)
     parameter_saturations = ctypes.c_double()
     dynamic_saturations = ctypes.c_double()
+    class_saturations = np.zeros(6, np.float64)
     code = run(
         str(plugin).encode(),
         mode.encode(),
@@ -83,6 +88,7 @@ def run_layer(
         spikes,
         ctypes.byref(parameter_saturations),
         ctypes.byref(dynamic_saturations),
+        class_saturations,
     )
     if code:
         raise RuntimeError(f"LIF soma bridge failed with code {code}")
@@ -91,6 +97,7 @@ def run_layer(
         torch.from_numpy(tensor.astype(np.float64)),
         parameter_saturations.value,
         dynamic_saturations.value,
+        class_saturations,
     )
 
 
@@ -98,17 +105,30 @@ def gate(run, plugin, model, dataset, start, samples, batch_size, mode, config):
     metrics = [SpikeMetricAccumulator(), SpikeMetricAccumulator()]
     argmax_matches = 0
     saturations = [0.0, 0.0]
+    saturation_classes = {
+        name: [0.0, 0.0]
+        for name in (
+            "state",
+            "decay_parameters",
+            "gain_parameters",
+            "bias",
+            "summed_input",
+            "drive",
+        )
+    }
     for batch_start in range(start, start + samples, batch_size):
         batch_stop = min(batch_start + batch_size, start + samples)
         original, _ = dataset.batch(range(batch_start, batch_stop))
         values = original
         observed = []
         for layer_index, layer in enumerate(model.hidden):
-            values, parameter, dynamic = run_layer(
+            values, parameter, dynamic, classes = run_layer(
                 run, plugin, model, config, mode, values, layer
             )
             observed.append(values)
             saturations[layer_index] += parameter + dynamic
+            for class_index, name in enumerate(saturation_classes):
+                saturation_classes[name][layer_index] += classes[class_index]
         stats = defaultdict(int)
         expected_output, expected = model.forward(
             original,
@@ -139,6 +159,7 @@ def gate(run, plugin, model, dataset, start, samples, batch_size, mode, config):
         "argmax_matches": argmax_matches,
         "argmax_total": samples,
         "plugin_saturations": saturations,
+        "plugin_saturations_by_class_and_layer": saturation_classes,
         "gate_pass": (
             all(
                 metric["precision"] == 1.0 and metric["recall"] == 1.0
@@ -155,6 +176,22 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=MODEL_SEED)
     parser.add_argument("--samples", type=int, default=100)
     parser.add_argument("--batch-size", type=int, default=10)
+    parser.add_argument(
+        "--format",
+        dest="format_mode",
+        choices=("auto", "manual"),
+        help="default: auto with --checkpoint, manual otherwise",
+    )
+    parser.add_argument(
+        "--calibration-samples",
+        type=int,
+        default=AUTORANGE_CALIBRATION_SAMPLES,
+    )
+    parser.add_argument(
+        "--calibration-batch-size",
+        type=int,
+        default=AUTORANGE_CALIBRATION_BATCH_SIZE,
+    )
     parser.add_argument(
         "--bridge",
         type=Path,
@@ -176,9 +213,35 @@ def main() -> None:
     model = LIFReference(args.checkpoint, args.seed)
     dataset = SHDDataset(SHD_TEST)
     run = load_bridge(args.bridge)
-    generous = FixedPointConfig()
-    state_mutation = FixedPointConfig(state_bits=8, state_int_bits=4)
-    param_mutation = FixedPointConfig(param_bits=6, bias_int_bits=2)
+    format_mode = args.format_mode or (
+        "auto" if args.checkpoint is not None else "manual"
+    )
+    if format_mode == "auto":
+        generous, format_selection = model.auto_fixed_point_config(
+            SHDDataset(SHD_TRAIN),
+            calibration_samples=args.calibration_samples,
+            calibration_batch_size=args.calibration_batch_size,
+        )
+    else:
+        generous = FixedPointConfig()
+        format_selection = {
+            "strategy": "manual",
+            "chosen_config": generous.as_dict(),
+        }
+    state_mutation = FixedPointConfig(
+        state_bits=generous.state_int_bits + 1,
+        param_bits=generous.param_bits,
+        state_int_bits=generous.state_int_bits,
+        alpha_int_bits=generous.alpha_int_bits,
+        bias_int_bits=generous.bias_int_bits,
+    )
+    param_mutation = FixedPointConfig(
+        state_bits=generous.state_bits,
+        param_bits=max(generous.alpha_int_bits, generous.bias_int_bits) + 1,
+        state_int_bits=generous.state_int_bits,
+        alpha_int_bits=generous.alpha_int_bits,
+        bias_int_bits=generous.bias_int_bits,
+    )
     mutation_samples = min(args.samples, 30)
     runs = [
         gate(
@@ -203,11 +266,11 @@ def main() -> None:
         ),
     ]
     mutation_input, _ = dataset.batch(range(4))
-    normal, _, _ = run_layer(
+    normal, _, _, _ = run_layer(
         run, args.plugin, model, generous, "double",
         mutation_input, model.hidden[0]
     )
-    mutated, _, _ = run_layer(
+    mutated, _, _, _ = run_layer(
         run, args.plugin, model, generous, "double",
         mutation_input, model.hidden[0], drop_reset=True
     )
@@ -221,6 +284,8 @@ def main() -> None:
             "mapping, graded-synapse, scheduling, or DVS regression gates."
         ),
         "model_source": model.model_source,
+        "checkpoint_sha256": getattr(model, "checkpoint_sha256", None),
+        "format_selection": format_selection,
         "runs": runs,
         "drop_reset_mutation": {
             "samples": 4,

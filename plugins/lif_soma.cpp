@@ -478,7 +478,9 @@ public:
             neuron.potential_fixed = 0;
             neuron.spike = false;
             neuron.local_steps = 0;
-            neuron.dynamic_saturations = 0;
+            neuron.state_saturations = 0;
+            neuron.summed_input_saturations = 0;
+            neuron.drive_saturations = 0;
         }
     }
 
@@ -496,11 +498,27 @@ public:
     {
         ensure_neuron(neuron_address);
         const Neuron &neuron = neurons_.at(neuron_address);
+        const uint64_t parameter_saturations =
+                neuron.alpha_saturations + neuron.bias_saturations;
+        const uint64_t dynamic_saturations = neuron.state_saturations +
+                neuron.summed_input_saturations + neuron.drive_saturations;
         return {
                 {"parameter_saturations",
-                        static_cast<double>(neuron.parameter_saturations)},
+                        static_cast<double>(parameter_saturations)},
                 {"dynamic_saturations",
-                        static_cast<double>(neuron.dynamic_saturations)},
+                        static_cast<double>(dynamic_saturations)},
+                {"state_saturations",
+                        static_cast<double>(neuron.state_saturations)},
+                {"decay_parameter_saturations",
+                        static_cast<double>(neuron.alpha_saturations)},
+                {"gain_parameter_saturations", 0.0},
+                {"bias_saturations",
+                        static_cast<double>(neuron.bias_saturations)},
+                {"summed_input_saturations",
+                        static_cast<double>(
+                                neuron.summed_input_saturations)},
+                {"drive_saturations",
+                        static_cast<double>(neuron.drive_saturations)},
         };
     }
 
@@ -519,8 +537,11 @@ private:
         int start_delay{0};
         int local_steps{0};
         bool spike{false};
-        uint64_t parameter_saturations{0};
-        uint64_t dynamic_saturations{0};
+        uint64_t state_saturations{0};
+        uint64_t alpha_saturations{0};
+        uint64_t bias_saturations{0};
+        uint64_t summed_input_saturations{0};
+        uint64_t drive_saturations{0};
     };
 
     std::string arithmetic_{"double"};
@@ -543,11 +564,12 @@ private:
 
     void quantize_parameters(Neuron &neuron) const
     {
-        neuron.parameter_saturations = 0;
+        neuron.alpha_saturations = 0;
+        neuron.bias_saturations = 0;
         neuron.alpha_fixed = alpha_format_.quantize(
-                neuron.alpha, neuron.parameter_saturations);
+                neuron.alpha, neuron.alpha_saturations);
         neuron.bias_fixed = bias_format_.quantize(
-                neuron.bias, neuron.parameter_saturations);
+                neuron.bias, neuron.bias_saturations);
     }
 
     bool update_double(Neuron &neuron, const double input) const
@@ -578,23 +600,25 @@ private:
 
     bool update_fixed(Neuron &neuron, const double input) const
     {
-        uint64_t &counter = neuron.dynamic_saturations;
         const int64_t reset_amount =
                 (!drop_reset_ && neuron.spike) ? state_format_.scale : 0LL;
         const int64_t reset = state_format_.saturate(
-                neuron.potential_fixed - reset_amount, counter);
-        const int64_t input_fixed = state_format_.quantize(input, counter);
+                neuron.potential_fixed - reset_amount,
+                neuron.state_saturations);
+        const int64_t input_fixed = state_format_.quantize(
+                input, neuron.summed_input_saturations);
         const int64_t bias_state = parameter_to_state(
-                neuron.bias_fixed, bias_format_, counter);
+                neuron.bias_fixed, bias_format_, neuron.state_saturations);
         const int64_t drive = state_format_.saturate(
-                input_fixed + bias_state, counter);
+                input_fixed + bias_state, neuron.drive_saturations);
         const int64_t leak = multiply_param_state(
-                neuron.alpha_fixed, reset, alpha_format_, counter);
+                neuron.alpha_fixed, reset, alpha_format_,
+                neuron.state_saturations);
         const int64_t complement = alpha_format_.scale - neuron.alpha_fixed;
         const int64_t injected = multiply_param_state(
-                complement, drive, alpha_format_, counter);
+                complement, drive, alpha_format_, neuron.state_saturations);
         neuron.potential_fixed = state_format_.saturate(
-                leak + injected, counter);
+                leak + injected, neuron.state_saturations);
         neuron.spike = neuron.potential_fixed > state_format_.scale;
         return neuron.spike;
     }

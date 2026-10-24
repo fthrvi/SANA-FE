@@ -22,6 +22,8 @@ from export_snn import (
     write_architecture,
 )
 from reference import (
+    AUTORANGE_CALIBRATION_BATCH_SIZE,
+    AUTORANGE_CALIBRATION_SAMPLES,
     DEFAULT_ALPHA_INT_BITS,
     DEFAULT_BIAS_INT_BITS,
     DEFAULT_STATE_INT_BITS,
@@ -33,6 +35,7 @@ from reference import (
     ROOT,
     SHDDataset,
     SHD_TEST,
+    SHD_TRAIN,
 )
 from spike_metrics import SpikeMetricAccumulator, combined_metrics
 
@@ -61,38 +64,94 @@ def _saturation_total(stats: dict[str, int]) -> int:
     return sum(value for key, value in stats.items() if key.endswith("_saturations"))
 
 
-def sweep_configs() -> list[tuple[str, FixedPointConfig]]:
+def saturation_counts_by_class(stats: dict[str, int]) -> dict[str, int]:
+    """Aggregate operation-level counters into the specified value classes."""
+    counts = {
+        "state": 0,
+        "decay_parameters": 0,
+        "gain_parameters": 0,
+        "bias": 0,
+        "summed_input": 0,
+        "drive": 0,
+    }
+    for key, value in stats.items():
+        if not key.endswith("_saturations"):
+            continue
+        if key.endswith("_alpha_saturations"):
+            counts["decay_parameters"] += value
+        elif key.endswith("_bias_saturations"):
+            counts["bias"] += value
+        elif key.endswith("_input_saturations"):
+            counts["summed_input"] += value
+        elif key.endswith("_drive_saturations"):
+            counts["drive"] += value
+        else:
+            counts["state"] += value
+    return counts
+
+
+def _valid_sweep_widths(defaults: tuple[int, ...], minimum: int) -> list[int]:
+    widths = [bits for bits in defaults if bits >= minimum]
+    if defaults[0] < minimum and minimum not in widths:
+        widths.insert(0, minimum)
+    if not widths:
+        raise ValueError("no legal fixed-point sweep width at or below 32 bits")
+    return widths
+
+
+def sweep_configs(
+    base: FixedPointConfig,
+) -> tuple[list[tuple[str, FixedPointConfig]], dict[str, list[int]]]:
     configs = []
-    for bits in (8, 12, 16, 24, 32):
+    widths = {
+        "state": _valid_sweep_widths(
+            (8, 12, 16, 24, 32), base.state_int_bits + 1
+        ),
+        "param": _valid_sweep_widths(
+            (6, 8, 12, 16, 24),
+            max(base.alpha_int_bits, base.bias_int_bits) + 1,
+        ),
+    }
+    for bits in widths["state"]:
         configs.append(
             (
                 f"state_{bits}",
                 FixedPointConfig(
                     state_bits=bits,
-                    param_bits=24,
-                    state_int_bits=min(DEFAULT_STATE_INT_BITS, bits - 1),
+                    param_bits=base.param_bits,
+                    state_int_bits=base.state_int_bits,
+                    alpha_int_bits=base.alpha_int_bits,
+                    bias_int_bits=base.bias_int_bits,
                 ),
             )
         )
-    for bits in (6, 8, 12, 16, 24):
+    for bits in widths["param"]:
         configs.append(
             (
                 f"param_{bits}",
                 FixedPointConfig(
-                    state_bits=32,
+                    state_bits=base.state_bits,
                     param_bits=bits,
-                    bias_int_bits=min(DEFAULT_BIAS_INT_BITS, bits - 1),
+                    state_int_bits=base.state_int_bits,
+                    alpha_int_bits=base.alpha_int_bits,
+                    bias_int_bits=base.bias_int_bits,
                 ),
             )
         )
-    return configs
+    return configs, widths
 
 
-def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
+def run_sweep(
+    args,
+    model: LIFReference,
+    dataset,
+    base_config: FixedPointConfig,
+    format_selection: dict[str, object],
+) -> dict[str, object]:
     stop = args.start + args.samples
     if stop > len(dataset):
         raise ValueError("Requested sweep range exceeds SHD test set")
-    configs = sweep_configs()
+    configs, widths = sweep_configs(base_config)
     accumulators = {
         name: {
             "layer_metrics": [SpikeMetricAccumulator(), SpikeMetricAccumulator()],
@@ -155,11 +214,12 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
             ),
             "saturation_total": _saturation_total(stats),
             "saturation_counts": stats,
+            "saturation_counts_by_class": saturation_counts_by_class(stats),
         }
 
     axes = {
-        "state": [results[f"state_{bits}"] for bits in (8, 12, 16, 24, 32)],
-        "param": [results[f"param_{bits}"] for bits in (6, 8, 12, 16, 24)],
+        axis: [results[f"{axis}_{bits}"] for bits in axis_widths]
+        for axis, axis_widths in widths.items()
     }
     monotone = {}
     for axis, points in axes.items():
@@ -191,12 +251,20 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
         "caught": mutation_hidden_matches < mutation_hidden_total,
     }
     state_mutation_caught = (
-        results["state_8"]["combined_metrics_vs_double"]["jaccard"]
-        < results["state_32"]["combined_metrics_vs_double"]["jaccard"]
+        results[f"state_{widths['state'][0]}"]["combined_metrics_vs_double"][
+            "jaccard"
+        ]
+        < results[f"state_{widths['state'][-1]}"][
+            "combined_metrics_vs_double"
+        ]["jaccard"]
     )
     param_mutation_caught = (
-        results["param_6"]["combined_metrics_vs_double"]["jaccard"]
-        < results["param_24"]["combined_metrics_vs_double"]["jaccard"]
+        results[f"param_{widths['param'][0]}"]["combined_metrics_vs_double"][
+            "jaccard"
+        ]
+        < results[f"param_{widths['param'][-1]}"][
+            "combined_metrics_vs_double"
+        ]["jaccard"]
     )
     mutations = {
         "state_bits": state_mutation_caught,
@@ -207,7 +275,10 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
     # reported too, but is not a monotonic statistic on a finite random model.
     generous_positive_class = all(
         layer["jaccard"] >= 0.99
-        for name in ("state_32", "param_24")
+        for name in (
+            f"state_{widths['state'][-1]}",
+            f"param_{widths['param'][-1]}",
+        )
         for layer in results[name]["layer_metrics_vs_double"]
     )
     gate_pass = (
@@ -215,7 +286,23 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
         and all(mutations.values())
         and generous_positive_class
     )
+    failure_reasons = []
+    for axis, checks in monotone.items():
+        if not checks["hidden_agreement"]:
+            failure_reasons.append(
+                f"{axis} hidden-agreement sweep is not non-decreasing"
+            )
+    for mutation, caught in mutations.items():
+        if not caught:
+            failure_reasons.append(f"{mutation} mutation was not caught")
+    if not generous_positive_class:
+        failure_reasons.append(
+            "generous fixed-point per-layer Jaccard is below 0.99"
+        )
     return {
+        "format_selection": format_selection,
+        "base_fixed_config": base_config.as_dict(),
+        "sweep_total_widths": widths,
         "results": results,
         "monotone": monotone,
         "monotonicity_gate_metric": "hidden_agreement_vs_double_percent",
@@ -223,16 +310,17 @@ def run_sweep(args, model: LIFReference, dataset) -> dict[str, object]:
         "mutations_caught": mutations,
         "generous_fixed_jaccard_per_layer_at_least_0_99": generous_positive_class,
         "gate_pass": gate_pass,
-        "failure_reasons": []
-        if gate_pass
-        else [
-            "hidden sweep non-monotone, mutation not caught, or generous "
-            "fixed-point per-layer Jaccard below 0.99"
-        ],
+        "failure_reasons": failure_reasons,
     }
 
 
-def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
+def run_plugin(
+    args,
+    model: LIFReference,
+    dataset,
+    config: FixedPointConfig,
+    format_selection: dict[str, object],
+) -> dict[str, object]:
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "build"))
     import sanafe
@@ -241,29 +329,22 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
     if stop > len(dataset):
         raise ValueError("Requested sample range exceeds SHD test set")
     indices = range(args.start, stop)
-    config = FixedPointConfig(
-        state_bits=args.state_bits,
-        param_bits=args.param_bits,
-        state_int_bits=args.state_int_bits,
-        alpha_int_bits=args.alpha_int_bits,
-        bias_int_bits=args.bias_int_bits,
-    )
     result_dir = args.report.parent
     result_dir.mkdir(parents=True, exist_ok=True)
     arch_path = result_dir / (
-        f"lif_arch_{args.mode}_s{args.state_bits}_p{args.param_bits}"
-        f"_si{args.state_int_bits}_ai{args.alpha_int_bits}"
-        f"_bi{args.bias_int_bits}"
+        f"lif_arch_{args.mode}_s{config.state_bits}_p{config.param_bits}"
+        f"_si{config.state_int_bits}_ai{config.alpha_int_bits}"
+        f"_bi{config.bias_int_bits}"
         f"_reset{int(args.drop_reset)}.yaml"
     )
     write_architecture(
         arch_path,
         args.mode,
-        args.state_bits,
-        args.param_bits,
-        args.state_int_bits,
-        args.alpha_int_bits,
-        args.bias_int_bits,
+        config.state_bits,
+        config.param_bits,
+        config.state_int_bits,
+        config.alpha_int_bits,
+        config.bias_int_bits,
         args.drop_reset,
     )
     arch = sanafe.load_arch(str(arch_path))
@@ -381,10 +462,11 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
         "mode": args.mode,
         "drop_reset_mutation": args.drop_reset,
         "expect_quality_drop": args.expect_quality_drop,
+        "format_selection": format_selection,
         "gate_pass": not failure_reasons,
         "failure_reasons": failure_reasons,
-        "state_bits": args.state_bits,
-        "param_bits": args.param_bits,
+        "state_bits": config.state_bits,
+        "param_bits": config.param_bits,
         "fixed_config": config.as_dict(),
         "sample_start": args.start,
         "sample_count": args.samples,
@@ -419,6 +501,9 @@ def run_plugin(args, model: LIFReference, dataset) -> dict[str, object]:
         },
         "saturation_total": _saturation_total(dict(fixed_stats)),
         "saturation_counts": dict(fixed_stats),
+        "saturation_counts_by_class": saturation_counts_by_class(
+            dict(fixed_stats)
+        ),
         "timings_seconds": {
             "network_build_and_map": build_seconds,
             "reference": reference_seconds,
@@ -436,6 +521,15 @@ def main() -> None:
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--batch-size", type=int, default=20)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
+    parser.add_argument(
+        "--format",
+        dest="format_mode",
+        choices=("auto", "manual"),
+        help=(
+            "fixed-format selection (default: auto with --checkpoint, "
+            "manual otherwise)"
+        ),
+    )
     parser.add_argument("--state-bits", type=int, default=32)
     parser.add_argument("--param-bits", type=int, default=24)
     parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
@@ -444,6 +538,16 @@ def main() -> None:
     parser.add_argument("--drop-reset", action="store_true")
     parser.add_argument("--expect-quality-drop", action="store_true")
     parser.add_argument("--sweep", action="store_true")
+    parser.add_argument(
+        "--calibration-samples",
+        type=int,
+        default=AUTORANGE_CALIBRATION_SAMPLES,
+    )
+    parser.add_argument(
+        "--calibration-batch-size",
+        type=int,
+        default=AUTORANGE_CALIBRATION_BATCH_SIZE,
+    )
     parser.add_argument(
         "--report",
         type=Path,
@@ -456,11 +560,37 @@ def main() -> None:
     torch.set_default_dtype(torch.float64)
     started = time.perf_counter()
     model = LIFReference(args.checkpoint, args.seed)
+    format_mode = args.format_mode or (
+        "auto" if args.checkpoint is not None else "manual"
+    )
+    if format_mode == "auto":
+        calibration_dataset = SHDDataset(SHD_TRAIN)
+        config, format_selection = model.auto_fixed_point_config(
+            calibration_dataset,
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            calibration_samples=args.calibration_samples,
+            calibration_batch_size=args.calibration_batch_size,
+        )
+    else:
+        config = FixedPointConfig(
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            state_int_bits=args.state_int_bits,
+            alpha_int_bits=args.alpha_int_bits,
+            bias_int_bits=args.bias_int_bits,
+        )
+        config.formats()
+        format_selection = {
+            "strategy": "manual",
+            "measured_max_abs": None,
+            "chosen_config": config.as_dict(),
+        }
     dataset = SHDDataset(SHD_TEST)
     result = (
-        run_sweep(args, model, dataset)
+        run_sweep(args, model, dataset, config, format_selection)
         if args.sweep
-        else run_plugin(args, model, dataset)
+        else run_plugin(args, model, dataset, config, format_selection)
     )
     result.update(
         {
@@ -469,6 +599,7 @@ def main() -> None:
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
             ).strip(),
             "model_source": model.model_source,
+            "checkpoint_sha256": getattr(model, "checkpoint_sha256", None),
             "seed": args.seed,
             "elapsed_seconds": time.perf_counter() - started,
         }
@@ -484,9 +615,9 @@ def main() -> None:
     else:
         key = (
             f"{args.mode}_start{args.start}_n{args.samples}"
-            f"_s{args.state_bits}_p{args.param_bits}"
-            f"_si{args.state_int_bits}_ai{args.alpha_int_bits}"
-            f"_bi{args.bias_int_bits}"
+            f"_s{config.state_bits}_p{config.param_bits}"
+            f"_si{config.state_int_bits}_ai{config.alpha_int_bits}"
+            f"_bi{config.bias_int_bits}"
             f"_reset{int(args.drop_reset)}"
         )
     report.setdefault("runs", {})[key] = result

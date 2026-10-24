@@ -10,14 +10,18 @@ from pathlib import Path
 import torch
 
 from reference import (
+    AUTORANGE_CALIBRATION_BATCH_SIZE,
+    AUTORANGE_CALIBRATION_SAMPLES,
     DEFAULT_ALPHA_INT_BITS,
     DEFAULT_BIAS_INT_BITS,
     DEFAULT_STATE_INT_BITS,
+    FixedPointConfig,
     LIFReference,
     MODEL_SEED,
     ROOT,
     SHDDataset,
     SHD_TEST,
+    SHD_TRAIN,
 )
 
 
@@ -211,12 +215,28 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=MODEL_SEED)
     parser.add_argument("--sample", type=int, default=0)
     parser.add_argument("--mode", choices=("double", "fixed"), default="double")
+    parser.add_argument(
+        "--format",
+        dest="format_mode",
+        choices=("auto", "manual"),
+        help="default: auto with --checkpoint, manual otherwise",
+    )
     parser.add_argument("--state-bits", type=int, default=32)
     parser.add_argument("--param-bits", type=int, default=24)
     parser.add_argument("--state-int-bits", type=int, default=DEFAULT_STATE_INT_BITS)
     parser.add_argument("--alpha-int-bits", type=int, default=DEFAULT_ALPHA_INT_BITS)
     parser.add_argument("--bias-int-bits", type=int, default=DEFAULT_BIAS_INT_BITS)
     parser.add_argument("--drop-reset", action="store_true")
+    parser.add_argument(
+        "--calibration-samples",
+        type=int,
+        default=AUTORANGE_CALIBRATION_SAMPLES,
+    )
+    parser.add_argument(
+        "--calibration-batch-size",
+        type=int,
+        default=AUTORANGE_CALIBRATION_BATCH_SIZE,
+    )
     parser.add_argument(
         "--arch", type=Path, default=ROOT / "icons" / "lif" / "results" / "lif_arch.yaml"
     )
@@ -231,16 +251,37 @@ def main() -> None:
 
     torch.set_default_dtype(torch.float64)
     model = LIFReference(args.checkpoint, args.seed)
+    format_mode = args.format_mode or (
+        "auto" if args.checkpoint is not None else "manual"
+    )
+    if format_mode == "auto":
+        config, selection = model.auto_fixed_point_config(
+            SHDDataset(SHD_TRAIN),
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            calibration_samples=args.calibration_samples,
+            calibration_batch_size=args.calibration_batch_size,
+        )
+    else:
+        config = FixedPointConfig(
+            state_bits=args.state_bits,
+            param_bits=args.param_bits,
+            state_int_bits=args.state_int_bits,
+            alpha_int_bits=args.alpha_int_bits,
+            bias_int_bits=args.bias_int_bits,
+        )
+        config.formats()
+        selection = {"strategy": "manual", "chosen_config": config.as_dict()}
     dataset = SHDDataset(SHD_TEST)
     sample, _ = dataset.sample(args.sample)
     write_architecture(
         args.arch,
         args.mode,
-        args.state_bits,
-        args.param_bits,
-        args.state_int_bits,
-        args.alpha_int_bits,
-        args.bias_int_bits,
+        config.state_bits,
+        config.param_bits,
+        config.state_int_bits,
+        config.alpha_int_bits,
+        config.bias_int_bits,
         args.drop_reset,
     )
     arch = sanafe.load_arch(str(args.arch))
@@ -249,6 +290,7 @@ def main() -> None:
     net.save(str(args.snn))
     print(f"wrote {args.arch}")
     print(f"wrote {args.snn}")
+    print(f"fixed format: {selection}")
 
 
 if __name__ == "__main__":

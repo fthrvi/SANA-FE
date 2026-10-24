@@ -26,7 +26,8 @@ extern "C" int lif_run_layer(const char *library, const char *mode,
         int alpha_int_bits, int bias_int_bits, int drop_reset,
         const double *alpha, const double *bias, const double *current,
         int timesteps, int neurons, uint8_t *spikes,
-        double *parameter_saturations, double *dynamic_saturations)
+        double *parameter_saturations, double *dynamic_saturations,
+        double *class_saturations)
 {
     try
     {
@@ -74,11 +75,24 @@ extern "C" int lif_run_layer(const char *library, const char *mode,
         }
         *parameter_saturations = 0.0;
         *dynamic_saturations = 0.0;
+        for (int index = 0; index < 6; index++)
+        {
+            class_saturations[index] = 0.0;
+        }
         for (int neuron = 0; neuron < neurons; neuron++)
         {
             const auto traces = unit->get_neuron_traces(neuron);
             *parameter_saturations += traces.at("parameter_saturations");
             *dynamic_saturations += traces.at("dynamic_saturations");
+            class_saturations[0] += traces.at("state_saturations");
+            class_saturations[1] +=
+                    traces.at("decay_parameter_saturations");
+            class_saturations[2] +=
+                    traces.at("gain_parameter_saturations");
+            class_saturations[3] += traces.at("bias_saturations");
+            class_saturations[4] +=
+                    traces.at("summed_input_saturations");
+            class_saturations[5] += traces.at("drive_saturations");
         }
         delete unit;
         dlclose(handle);

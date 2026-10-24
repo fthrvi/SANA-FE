@@ -2,15 +2,24 @@
 
 ## Outcome
 
-The LIF plug-in passes G0 through G4 and the gate-fix positive-class checks for
-the deterministic temporary model. No trained LIF checkpoint was available,
-so the trained-model accuracy gate is implemented and smoke-tested but is
-honestly recorded as **NOT RUN**. The temporary model is the original
-pinned `LIFLayer` initialized with seed `1729`, with BatchNorm statistics
-computed from the first 256 SHD training samples in four batches of 64.
-BatchNorm running statistics are reset and accumulated cumulatively; the
-calibration forward pass uses the original class in training mode and seed
-`1730`. Inference and hardware state use the required zero initialization.
+The LIF plug-in passes trained-checkpoint G3a, G3b, and G3c with formats chosen
+from the actual model and a 64-sample SHD TRAIN calibration. It also retains
+the earlier G0 through G4 and gate-fix positive-class results for the
+deterministic random model, labelled below. The trained checkpoint is the
+epoch-10 best save from `LIF-N512-s9-lr0.01-d0.1`; its SHA-256 is
+`0ce41b26fa61ef4ee1f82bd37548183fae394d2034da01fa99ad01bf0242c78b`.
+
+The available training log ends after validation epoch 13 without `run.json`.
+Consequently, the separate full-test trained-accuracy comparison that requires
+the training run's own `test_acc` remains **PENDING-RUN.JSON**; this is not a
+claim that a trained checkpoint is unavailable. Inference and hardware state
+use the required zero initialization.
+
+The retained random model is the original pinned `LIFLayer` initialized with
+seed `1729`, with BatchNorm statistics computed from the first 256 SHD training
+samples in four batches of 64. BatchNorm running statistics are reset and
+accumulated cumulatively; the calibration forward pass uses the original class
+in training mode and seed `1730`.
 
 All Python commands ran with GPU visibility blanked and a temporary `HOME`.
 No downloads were made. Raw reports are in:
@@ -18,9 +27,12 @@ No downloads were made. Raw reports are in:
 - `icons/lif/results/reference_report.json`
 - `icons/lif/results/spike_match_report.json`
 - `icons/lif/results/direct_soma_report.json`
+- `icons/lif/results/trained_reference_report.json`
+- `icons/lif/results/trained_spike_match_report.json`
 
-The reports record pre-commit SHA `3daa2cf` because gates ran against the
-working-tree implementation. The tested files were committed after the gates.
+The earlier random-model reports record their original pre-commit SHA. The
+trained reports record pre-commit SHA `4db58e1` because the final autorange
+implementation was tested from the working tree and committed after the gates.
 
 ## Build and smoke checks
 
@@ -40,18 +52,22 @@ cmake --build build -j 8
 The standalone simulator and `liblif_soma.so` built with `-Wall -pedantic
 -Werror`. The Python extension was also built offline for the integration
 gates, using the installed PyTorch copy of the pybind11 headers through a
-temporary CMake package shim. `python -m py_compile` passed for all five Python
-tools. The new compiled regression is registered with CTest and runs in less
-than `0.01 s`:
+temporary CMake package shim. `python -m py_compile` passed for all Python
+tools. The compiled fixed-mode regression and the new autorange/sweep invariant
+regression are registered with CTest:
 
 ```bash
-ctest --test-dir build -R lif_gatefix_fixed_mode --output-on-failure
+ctest --test-dir build -R 'lif_(gatefix_fixed_mode|autorange)' --output-on-failure
 ```
 
-It passes and observes these spike-trace differences: low-bit fixed versus
+Both pass in `1.77 s` total. The fixed-mode test observes these spike-trace
+differences: low-bit fixed versus
 double `74`; `state_bits` `74`; `param_bits` `72`; `state_int_bits` `42`;
 `alpha_int_bits` `6`; `bias_int_bits` `5`. It therefore fails if fixed mode
 falls back to double or if any width/integer-bits knob is ignored.
+
+The final full `ctest --test-dir build --output-on-failure` run passed all
+`152/152` tests in `2.30 s`.
 
 An exported fixed network parsed, mapped, and ran for 252 steps:
 
@@ -69,6 +85,104 @@ python icons/lif/export_snn.py \
 SANA-FE loaded all three factories, mapped 1,164 neurons to three cores, and
 finished all 252 steps. Generated YAML files are intentionally not committed.
 
+## Trained checkpoint autorange and G3 — PASS
+
+The latest best save in the reviewer-specified run was used read-only:
+
+```text
+<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth
+```
+
+The corresponding `train.log` records the save at epoch 10 with validation
+accuracy `0.858822601010101`; epochs 11–13 did not replace it. The checkpoint
+mtime is `2026-10-24 16:07:38.707098938 -0600` and the tested SHA-256 is shown
+in the Outcome section.
+
+`--format auto` is the default whenever `--checkpoint` is supplied. This
+no-explicit-format command verified that default and wrote the complete range
+selection report:
+
+```bash
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  HOME=/tmp/sf-lif-home \
+  python icons/lif/reference.py \
+  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  --report icons/lif/results/trained_reference_report.json
+```
+
+Auto selection measures checkpoint parameters and runs samples 0–63 of SHD
+TRAIN in four CPU/float64 batches of 16. For each class it uses
+`ceil(log2(max_abs)) + 1` magnitude bits for headroom, plus a sign bit. LIF has
+no gain parameter, so that class is explicitly `not applicable`. State,
+source-ordered summed input, and bias-added drive share the plugin's state
+format; the largest of their three maxima therefore selects its integer width.
+
+| Class | Measured maximum absolute value | Integer magnitude bits | 32/24-bit chosen format |
+|---|---:|---:|---:|
+| state | `64.89320382412868` | 9 (shared) | signed Q9.22 |
+| decay parameter (`alpha`) | `0.9607894391523232` | 1 | signed Q1.22 |
+| gain parameter | N/A for LIF | N/A | N/A |
+| folded bias | `4.411650390703758` | 4 | signed Q4.19 |
+| summed input | `209.71625009802034` | 9 (shared) | signed Q9.22 |
+| drive (summed input + bias) | `210.33484665484835` | 9 (shared) | signed Q9.22 |
+
+The trained G3a/G3b command was:
+
+```bash
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  HOME=/tmp/sf-lif-home \
+  python icons/lif/spike_match.py \
+  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  --format auto --start 0 --samples 100 --batch-size 20 --mode fixed \
+  --report icons/lif/results/trained_spike_match_report.json
+```
+
+- G3a plug-in versus matching fixed reference: exact per-layer precision and
+  recall `1.0`, `25,600,000/25,600,000` decisions, and `100/100` argmaxes.
+- G3b fixed versus double: `25,599,982/25,600,000 = 99.9999296875%` legacy
+  agreement and `100/100` argmaxes. Layer-0 Jaccard is
+  `0.999931079162474`; layer-1 Jaccard is `0.9999177462471726`, both above
+  the required `0.99` positive-class gate.
+- Saturations by class are state `0`, decay `0`, gain `0` (N/A), bias `0`,
+  summed input `0`, and drive `0`.
+
+The trained G3c command was:
+
+```bash
+env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  HOME=/tmp/sf-lif-home \
+  python icons/lif/spike_match.py \
+  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  --format auto --sweep --start 0 --samples 100 --batch-size 20 \
+  --report icons/lif/results/trained_spike_match_report.json
+```
+
+The state/decay/bias integer allocations stay fixed at `9/1/4`; only total
+width changes. Ten bits is the smallest legal state width with nine magnitude
+bits plus sign. Agreement and argmax are non-decreasing on both axes, the
+state-width, parameter-width, and dropped-reset mutations are all caught, and
+the generous endpoint passes the per-layer Jaccard gate. Positive-class
+Jaccard is reported at every point; as expected for a finite spike trace, it is
+not itself monotone at state 10→12 even though the established G3c legacy
+agreement metric is monotone.
+
+| Point | Legacy agreement | Combined Jaccard | Argmax | Saturations state/decay/gain/bias/input/drive |
+|---|---:|---:|---:|---:|
+| state 10 | `98.95294921875%` | `0.2363412070` | `31%` | `0/0/0/0/0/0` |
+| state 12 | `99.0228046875%` | `0.2240584619` | `35%` | `0/0/0/0/0/0` |
+| state 16 | `99.42925%` | `0.5329766220` | `99%` | `0/0/0/0/0/0` |
+| state 24 | `99.989984375%` | `0.9894754557` | `100%` | `0/0/0/0/0/0` |
+| state 32 | `99.9999296875%` | `0.9999257285` | `100%` | `0/0/0/0/0/0` |
+| params 6 | `98.74339453125%` | `0.2366209148` | `56%` | `0/0/0/0/0/0` |
+| params 8 | `98.98547265625%` | `0.3196656468` | `92%` | `0/0/0/0/0/0` |
+| params 12 | `99.7790546875%` | `0.7912240423` | `98%` | `0/0/0/0/0/0` |
+| params 16 | `99.972625%` | `0.9714917990` | `100%` | `0/0/0/0/0/0` |
+| params 24 | `99.9999296875%` | `0.9999257285` | `100%` | `0/0/0/0/0/0` |
+
+The raw report includes operation-level counters in addition to the required
+per-class counts. The compiled soma also exposes the same six per-class trace
+counters; the existing aggregate parameter/dynamic counters remain available.
+
 ## G0 — PASS: stock DVS regression
 
 ```bash
@@ -80,7 +194,7 @@ Observed exactly:
 - total energy: `3.003142e-03 J`
 - simulated time: `1.893818e-02 s`
 
-## G1 — PASS: BN fold and original pinned class
+## Random-model G1 — PASS: BN fold and original pinned class
 
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
@@ -107,7 +221,7 @@ All scripts accept `--checkpoint`; a supplied checkpoint is loaded strictly
 into the same pinned `SNN(..., neuron_type="LIF")` class and skips random-model
 BN calibration.
 
-## G2 — PASS: double plug-in versus reference
+## Random-model G2 — PASS: double plug-in versus reference
 
 ```bash
 python icons/lif/spike_match.py \
@@ -130,7 +244,7 @@ layer, rather than relying on agreement:
 | 100–199 | 0 | 1.0 | 1.0 | 1.0 | 1.0 | 99.3553281% | 0.6446719% / 0.6446719% |
 | 100–199 | 1 | 1.0 | 1.0 | 1.0 | 1.0 | 99.8109688% | 0.1890313% / 0.1890313% |
 
-## G3a/G3b — PASS: fixed correctness and double quality
+## Random-model G3a/G3b — PASS: fixed correctness and double quality
 
 ```bash
 python icons/lif/spike_match.py \
@@ -168,7 +282,7 @@ folded bias, and the source-ordered summed input are quantized. Every named
 conversion, reset, drive, multiplication, and accumulation saturates; the
 plug-in exposes per-neuron parameter and dynamic saturation traces.
 
-## G3c — PASS: state and parameter sweeps
+## Random-model G3c — PASS: state and parameter sweeps
 
 ```bash
 python icons/lif/spike_match.py \
@@ -200,7 +314,7 @@ the low-width configurations look deceptively strong under legacy agreement.
 Zero saturation is expected: these sweeps reduce fractional precision while
 the Q-format ranges still cover the calibrated model.
 
-## G4 — PASS: state, parameter, and equation mutations
+## Random-model G4 — PASS: state, parameter, and equation mutations
 
 ```bash
 python icons/lif/spike_match.py \
@@ -244,15 +358,18 @@ python \
   --report icons/lif/results/direct_soma_report.json
 ```
 
-## Trained-model gate — NOT RUN: checkpoint unavailable
+## Trained full-test accuracy gate — PENDING-RUN.JSON
 
-`reference.py --trained-gate` is ready to run once both the trained checkpoint
-and its training `run.json` exist:
+A trained checkpoint exists and is used for G3 above. The training job did not
+write its terminal `run.json`, so the accuracy gate cannot yet obtain the
+required training `test_acc` comparison value. The exact command to run once
+that file exists at the real run path is:
 
 ```bash
 python icons/lif/reference.py \
-  --checkpoint /path/to/best_model.pth \
-  --trained-gate --run-json /path/to/run.json \
+  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  --trained-gate \
+  --run-json <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/run.json \
   --batch-size 16 --readout-samples 20 \
   --report icons/lif/results/trained_reference_report.json
 ```
@@ -263,14 +380,14 @@ explanation. It also compares the folded reference readout with the original
 pinned SNN class's readout on at least 20 samples and gates at `atol=1e-9` plus
 exact argmax. The mechanism was smoke-tested on 20 temporary-model samples:
 maximum readout difference `3.552713678800501e-15`, `20/20` argmax matches.
-No accuracy number is claimed because no trained LIF checkpoint or matching
-`run.json` was present.
+No trained full-test accuracy number is claimed because the matching `run.json`
+was absent.
 
 ## Qualifications
 
-- This is a fixed-seed random model, not an accuracy result. The gates measure
-  implementation identity and numeric representation until a trained LIF
-  checkpoint is supplied.
+- The older sections are fixed-seed random-model results, not accuracy results.
+  The new G3 section uses the trained epoch-10 checkpoint but likewise measures
+  implementation identity and numeric representation, not task accuracy.
 - Hardware/reference inference uses zero initial membrane and spike state. The
   original pinned training code uses `torch.rand` for hidden and readout state;
   that zero-versus-random distinction is why trained-gate accuracy is reported
