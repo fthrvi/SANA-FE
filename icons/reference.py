@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import importlib.util
 import json
 import math
+import sys
+import types
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -25,6 +28,7 @@ import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT = Path("<archive>/reference-run/best_model.pth")
+PINNED_REPOSITORY = Path("<silif-repo>")
 SHD_TEST = Path(
     "<silif-repo>/data/SHD/shd_test.h5"
 )
@@ -175,6 +179,7 @@ class CSiLIFReference:
     def __init__(self, checkpoint: Path = CHECKPOINT):
         self.checkpoint = Path(checkpoint)
         self.state = torch.load(self.checkpoint, map_location="cpu", weights_only=True)
+        self.original_model = self._load_original_model()
         self.hidden: list[dict[str, torch.Tensor | FoldedLayer]] = []
         for layer_index in range(2):
             prefix = f"snn.{layer_index}"
@@ -212,6 +217,50 @@ class CSiLIFReference:
                 max=math.exp(-1.0 / 25.0),
             ),
         }
+
+    def _load_original_model(self) -> torch.nn.Module:
+        """Load the checkpoint into the pinned upstream class definitions."""
+        module_path = PINNED_REPOSITORY / "models" / "snns.py"
+        spec = importlib.util.spec_from_file_location("_pinned_csilif_snns", module_path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Could not load pinned model module: {module_path}")
+
+        # The pinned file imports two einops helpers used only by other model
+        # families.  Supply inert placeholders when that optional package is
+        # absent from the local CPU environment; CSiLIF never calls them.
+        remove_einops_stub = False
+        try:
+            import einops  # noqa: F401
+        except ImportError:
+            stub = types.ModuleType("einops")
+
+            def unavailable(*_args, **_kwargs):
+                raise RuntimeError("einops is unavailable for this unused model path")
+
+            stub.rearrange = unavailable
+            stub.repeat = unavailable
+            sys.modules["einops"] = stub
+            remove_einops_stub = True
+        try:
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        finally:
+            if remove_einops_stub:
+                del sys.modules["einops"]
+
+        model = module.SNN(
+            input_shape=(1, None, N_INPUTS),
+            layer_sizes=[N_HIDDEN, N_HIDDEN, N_CLASSES],
+            neuron_type="CSiLIF",
+            dropout=0.1,
+            normalization="batchnorm",
+            use_bias=False,
+            bidirectional=False,
+            use_readout_layer=True,
+            extra_features={"dt_min": 0.01, "dt_max": 0.5},
+        )
+        model.load_state_dict(self.state, strict=True)
+        return model.to(device="cpu", dtype=torch.float64).eval()
 
     def bn_fold_max_abs_diff(self, seed: int = 9) -> float:
         generator = torch.Generator(device="cpu").manual_seed(seed)

@@ -5,7 +5,9 @@
 - Branch: `icons/silif-soma`, base `aa92263099e46000ca4a40e6ead6ddc98ee61244`.
 - Pinned checkpoint SHA-256 verified as
   `dc688833a9ac7ae848997c6e3860d948bd5cad76aa5241a4f0ade125b77d1bf6`.
-- `icons/reference.py` loads the checkpoint tensors on CPU as float64, folds
+- `icons/reference.py` loads the checkpoint into the pinned upstream
+  `SNN`/`CSiLIFLayer` classes as a strict structural check, promotes inference
+  tensors to CPU float64, folds
   each eval-mode BatchNorm into a per-output weight scale and bias, implements
   switchable zero/random state initialization, retains both hidden spike
   trains, and evaluates the trained readout in PyTorch.
