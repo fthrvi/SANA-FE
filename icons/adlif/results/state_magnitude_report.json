@@ -1,0 +1,3758 @@
+{
+  "model": {
+    "calibration_samples": 256,
+    "calibration_seed": 14,
+    "calibration_split": "<silif-repo>/data/SHD/shd_train.h5",
+    "model_seed": 13,
+    "parameter_extrema": {
+      "a": [
+        -0.9982303380966187,
+        0.9991668462753296
+      ],
+      "alpha": [
+        0.818763017654419,
+        0.9606377482414246
+      ],
+      "b": [
+        0.00011372566223144531,
+        1.9970207214355469
+      ],
+      "beta": [
+        0.9672502279281616,
+        0.9916643500328064
+      ],
+      "folded_bias": [
+        -1.5190182412579636,
+        1.5835181290997955
+      ]
+    },
+    "source": "seeded_random_init_bn_calibrated",
+    "state_sha256": "aefd8ca36d081ddd5ee92f0e98f9bbc7e92a44393c3e3bf4d035f26b61b5e89c"
+  },
+  "state_magnitude": {
+    "bound": 1000000.0,
+    "first_offender": {
+      "a": -0.6411526203155518,
+      "b": 1.7857965230941772,
+      "layer": 0,
+      "max_abs_u": 1.4522276354925595e+19,
+      "max_abs_w": 4.160238583953242e+19,
+      "neuron": 2,
+      "nonfinite_u": false,
+      "nonfinite_w": false
+    },
+    "layers": [
+      {
+        "layer": 0,
+        "max_abs_u": 3.6823632312154936e+34,
+        "max_abs_w": 8.818662194637723e+34,
+        "unstable_neuron_count": 232,
+        "unstable_neurons": [
+          {
+            "a": -0.6411526203155518,
+            "b": 1.7857965230941772,
+            "max_abs_u": 1.4522276354925595e+19,
+            "max_abs_w": 4.160238583953242e+19,
+            "neuron": 2,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6364483833312988,
+            "b": 0.08774137496948242,
+            "max_abs_u": 443712947190329.9,
+            "max_abs_w": 1738145038401615.8,
+            "neuron": 3,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.716341495513916,
+            "b": 0.778740406036377,
+            "max_abs_u": 7755679170779821.0,
+            "max_abs_w": 2.975410707805997e+16,
+            "neuron": 6,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.12433981895446777,
+            "b": 0.8733115196228027,
+            "max_abs_u": 798393.7195027907,
+            "max_abs_w": 1173190.5487506245,
+            "neuron": 13,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.81742262840271,
+            "b": 1.4900970458984375,
+            "max_abs_u": 3.595982051319375e+27,
+            "max_abs_w": 9.045254085898822e+27,
+            "neuron": 14,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4198150634765625,
+            "b": 0.44811785221099854,
+            "max_abs_u": 1420941906162.509,
+            "max_abs_w": 3884409967601.544,
+            "neuron": 15,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7831771373748779,
+            "b": 0.9915013313293457,
+            "max_abs_u": 1.5762690220425638e+28,
+            "max_abs_w": 3.675352851223565e+28,
+            "neuron": 21,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9369497299194336,
+            "b": 0.5021061897277832,
+            "max_abs_u": 1.7293916832215317e+31,
+            "max_abs_w": 4.286205261216781e+31,
+            "neuron": 23,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8118255138397217,
+            "b": 0.6437903642654419,
+            "max_abs_u": 7.08315110624567e+20,
+            "max_abs_w": 2.4045699235358567e+21,
+            "neuron": 24,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.40007615089416504,
+            "b": 1.7641949653625488,
+            "max_abs_u": 531782885996.08813,
+            "max_abs_w": 1373406414960.9868,
+            "neuron": 29,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.60085129737854,
+            "b": 1.6526284217834473,
+            "max_abs_u": 2.5158185210291667e+17,
+            "max_abs_w": 6.850036289727004e+17,
+            "neuron": 30,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.23455798625946045,
+            "b": 1.7407969236373901,
+            "max_abs_u": 190355477958.9144,
+            "max_abs_w": 309988910477.0859,
+            "neuron": 31,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3984788656234741,
+            "b": 1.7205439805984497,
+            "max_abs_u": 7.7789988730934e+18,
+            "max_abs_w": 1.4897579859080327e+19,
+            "neuron": 32,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1481853723526001,
+            "b": 1.307140588760376,
+            "max_abs_u": 43593693.37148623,
+            "max_abs_w": 60349209.801358715,
+            "neuron": 33,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8469656705856323,
+            "b": 1.716843605041504,
+            "max_abs_u": 9.890944774413232e+18,
+            "max_abs_w": 3.852387914531205e+19,
+            "neuron": 35,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.33313655853271484,
+            "b": 1.6383219957351685,
+            "max_abs_u": 9.070594986737342e+16,
+            "max_abs_w": 1.5647285475628326e+17,
+            "neuron": 37,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.34623217582702637,
+            "b": 1.2929601669311523,
+            "max_abs_u": 355653923639612.75,
+            "max_abs_w": 728093876361995.8,
+            "neuron": 38,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3947688341140747,
+            "b": 0.6979913711547852,
+            "max_abs_u": 1603838819734573.8,
+            "max_abs_w": 3439507799117169.0,
+            "neuron": 39,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.40630125999450684,
+            "b": 1.2518985271453857,
+            "max_abs_u": 1.9580282523097376e+16,
+            "max_abs_w": 4.333443914764754e+16,
+            "neuron": 40,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8367141485214233,
+            "b": 1.1658318042755127,
+            "max_abs_u": 5.103574661160567e+27,
+            "max_abs_w": 1.3202022983262768e+28,
+            "neuron": 42,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7059323787689209,
+            "b": 0.19569826126098633,
+            "max_abs_u": 6.024149969520461e+16,
+            "max_abs_w": 2.0682391205523834e+17,
+            "neuron": 45,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5708832740783691,
+            "b": 0.8601365089416504,
+            "max_abs_u": 8.197090552122864e+19,
+            "max_abs_w": 1.9733698324923574e+20,
+            "neuron": 48,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.34162306785583496,
+            "b": 1.9846380949020386,
+            "max_abs_u": 4.888385306036244e+16,
+            "max_abs_w": 8.30378440500287e+16,
+            "neuron": 51,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4808833599090576,
+            "b": 0.3490515947341919,
+            "max_abs_u": 1.0671662695723626e+22,
+            "max_abs_w": 2.020007595026658e+22,
+            "neuron": 53,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5485661029815674,
+            "b": 1.7820229530334473,
+            "max_abs_u": 2.1696700080621114e+17,
+            "max_abs_w": 6.173118259190104e+17,
+            "neuron": 59,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.29958558082580566,
+            "b": 0.1553492546081543,
+            "max_abs_u": 10954448653.519596,
+            "max_abs_w": 27867106387.49089,
+            "neuron": 61,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7631916999816895,
+            "b": 0.9169549942016602,
+            "max_abs_u": 9.332629057769883e+25,
+            "max_abs_w": 2.1954415358178307e+26,
+            "neuron": 62,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.19436609745025635,
+            "b": 1.853040337562561,
+            "max_abs_u": 55597866315.76844,
+            "max_abs_w": 83751509681.90546,
+            "neuron": 63,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5823053121566772,
+            "b": 0.3304511308670044,
+            "max_abs_u": 7.434702896178586e+18,
+            "max_abs_w": 1.990997892439866e+19,
+            "neuron": 65,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3266035318374634,
+            "b": 0.9745765924453735,
+            "max_abs_u": 3.678377201085112e+16,
+            "max_abs_w": 6.438963548286057e+16,
+            "neuron": 66,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.46824944019317627,
+            "b": 0.2677037715911865,
+            "max_abs_u": 3.7375256282088897e+21,
+            "max_abs_w": 7.148657710624254e+21,
+            "neuron": 70,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.948391318321228,
+            "b": 1.645133137702942,
+            "max_abs_u": 3.2160729646863457e+34,
+            "max_abs_w": 7.355648412360305e+34,
+            "neuron": 71,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5818806886672974,
+            "b": 1.84376060962677,
+            "max_abs_u": 3896154729255778.0,
+            "max_abs_w": 1.2067638399445776e+16,
+            "neuron": 75,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3784668445587158,
+            "b": 1.0689477920532227,
+            "max_abs_u": 1303600551.2619214,
+            "max_abs_w": 3788526990.4504633,
+            "neuron": 76,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7174563407897949,
+            "b": 0.8820918798446655,
+            "max_abs_u": 2.414256430912123e+27,
+            "max_abs_w": 5.300716960303705e+27,
+            "neuron": 77,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.36813127994537354,
+            "b": 0.5285035371780396,
+            "max_abs_u": 3.420148931591584e+18,
+            "max_abs_w": 5.997155763119629e+18,
+            "neuron": 80,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6917945146560669,
+            "b": 0.5972861051559448,
+            "max_abs_u": 5.7247009844779526e+17,
+            "max_abs_w": 1.9805080250890783e+18,
+            "neuron": 82,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5886179208755493,
+            "b": 1.4760370254516602,
+            "max_abs_u": 1.9108367125311101e+21,
+            "max_abs_w": 4.6390938921530923e+21,
+            "neuron": 83,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9922347068786621,
+            "b": 0.3437281847000122,
+            "max_abs_u": 4.213772852457823e+18,
+            "max_abs_w": 1.9379231949188616e+19,
+            "neuron": 84,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.911213755607605,
+            "b": 1.0406789779663086,
+            "max_abs_u": 2.8426216457763655e+30,
+            "max_abs_w": 6.976109469242743e+30,
+            "neuron": 88,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3076517581939697,
+            "b": 0.013035178184509277,
+            "max_abs_u": 5564711056.345601,
+            "max_abs_w": 13305643256.725824,
+            "neuron": 93,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8087422847747803,
+            "b": 1.1744163036346436,
+            "max_abs_u": 5.382864976656637e+22,
+            "max_abs_w": 1.6479583712135737e+23,
+            "neuron": 94,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7474476099014282,
+            "b": 0.5559049844741821,
+            "max_abs_u": 2.4738860087570014e+25,
+            "max_abs_w": 6.047578463832017e+25,
+            "neuron": 97,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5377453565597534,
+            "b": 1.2089788913726807,
+            "max_abs_u": 1.918529216417727e+24,
+            "max_abs_w": 3.838779319272704e+24,
+            "neuron": 102,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5574983358383179,
+            "b": 1.75275719165802,
+            "max_abs_u": 8.201888042900415e+17,
+            "max_abs_w": 2.1601121796043745e+18,
+            "neuron": 108,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5361430644989014,
+            "b": 1.3872590065002441,
+            "max_abs_u": 1.6526674317281923e+23,
+            "max_abs_w": 3.237055091201769e+23,
+            "neuron": 109,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6033390760421753,
+            "b": 1.3582251071929932,
+            "max_abs_u": 2.830389231375944e+17,
+            "max_abs_w": 8.287856694464132e+17,
+            "neuron": 111,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.39738988876342773,
+            "b": 1.5764892101287842,
+            "max_abs_u": 1.8498403214076496e+16,
+            "max_abs_w": 3.660902334866406e+16,
+            "neuron": 112,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5609307289123535,
+            "b": 0.3587188720703125,
+            "max_abs_u": 272686005582829.2,
+            "max_abs_w": 855878731229690.5,
+            "neuron": 115,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7104215621948242,
+            "b": 0.26094722747802734,
+            "max_abs_u": 1.8992341264891795e+17,
+            "max_abs_w": 6.6282248084226e+17,
+            "neuron": 116,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7721495628356934,
+            "b": 0.5926657915115356,
+            "max_abs_u": 1.0985355148535428e+20,
+            "max_abs_w": 3.4847567066447426e+20,
+            "neuron": 117,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6203818321228027,
+            "b": 1.3955368995666504,
+            "max_abs_u": 9.298291029037175e+18,
+            "max_abs_w": 2.6010372032659587e+19,
+            "neuron": 118,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.701506495475769,
+            "b": 1.4406561851501465,
+            "max_abs_u": 4.1419589740189754e+21,
+            "max_abs_w": 1.1078834305643577e+22,
+            "neuron": 121,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8360155820846558,
+            "b": 0.12973713874816895,
+            "max_abs_u": 7.940562844403195e+30,
+            "max_abs_w": 1.8830295475526238e+31,
+            "neuron": 122,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4088243246078491,
+            "b": 0.8925894498825073,
+            "max_abs_u": 52497129119001.26,
+            "max_abs_w": 125783317735003.38,
+            "neuron": 124,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9318481683731079,
+            "b": 1.0744047164916992,
+            "max_abs_u": 1.2508500003545013e+23,
+            "max_abs_w": 4.265120313624916e+23,
+            "neuron": 125,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.38903379440307617,
+            "b": 0.7375127077102661,
+            "max_abs_u": 1.9025658922352525e+18,
+            "max_abs_w": 3.444867279401801e+18,
+            "neuron": 126,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.12371408939361572,
+            "b": 0.15333712100982666,
+            "max_abs_u": 38903731.397892006,
+            "max_abs_w": 52482576.59103659,
+            "neuron": 128,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8199876546859741,
+            "b": 0.39601731300354004,
+            "max_abs_u": 9.88593751519253e+27,
+            "max_abs_w": 2.487381599133866e+28,
+            "neuron": 130,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.12346017360687256,
+            "b": 1.9120041131973267,
+            "max_abs_u": 3282426.573955492,
+            "max_abs_w": 4336263.713021696,
+            "neuron": 131,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.20578384399414062,
+            "b": 1.8997654914855957,
+            "max_abs_u": 15770494463.118784,
+            "max_abs_w": 26681044919.0719,
+            "neuron": 132,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.34653139114379883,
+            "b": 1.5727070569992065,
+            "max_abs_u": 4760439271.0830765,
+            "max_abs_w": 12386420642.625635,
+            "neuron": 134,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7438048124313354,
+            "b": 0.8118524551391602,
+            "max_abs_u": 1.1256056530376608e+29,
+            "max_abs_w": 2.4468541176417386e+29,
+            "neuron": 135,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.39380431175231934,
+            "b": 1.2309705018997192,
+            "max_abs_u": 6.466635509956007e+18,
+            "max_abs_w": 1.1287864639385565e+19,
+            "neuron": 137,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8442842960357666,
+            "b": 1.37086021900177,
+            "max_abs_u": 1.884510101075698e+29,
+            "max_abs_w": 4.639675002394557e+29,
+            "neuron": 138,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7835959196090698,
+            "b": 1.7579132318496704,
+            "max_abs_u": 2.73297853614405e+18,
+            "max_abs_w": 9.727346945261326e+18,
+            "neuron": 139,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.46066343784332275,
+            "b": 0.49371492862701416,
+            "max_abs_u": 4.527869462048236e+20,
+            "max_abs_w": 9.124534427331061e+20,
+            "neuron": 143,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6503305435180664,
+            "b": 0.5477478504180908,
+            "max_abs_u": 5.9146072909718105e+26,
+            "max_abs_w": 1.204839233079722e+27,
+            "neuron": 144,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3517812490463257,
+            "b": 1.5112446546554565,
+            "max_abs_u": 211123625647520.84,
+            "max_abs_w": 421740080506639.5,
+            "neuron": 148,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.19106149673461914,
+            "b": 0.7579761743545532,
+            "max_abs_u": 1508843060.4613643,
+            "max_abs_w": 2750829758.6760573,
+            "neuron": 150,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8428479433059692,
+            "b": 0.5333412885665894,
+            "max_abs_u": 8.47617967759225e+31,
+            "max_abs_w": 1.9638073831060475e+32,
+            "neuron": 151,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6499378681182861,
+            "b": 0.5583899021148682,
+            "max_abs_u": 9.27828709557554e+21,
+            "max_abs_w": 2.3192327927845658e+22,
+            "neuron": 152,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6711302995681763,
+            "b": 0.31219494342803955,
+            "max_abs_u": 4.8698875005471687e+20,
+            "max_abs_w": 1.405865133356057e+21,
+            "neuron": 154,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8252168893814087,
+            "b": 1.6623731851577759,
+            "max_abs_u": 2.8911604150215644e+29,
+            "max_abs_w": 6.73724484247949e+29,
+            "neuron": 155,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8541445732116699,
+            "b": 0.09318423271179199,
+            "max_abs_u": 1.534706651964329e+18,
+            "max_abs_w": 5.933587785938455e+18,
+            "neuron": 157,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8319433927536011,
+            "b": 0.21413445472717285,
+            "max_abs_u": 2.5932459394611442e+23,
+            "max_abs_w": 8.340241330566957e+23,
+            "neuron": 159,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3737291097640991,
+            "b": 1.7683336734771729,
+            "max_abs_u": 955543644928714.4,
+            "max_abs_w": 1969603107164723.8,
+            "neuron": 161,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9858468770980835,
+            "b": 1.084259271621704,
+            "max_abs_u": 1.3867064503228887e+33,
+            "max_abs_w": 3.3974164540417484e+33,
+            "neuron": 162,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.48653292655944824,
+            "b": 1.5643258094787598,
+            "max_abs_u": 2.6430682012570086e+21,
+            "max_abs_w": 5.094467915602361e+21,
+            "neuron": 163,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3512836694717407,
+            "b": 0.528347373008728,
+            "max_abs_u": 156047208897975.53,
+            "max_abs_w": 340005018068653.5,
+            "neuron": 164,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8673646450042725,
+            "b": 1.6017787456512451,
+            "max_abs_u": 2.15915045221828e+18,
+            "max_abs_w": 8.732637608370266e+18,
+            "neuron": 165,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9597718715667725,
+            "b": 1.9929239749908447,
+            "max_abs_u": 1.8847260522914125e+33,
+            "max_abs_w": 4.4298129124118277e+33,
+            "neuron": 166,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.21549808979034424,
+            "b": 0.264363169670105,
+            "max_abs_u": 4306526771.271342,
+            "max_abs_w": 8646750450.525501,
+            "neuron": 169,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7912873029708862,
+            "b": 1.5412828922271729,
+            "max_abs_u": 2.206280696781153e+26,
+            "max_abs_w": 5.506935180015526e+26,
+            "neuron": 170,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8102962970733643,
+            "b": 1.9292218685150146,
+            "max_abs_u": 4.350442921980069e+16,
+            "max_abs_w": 1.6935442357195693e+17,
+            "neuron": 172,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8705127239227295,
+            "b": 1.4071564674377441,
+            "max_abs_u": 2.9415517510044335e+30,
+            "max_abs_w": 7.089893432523446e+30,
+            "neuron": 173,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7543120384216309,
+            "b": 0.5370253324508667,
+            "max_abs_u": 1.5967613330109798e+25,
+            "max_abs_w": 4.090497404384156e+25,
+            "neuron": 174,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8718760013580322,
+            "b": 1.641497015953064,
+            "max_abs_u": 1.986562839877908e+16,
+            "max_abs_w": 9.114976546026235e+16,
+            "neuron": 175,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.75121009349823,
+            "b": 0.6879796981811523,
+            "max_abs_u": 4.7345282818984205e+23,
+            "max_abs_w": 1.2967410376199632e+24,
+            "neuron": 180,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6289969682693481,
+            "b": 1.4489490985870361,
+            "max_abs_u": 2.0689707755437172e+24,
+            "max_abs_w": 4.661335211165415e+24,
+            "neuron": 181,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7908378839492798,
+            "b": 0.03631949424743652,
+            "max_abs_u": 2.1002130082207744e+18,
+            "max_abs_w": 7.386547127778932e+18,
+            "neuron": 182,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.09935367107391357,
+            "b": 0.8726853132247925,
+            "max_abs_u": 840320.3692562052,
+            "max_abs_w": 1135372.1860797869,
+            "neuron": 187,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.26790642738342285,
+            "b": 0.13456737995147705,
+            "max_abs_u": 2036915314280.9585,
+            "max_abs_w": 3432442520424.3013,
+            "neuron": 189,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.49012744426727295,
+            "b": 1.1092894077301025,
+            "max_abs_u": 8.894959544846383e+21,
+            "max_abs_w": 1.6737411265290511e+22,
+            "neuron": 197,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8312031030654907,
+            "b": 0.14038431644439697,
+            "max_abs_u": 3.393612808989238e+18,
+            "max_abs_w": 1.2382447629425893e+19,
+            "neuron": 198,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5835694074630737,
+            "b": 1.8592829704284668,
+            "max_abs_u": 1.0089404430753966e+18,
+            "max_abs_w": 2.6611465894230697e+18,
+            "neuron": 203,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.21975350379943848,
+            "b": 0.9217309951782227,
+            "max_abs_u": 88235033738.60268,
+            "max_abs_w": 153052135646.542,
+            "neuron": 204,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4934976100921631,
+            "b": 0.4320927858352661,
+            "max_abs_u": 334302325993653.5,
+            "max_abs_w": 955087664860530.8,
+            "neuron": 205,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8386166095733643,
+            "b": 0.8156737089157104,
+            "max_abs_u": 8.384391308009176e+23,
+            "max_abs_w": 2.2922829180202142e+24,
+            "neuron": 211,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3902616500854492,
+            "b": 1.3935596942901611,
+            "max_abs_u": 3.4419957933769163e+19,
+            "max_abs_w": 6.213198478859979e+19,
+            "neuron": 213,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8768261671066284,
+            "b": 1.0596928596496582,
+            "max_abs_u": 3.829424276523026e+31,
+            "max_abs_w": 9.132989391011212e+31,
+            "neuron": 219,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8092012405395508,
+            "b": 0.64329993724823,
+            "max_abs_u": 3.30168903898358e+21,
+            "max_abs_w": 1.0901291254502088e+22,
+            "neuron": 221,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.586719274520874,
+            "b": 1.6598739624023438,
+            "max_abs_u": 3.20800025338924e+24,
+            "max_abs_w": 6.361388021236451e+24,
+            "neuron": 222,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7482999563217163,
+            "b": 1.6880419254302979,
+            "max_abs_u": 3.3418225271232636e+28,
+            "max_abs_w": 7.592010035249703e+28,
+            "neuron": 223,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7264724969863892,
+            "b": 1.5964381694793701,
+            "max_abs_u": 2.3260271219523404e+28,
+            "max_abs_w": 4.994424962461161e+28,
+            "neuron": 226,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.26893043518066406,
+            "b": 1.7071572542190552,
+            "max_abs_u": 2492783447081.1562,
+            "max_abs_w": 4185102594417.0522,
+            "neuron": 228,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.32653188705444336,
+            "b": 1.9321281909942627,
+            "max_abs_u": 3.79292755291514e+16,
+            "max_abs_w": 6.72590051315131e+16,
+            "neuron": 229,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6449804306030273,
+            "b": 1.6270722150802612,
+            "max_abs_u": 3.9948438616304354e+24,
+            "max_abs_w": 8.717252946520129e+24,
+            "neuron": 232,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.790539026260376,
+            "b": 0.5105017423629761,
+            "max_abs_u": 4.264389321923029e+29,
+            "max_abs_w": 9.943048670643858e+29,
+            "neuron": 233,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5818593502044678,
+            "b": 0.7985992431640625,
+            "max_abs_u": 4.091724715811763e+22,
+            "max_abs_w": 8.866735122649648e+22,
+            "neuron": 234,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.41972851753234863,
+            "b": 0.9862349033355713,
+            "max_abs_u": 1.1426357677934153e+20,
+            "max_abs_w": 2.146464789478178e+20,
+            "neuron": 235,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3556482791900635,
+            "b": 0.6232997179031372,
+            "max_abs_u": 1.4778095147152957e+18,
+            "max_abs_w": 2.587982532134987e+18,
+            "neuron": 238,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5473548173904419,
+            "b": 1.8428051471710205,
+            "max_abs_u": 2862174083016.8574,
+            "max_abs_w": 10938086083747.26,
+            "neuron": 239,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2964836359024048,
+            "b": 0.27835094928741455,
+            "max_abs_u": 7778037501407.483,
+            "max_abs_w": 14130182175283.559,
+            "neuron": 240,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9932732582092285,
+            "b": 1.057433843612671,
+            "max_abs_u": 3.6807332653263318e+34,
+            "max_abs_w": 8.818662194637723e+34,
+            "neuron": 241,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9769583940505981,
+            "b": 1.4308562278747559,
+            "max_abs_u": 5.250026656855531e+23,
+            "max_abs_w": 1.7580964408247715e+24,
+            "neuron": 243,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8075848817825317,
+            "b": 0.37236666679382324,
+            "max_abs_u": 2.7999635928115988e+16,
+            "max_abs_w": 1.1540675248615086e+17,
+            "neuron": 244,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.13758599758148193,
+            "b": 0.8560734987258911,
+            "max_abs_u": 35774669.29888998,
+            "max_abs_w": 49243323.639086634,
+            "neuron": 245,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5673761367797852,
+            "b": 0.294824481010437,
+            "max_abs_u": 5.457884367653204e+20,
+            "max_abs_w": 1.297668087845125e+21,
+            "neuron": 246,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8485760688781738,
+            "b": 0.5766026973724365,
+            "max_abs_u": 1.2082830023753235e+22,
+            "max_abs_w": 4.082436856314706e+22,
+            "neuron": 247,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8043668270111084,
+            "b": 0.8697519302368164,
+            "max_abs_u": 1.058077729501027e+19,
+            "max_abs_w": 3.747969075306965e+19,
+            "neuron": 252,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6985781192779541,
+            "b": 0.9365881681442261,
+            "max_abs_u": 2.7413684161292015e+28,
+            "max_abs_w": 5.777953050418759e+28,
+            "neuron": 255,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5672011375427246,
+            "b": 1.9750534296035767,
+            "max_abs_u": 3431143750730008.0,
+            "max_abs_w": 9899273857427534.0,
+            "neuron": 256,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.801699161529541,
+            "b": 0.522865891456604,
+            "max_abs_u": 2.7193469433540644e+18,
+            "max_abs_w": 1.0468201150489723e+19,
+            "neuron": 257,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2999221086502075,
+            "b": 0.7269984483718872,
+            "max_abs_u": 67271089361.34493,
+            "max_abs_w": 161343068990.5959,
+            "neuron": 259,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3890838623046875,
+            "b": 1.753454327583313,
+            "max_abs_u": 317436529597.84784,
+            "max_abs_w": 880060345629.6593,
+            "neuron": 261,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8904123306274414,
+            "b": 1.9225273132324219,
+            "max_abs_u": 1.626482478941585e+26,
+            "max_abs_w": 4.607309333446898e+26,
+            "neuron": 263,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8899340629577637,
+            "b": 0.13618779182434082,
+            "max_abs_u": 4.353184738126074e+29,
+            "max_abs_w": 1.087273853937601e+30,
+            "neuron": 264,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.18123161792755127,
+            "b": 1.17593252658844,
+            "max_abs_u": 224948308.36953825,
+            "max_abs_w": 396067621.75443983,
+            "neuron": 266,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5586053133010864,
+            "b": 1.183090090751648,
+            "max_abs_u": 6.994269619588112e+22,
+            "max_abs_w": 1.5288895044629246e+23,
+            "neuron": 272,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.17912507057189941,
+            "b": 1.1123470067977905,
+            "max_abs_u": 620776212.8304029,
+            "max_abs_w": 1012533799.8767107,
+            "neuron": 273,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.33969414234161377,
+            "b": 0.4580608606338501,
+            "max_abs_u": 194088560276661.56,
+            "max_abs_w": 414805783978313.0,
+            "neuron": 277,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6350241899490356,
+            "b": 1.2845768928527832,
+            "max_abs_u": 873639271663171.2,
+            "max_abs_w": 3276736276200703.0,
+            "neuron": 281,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6513689756393433,
+            "b": 0.1112055778503418,
+            "max_abs_u": 1055691124776570.8,
+            "max_abs_w": 3744375868638115.5,
+            "neuron": 282,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6940709352493286,
+            "b": 1.0143243074417114,
+            "max_abs_u": 6.688265802967624e+23,
+            "max_abs_w": 1.5930638675896402e+24,
+            "neuron": 283,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.39551031589508057,
+            "b": 0.8285211324691772,
+            "max_abs_u": 6034330509.615971,
+            "max_abs_w": 19409060451.00423,
+            "neuron": 284,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8192739486694336,
+            "b": 1.1845030784606934,
+            "max_abs_u": 2.94575587203444e+28,
+            "max_abs_w": 7.0752443876872275e+28,
+            "neuron": 286,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5400043725967407,
+            "b": 0.49091291427612305,
+            "max_abs_u": 7.497533723277529e+22,
+            "max_abs_w": 1.5087403154028596e+23,
+            "neuron": 287,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5963752269744873,
+            "b": 1.0734623670578003,
+            "max_abs_u": 8.628410937492921e+24,
+            "max_abs_w": 1.7420523272252497e+25,
+            "neuron": 288,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5972684621810913,
+            "b": 0.8572170734405518,
+            "max_abs_u": 1.1139052302524382e+21,
+            "max_abs_w": 2.5984717689684807e+21,
+            "neuron": 291,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8337239027023315,
+            "b": 0.3480565547943115,
+            "max_abs_u": 4.574950677179798e+28,
+            "max_abs_w": 1.1024193666512176e+29,
+            "neuron": 292,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9299063682556152,
+            "b": 1.885034203529358,
+            "max_abs_u": 1.3343867091077814e+30,
+            "max_abs_w": 3.362423093291277e+30,
+            "neuron": 293,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5929571390151978,
+            "b": 0.7431135177612305,
+            "max_abs_u": 16970981777878.684,
+            "max_abs_w": 63640008688176.445,
+            "neuron": 294,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3408135175704956,
+            "b": 0.7602261304855347,
+            "max_abs_u": 1843391528537.51,
+            "max_abs_w": 4402744907441.419,
+            "neuron": 295,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6441216468811035,
+            "b": 0.5736749172210693,
+            "max_abs_u": 1.930827706397433e+21,
+            "max_abs_w": 5.079344053699789e+21,
+            "neuron": 296,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4183708429336548,
+            "b": 1.6132354736328125,
+            "max_abs_u": 136647259281701.28,
+            "max_abs_w": 333040428583199.44,
+            "neuron": 297,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5302728414535522,
+            "b": 1.860600471496582,
+            "max_abs_u": 2.3976139016232652e+20,
+            "max_abs_w": 5.3040910152210914e+20,
+            "neuron": 298,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9063479900360107,
+            "b": 0.12386882305145264,
+            "max_abs_u": 2.5339472254140264e+19,
+            "max_abs_w": 9.76090151604372e+19,
+            "neuron": 304,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6837823390960693,
+            "b": 0.7300770282745361,
+            "max_abs_u": 1.3146347054770464e+26,
+            "max_abs_w": 2.7356106788367563e+26,
+            "neuron": 305,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2890293598175049,
+            "b": 0.23424816131591797,
+            "max_abs_u": 121528113664846.62,
+            "max_abs_w": 204045756267978.7,
+            "neuron": 309,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.35178887844085693,
+            "b": 1.3832530975341797,
+            "max_abs_u": 74035577633.61621,
+            "max_abs_w": 203911781373.2906,
+            "neuron": 311,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.317905068397522,
+            "b": 0.7423323392868042,
+            "max_abs_u": 1070151706605.3634,
+            "max_abs_w": 2491357795061.429,
+            "neuron": 317,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.21775341033935547,
+            "b": 0.4933990240097046,
+            "max_abs_u": 198835451.4922148,
+            "max_abs_w": 428169495.5551171,
+            "neuron": 320,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2936580181121826,
+            "b": 0.4157564640045166,
+            "max_abs_u": 3073830114774.384,
+            "max_abs_w": 5945673033957.806,
+            "neuron": 322,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.15754854679107666,
+            "b": 0.7931309938430786,
+            "max_abs_u": 4739831.815164898,
+            "max_abs_w": 9654802.592579395,
+            "neuron": 325,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7728346586227417,
+            "b": 1.2393862009048462,
+            "max_abs_u": 1.5336948590715536e+17,
+            "max_abs_w": 5.7106697875855014e+17,
+            "neuron": 328,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1139143705368042,
+            "b": 0.11727416515350342,
+            "max_abs_u": 5698455.64259681,
+            "max_abs_w": 7961983.3765938785,
+            "neuron": 330,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7463546991348267,
+            "b": 0.14494836330413818,
+            "max_abs_u": 1.029397576508046e+26,
+            "max_abs_w": 2.4561980467944463e+26,
+            "neuron": 333,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.16334247589111328,
+            "b": 0.6805171966552734,
+            "max_abs_u": 43018968.21158897,
+            "max_abs_w": 79364079.4471244,
+            "neuron": 335,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8317842483520508,
+            "b": 0.48062896728515625,
+            "max_abs_u": 1.851754538070065e+30,
+            "max_abs_w": 4.278799955764854e+30,
+            "neuron": 336,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.540259838104248,
+            "b": 0.7254467010498047,
+            "max_abs_u": 7.894395996223671e+20,
+            "max_abs_w": 1.700463806241973e+21,
+            "neuron": 337,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8836266994476318,
+            "b": 1.6465582847595215,
+            "max_abs_u": 3.298527784294536e+29,
+            "max_abs_w": 8.189133421169994e+29,
+            "neuron": 338,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.898148775100708,
+            "b": 0.523098349571228,
+            "max_abs_u": 1.2328703416070185e+20,
+            "max_abs_w": 4.6633533158312824e+20,
+            "neuron": 340,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7323950529098511,
+            "b": 0.3428705930709839,
+            "max_abs_u": 2.084634340594149e+22,
+            "max_abs_w": 6.050637005914698e+22,
+            "neuron": 341,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.19278764724731445,
+            "b": 1.35465407371521,
+            "max_abs_u": 29842187057.448624,
+            "max_abs_w": 42714810703.091324,
+            "neuron": 352,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.299466609954834,
+            "b": 1.566075325012207,
+            "max_abs_u": 62734143452430.16,
+            "max_abs_w": 110314035913582.62,
+            "neuron": 353,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5977511405944824,
+            "b": 1.246995210647583,
+            "max_abs_u": 8.08991497155773e+23,
+            "max_abs_w": 1.7723287923143029e+24,
+            "neuron": 355,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8422609567642212,
+            "b": 0.22236669063568115,
+            "max_abs_u": 3.0821209938605757e+25,
+            "max_abs_w": 8.875799926590333e+25,
+            "neuron": 357,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.23021376132965088,
+            "b": 1.8802329301834106,
+            "max_abs_u": 2917657979.5120025,
+            "max_abs_w": 5845576783.6581,
+            "neuron": 361,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3600430488586426,
+            "b": 0.9493191242218018,
+            "max_abs_u": 6.115426094705333e+18,
+            "max_abs_w": 1.0778069357312301e+19,
+            "neuron": 362,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3959850072860718,
+            "b": 0.49467480182647705,
+            "max_abs_u": 5644266483946.379,
+            "max_abs_w": 14404177069897.436,
+            "neuron": 366,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9146405458450317,
+            "b": 0.142797589302063,
+            "max_abs_u": 1.4400833830797977e+31,
+            "max_abs_w": 3.5936513332959427e+31,
+            "neuron": 367,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3982677459716797,
+            "b": 1.573712944984436,
+            "max_abs_u": 1723948849825.79,
+            "max_abs_w": 4960404477866.023,
+            "neuron": 369,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6976072788238525,
+            "b": 0.29778480529785156,
+            "max_abs_u": 2.9587486954289396e+21,
+            "max_abs_w": 7.961357009146532e+21,
+            "neuron": 371,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7716884613037109,
+            "b": 0.004165291786193848,
+            "max_abs_u": 8.403173433592739e+17,
+            "max_abs_w": 3.100119242158595e+18,
+            "neuron": 375,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3398873805999756,
+            "b": 1.8571101427078247,
+            "max_abs_u": 2.476662449547532e+16,
+            "max_abs_w": 4.19271450203611e+16,
+            "neuron": 377,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5983480215072632,
+            "b": 0.565436601638794,
+            "max_abs_u": 4.923692611365305e+17,
+            "max_abs_w": 1.375008648071141e+18,
+            "neuron": 382,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.41897714138031006,
+            "b": 1.499497890472412,
+            "max_abs_u": 1.201165377808687e+18,
+            "max_abs_w": 2.424515139592421e+18,
+            "neuron": 385,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.917913556098938,
+            "b": 1.7284411191940308,
+            "max_abs_u": 2.1901538377745667e+24,
+            "max_abs_w": 6.752872134846309e+24,
+            "neuron": 386,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9293918609619141,
+            "b": 0.7826167345046997,
+            "max_abs_u": 9.249803189577064e+31,
+            "max_abs_w": 2.304451196483371e+32,
+            "neuron": 387,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7037861347198486,
+            "b": 1.0743799209594727,
+            "max_abs_u": 2.8575377975299564e+24,
+            "max_abs_w": 6.862485663822741e+24,
+            "neuron": 388,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.39891302585601807,
+            "b": 0.9647670984268188,
+            "max_abs_u": 493503800943.54626,
+            "max_abs_w": 1289968308949.4558,
+            "neuron": 392,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4637409448623657,
+            "b": 0.5679908990859985,
+            "max_abs_u": 2.9026496688454258e+20,
+            "max_abs_w": 5.991185954895546e+20,
+            "neuron": 396,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8345211744308472,
+            "b": 0.8930206298828125,
+            "max_abs_u": 4.8145824266699315e+27,
+            "max_abs_w": 1.1534366227713978e+28,
+            "neuron": 397,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7915897369384766,
+            "b": 0.2944211959838867,
+            "max_abs_u": 1.0188631308424816e+28,
+            "max_abs_w": 2.381214152480211e+28,
+            "neuron": 399,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5617679357528687,
+            "b": 0.510522723197937,
+            "max_abs_u": 4.984488114284516e+23,
+            "max_abs_w": 1.0038366962126147e+24,
+            "neuron": 403,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.34646081924438477,
+            "b": 1.84919011592865,
+            "max_abs_u": 3.088525802836201e+17,
+            "max_abs_w": 5.386899247844235e+17,
+            "neuron": 413,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.36551880836486816,
+            "b": 0.03625500202178955,
+            "max_abs_u": 7.584976489496389e+16,
+            "max_abs_w": 1.4658146709846432e+17,
+            "neuron": 416,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.339064359664917,
+            "b": 1.4279272556304932,
+            "max_abs_u": 1.9284458924235284e+16,
+            "max_abs_w": 3.620545761010095e+16,
+            "neuron": 418,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.767189621925354,
+            "b": 1.9371858835220337,
+            "max_abs_u": 3.827846040465746e+26,
+            "max_abs_w": 9.65203147645999e+26,
+            "neuron": 423,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7336927652359009,
+            "b": 1.0565717220306396,
+            "max_abs_u": 7.293799977033405e+16,
+            "max_abs_w": 2.774087629632164e+17,
+            "neuron": 424,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6647051572799683,
+            "b": 0.32058751583099365,
+            "max_abs_u": 2.0516871775655374e+24,
+            "max_abs_w": 4.924136158318089e+24,
+            "neuron": 426,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.512343168258667,
+            "b": 0.23133933544158936,
+            "max_abs_u": 2759256341105.3384,
+            "max_abs_w": 8688635008193.756,
+            "neuron": 427,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.42676711082458496,
+            "b": 1.5396990776062012,
+            "max_abs_u": 4.245820768287361e+17,
+            "max_abs_w": 8.590216051164188e+17,
+            "neuron": 433,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2346327304840088,
+            "b": 0.32112717628479004,
+            "max_abs_u": 2630362784083.623,
+            "max_abs_w": 4437269841166.8955,
+            "neuron": 436,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.29951584339141846,
+            "b": 0.5317736864089966,
+            "max_abs_u": 755719253527547.8,
+            "max_abs_w": 1379302792255230.8,
+            "neuron": 441,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.882015585899353,
+            "b": 0.8617984056472778,
+            "max_abs_u": 1.4827627177813317e+28,
+            "max_abs_w": 3.8389161018874204e+28,
+            "neuron": 443,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4527078866958618,
+            "b": 0.9820562601089478,
+            "max_abs_u": 2.2019433310561542e+17,
+            "max_abs_w": 4.9759678972129434e+17,
+            "neuron": 447,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6785491704940796,
+            "b": 1.617746114730835,
+            "max_abs_u": 3.3161052256905403e+25,
+            "max_abs_w": 7.80115831789518e+25,
+            "neuron": 449,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4632294178009033,
+            "b": 0.4304293394088745,
+            "max_abs_u": 7049735182523.647,
+            "max_abs_w": 20029678998426.336,
+            "neuron": 452,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.20387959480285645,
+            "b": 0.18105840682983398,
+            "max_abs_u": 499474383.7042643,
+            "max_abs_w": 845366148.2443304,
+            "neuron": 455,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.250757098197937,
+            "b": 0.37161970138549805,
+            "max_abs_u": 23950603275.84003,
+            "max_abs_w": 46887136203.730865,
+            "neuron": 456,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.388765811920166,
+            "b": 1.284395694732666,
+            "max_abs_u": 2.0736643965485394e+18,
+            "max_abs_w": 3.8287878589273344e+18,
+            "neuron": 457,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7116581201553345,
+            "b": 0.6370546817779541,
+            "max_abs_u": 3537374549245631.0,
+            "max_abs_w": 1.3174993521750984e+16,
+            "neuron": 459,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.419946551322937,
+            "b": 1.1307910680770874,
+            "max_abs_u": 37753019286572.62,
+            "max_abs_w": 106097970005696.88,
+            "neuron": 460,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6034332513809204,
+            "b": 1.4645825624465942,
+            "max_abs_u": 2.991491225094811e+16,
+            "max_abs_w": 9.329241498976858e+16,
+            "neuron": 464,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.844822883605957,
+            "b": 1.9819369316101074,
+            "max_abs_u": 3.893228195088309e+31,
+            "max_abs_w": 8.610011712908673e+31,
+            "neuron": 465,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7281273603439331,
+            "b": 1.4723092317581177,
+            "max_abs_u": 9.372943305208665e+26,
+            "max_abs_w": 2.0503770026484618e+27,
+            "neuron": 467,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.40121138095855713,
+            "b": 0.4815438985824585,
+            "max_abs_u": 5256809567.5717535,
+            "max_abs_w": 15689713168.31179,
+            "neuron": 471,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.18348443508148193,
+            "b": 0.3484954833984375,
+            "max_abs_u": 5114571615.740201,
+            "max_abs_w": 7471954533.991919,
+            "neuron": 472,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4885963201522827,
+            "b": 0.06871461868286133,
+            "max_abs_u": 1.0264203733212686e+20,
+            "max_abs_w": 2.0974058766248935e+20,
+            "neuron": 474,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6958019733428955,
+            "b": 1.3471018075942993,
+            "max_abs_u": 9.594559840250272e+16,
+            "max_abs_w": 3.3001130508266355e+17,
+            "neuron": 475,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9701299667358398,
+            "b": 0.6191068887710571,
+            "max_abs_u": 1.5465926758406379e+29,
+            "max_abs_w": 4.3649581005816266e+29,
+            "neuron": 476,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7556054592132568,
+            "b": 0.0553358793258667,
+            "max_abs_u": 2.7742464413872194e+25,
+            "max_abs_w": 6.958053129855448e+25,
+            "neuron": 478,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5421520471572876,
+            "b": 0.4049203395843506,
+            "max_abs_u": 8.575525522456408e+21,
+            "max_abs_w": 1.857645016671008e+22,
+            "neuron": 479,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6498395204544067,
+            "b": 1.3532094955444336,
+            "max_abs_u": 3.33634188763403e+20,
+            "max_abs_w": 8.799616685866872e+20,
+            "neuron": 480,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5514812469482422,
+            "b": 0.29386234283447266,
+            "max_abs_u": 1046561442975806.6,
+            "max_abs_w": 3076331908106628.0,
+            "neuron": 482,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5996043682098389,
+            "b": 0.5022605657577515,
+            "max_abs_u": 1.5592231778735872e+17,
+            "max_abs_w": 4.737220259024587e+17,
+            "neuron": 483,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9744683504104614,
+            "b": 0.8652507066726685,
+            "max_abs_u": 5.241410392436178e+26,
+            "max_abs_w": 1.601129317028275e+27,
+            "neuron": 485,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.18072843551635742,
+            "b": 1.0978152751922607,
+            "max_abs_u": 1046575.6524239401,
+            "max_abs_w": 2059062.3853455018,
+            "neuron": 486,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9699587821960449,
+            "b": 0.7951675653457642,
+            "max_abs_u": 5.491261580908305e+32,
+            "max_abs_w": 1.3526542235880573e+33,
+            "neuron": 487,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8749377727508545,
+            "b": 0.9857966899871826,
+            "max_abs_u": 7.886019729041349e+28,
+            "max_abs_w": 1.9957241223587424e+29,
+            "neuron": 490,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9144406318664551,
+            "b": 1.6505283117294312,
+            "max_abs_u": 1.2127915716006655e+27,
+            "max_abs_w": 3.5669293354509287e+27,
+            "neuron": 491,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7916775941848755,
+            "b": 0.30199766159057617,
+            "max_abs_u": 1.157604694145924e+18,
+            "max_abs_w": 4.09713789646152e+18,
+            "neuron": 493,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5672051906585693,
+            "b": 1.0517311096191406,
+            "max_abs_u": 1.3922918722691178e+19,
+            "max_abs_w": 3.6414487545730073e+19,
+            "neuron": 494,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2595256567001343,
+            "b": 0.48712122440338135,
+            "max_abs_u": 3509119131.750141,
+            "max_abs_w": 8000392798.75996,
+            "neuron": 497,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9646487236022949,
+            "b": 0.6037043333053589,
+            "max_abs_u": 3.6823632312154936e+34,
+            "max_abs_w": 8.569047573584657e+34,
+            "neuron": 499,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.13230979442596436,
+            "b": 1.3952556848526,
+            "max_abs_u": 21506546.214374445,
+            "max_abs_w": 29200033.3810861,
+            "neuron": 500,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6703351736068726,
+            "b": 0.11300623416900635,
+            "max_abs_u": 5.3762042115064695e+23,
+            "max_abs_w": 1.2763839080564543e+24,
+            "neuron": 501,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7445212602615356,
+            "b": 1.6006295680999756,
+            "max_abs_u": 2.7055582970882664e+16,
+            "max_abs_w": 1.0959095185189843e+17,
+            "neuron": 503,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.34354376792907715,
+            "b": 0.1281677484512329,
+            "max_abs_u": 8779352035730071.0,
+            "max_abs_w": 1.5871084801942464e+16,
+            "neuron": 507,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9055403470993042,
+            "b": 0.6526505947113037,
+            "max_abs_u": 2.389096074754968e+17,
+            "max_abs_w": 1.0085624502236776e+18,
+            "neuron": 510,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          }
+        ],
+        "worst": {
+          "a": -0.9932732582092285,
+          "b": 1.057433843612671,
+          "magnitude": 8.818662194637723e+34,
+          "neuron": 241,
+          "sample": 6,
+          "state": "w",
+          "timestep": 249,
+          "value": -8.818662194637723e+34
+        }
+      },
+      {
+        "layer": 1,
+        "max_abs_u": 1.105897863696524e+34,
+        "max_abs_w": 2.7962677766093763e+34,
+        "unstable_neuron_count": 176,
+        "unstable_neurons": [
+          {
+            "a": -0.1602785587310791,
+            "b": 0.5294924974441528,
+            "max_abs_u": 497906281.364531,
+            "max_abs_w": 691085570.1458412,
+            "neuron": 6,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.27898359298706055,
+            "b": 1.7762327194213867,
+            "max_abs_u": 60240937478303.15,
+            "max_abs_w": 97289141427833.67,
+            "neuron": 7,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.23682057857513428,
+            "b": 0.3594893217086792,
+            "max_abs_u": 287251570.9401411,
+            "max_abs_w": 663899369.4417983,
+            "neuron": 11,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3176000118255615,
+            "b": 0.3946470022201538,
+            "max_abs_u": 110074789624.77422,
+            "max_abs_w": 267008121503.5496,
+            "neuron": 16,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6659846305847168,
+            "b": 1.975874423980713,
+            "max_abs_u": 6.215556884508295e+26,
+            "max_abs_w": 1.2794781034527704e+27,
+            "neuron": 17,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5278228521347046,
+            "b": 0.5407736301422119,
+            "max_abs_u": 3056404552703.4624,
+            "max_abs_w": 9537288795299.691,
+            "neuron": 19,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7606920003890991,
+            "b": 0.6745060682296753,
+            "max_abs_u": 3.0920285354466994e+23,
+            "max_abs_w": 7.446089058653994e+23,
+            "neuron": 20,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.41858041286468506,
+            "b": 1.1514205932617188,
+            "max_abs_u": 5227091040045.015,
+            "max_abs_w": 14959029518074.826,
+            "neuron": 27,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.47530150413513184,
+            "b": 1.3841331005096436,
+            "max_abs_u": 6.075106732256364e+19,
+            "max_abs_w": 1.2915102692881095e+20,
+            "neuron": 30,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.808774471282959,
+            "b": 0.5883820056915283,
+            "max_abs_u": 1175148731180193.8,
+            "max_abs_w": 4392893295021520.0,
+            "neuron": 31,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9480626583099365,
+            "b": 1.338574767112732,
+            "max_abs_u": 9.35529191219618e+28,
+            "max_abs_w": 2.5846213404241475e+29,
+            "neuron": 40,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5712416172027588,
+            "b": 0.4651327133178711,
+            "max_abs_u": 1.1882470923673591e+25,
+            "max_abs_w": 2.367878823824754e+25,
+            "neuron": 43,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5009175539016724,
+            "b": 1.6836397647857666,
+            "max_abs_u": 1751940472705.3948,
+            "max_abs_w": 5682456372068.217,
+            "neuron": 44,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4704989194869995,
+            "b": 0.25490236282348633,
+            "max_abs_u": 276325663.66871524,
+            "max_abs_w": 847982553.8676435,
+            "neuron": 46,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8456581830978394,
+            "b": 1.5574928522109985,
+            "max_abs_u": 1.5186039846780817e+28,
+            "max_abs_w": 3.805527861708377e+28,
+            "neuron": 47,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5475419759750366,
+            "b": 0.5905188322067261,
+            "max_abs_u": 2.073857218158333e+19,
+            "max_abs_w": 4.980374500546299e+19,
+            "neuron": 51,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.25480008125305176,
+            "b": 0.07434332370758057,
+            "max_abs_u": 763730023578.5743,
+            "max_abs_w": 1432950641386.468,
+            "neuron": 56,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.21939301490783691,
+            "b": 0.423897385597229,
+            "max_abs_u": 6268101.393264652,
+            "max_abs_w": 14726106.68957167,
+            "neuron": 57,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.44872748851776123,
+            "b": 1.1029521226882935,
+            "max_abs_u": 72848595896.14667,
+            "max_abs_w": 217693112949.60504,
+            "neuron": 59,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.755608081817627,
+            "b": 1.627157211303711,
+            "max_abs_u": 398788548400050.2,
+            "max_abs_w": 1736956632582804.8,
+            "neuron": 61,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.18188273906707764,
+            "b": 0.0768057107925415,
+            "max_abs_u": 514171924.9566299,
+            "max_abs_w": 916455329.5287899,
+            "neuron": 63,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.40305399894714355,
+            "b": 0.3144650459289551,
+            "max_abs_u": 357496350599088.9,
+            "max_abs_w": 879166704053252.8,
+            "neuron": 76,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.132973313331604,
+            "b": 0.25263357162475586,
+            "max_abs_u": 3952331.8856047215,
+            "max_abs_w": 6772429.645390626,
+            "neuron": 82,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5012105703353882,
+            "b": 1.0613367557525635,
+            "max_abs_u": 6.912680513436869e+17,
+            "max_abs_w": 1.7208471630542492e+18,
+            "neuron": 84,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5506526231765747,
+            "b": 0.5112197399139404,
+            "max_abs_u": 6.485991306829089e+22,
+            "max_abs_w": 1.3396848049835251e+23,
+            "neuron": 91,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9167889356613159,
+            "b": 0.6649996042251587,
+            "max_abs_u": 6.126944251841662e+20,
+            "max_abs_w": 2.179114203971809e+21,
+            "neuron": 92,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5933282375335693,
+            "b": 0.07058477401733398,
+            "max_abs_u": 1.650040995273548e+24,
+            "max_abs_w": 3.4429714400536516e+24,
+            "neuron": 93,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.27150046825408936,
+            "b": 1.8535276651382446,
+            "max_abs_u": 1000720837820.1654,
+            "max_abs_w": 1683211645475.9753,
+            "neuron": 94,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7642769813537598,
+            "b": 1.0458177328109741,
+            "max_abs_u": 4.535974990134366e+26,
+            "max_abs_w": 1.142084786832193e+27,
+            "neuron": 95,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8239763975143433,
+            "b": 1.6817125082015991,
+            "max_abs_u": 3.424619555077358e+26,
+            "max_abs_w": 8.915335725517542e+26,
+            "neuron": 99,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7676129341125488,
+            "b": 1.084786057472229,
+            "max_abs_u": 45400566632138.86,
+            "max_abs_w": 190944541776706.4,
+            "neuron": 100,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7065925598144531,
+            "b": 1.2924926280975342,
+            "max_abs_u": 1.502085939185362e+28,
+            "max_abs_w": 3.1186477166816213e+28,
+            "neuron": 101,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2285085916519165,
+            "b": 1.1064225435256958,
+            "max_abs_u": 4903762194656.53,
+            "max_abs_w": 7557641461381.543,
+            "neuron": 102,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.453951358795166,
+            "b": 0.1585237979888916,
+            "max_abs_u": 1.671033305340756e+19,
+            "max_abs_w": 3.407540818689557e+19,
+            "neuron": 103,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.12258827686309814,
+            "b": 0.22503209114074707,
+            "max_abs_u": 1242012.7827604432,
+            "max_abs_w": 1940823.9526548083,
+            "neuron": 105,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5538469552993774,
+            "b": 0.06182694435119629,
+            "max_abs_u": 23032361432.97905,
+            "max_abs_w": 84129200524.20978,
+            "neuron": 106,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.28599727153778076,
+            "b": 1.3956962823867798,
+            "max_abs_u": 3344292647725.9556,
+            "max_abs_w": 5767724732488.747,
+            "neuron": 107,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3201754093170166,
+            "b": 1.7577120065689087,
+            "max_abs_u": 2192022287358625.8,
+            "max_abs_w": 3694349379873938.5,
+            "neuron": 108,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.382290244102478,
+            "b": 1.5761133432388306,
+            "max_abs_u": 351237116801893.4,
+            "max_abs_w": 646787677820124.1,
+            "neuron": 111,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.25383853912353516,
+            "b": 0.6879492998123169,
+            "max_abs_u": 523936271540.3611,
+            "max_abs_w": 882733338858.2535,
+            "neuron": 112,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5630725622177124,
+            "b": 0.41919898986816406,
+            "max_abs_u": 199844608700524.38,
+            "max_abs_w": 674729873607027.5,
+            "neuron": 119,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7327682971954346,
+            "b": 1.1139655113220215,
+            "max_abs_u": 7.747059690972716e+29,
+            "max_abs_w": 1.6902054641121234e+30,
+            "neuron": 122,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2224036455154419,
+            "b": 0.1995091438293457,
+            "max_abs_u": 30442096296.94452,
+            "max_abs_w": 51945236711.0204,
+            "neuron": 123,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1793428659439087,
+            "b": 1.6525191068649292,
+            "max_abs_u": 49604166.75185342,
+            "max_abs_w": 94685050.27414218,
+            "neuron": 125,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.37400007247924805,
+            "b": 1.7463068962097168,
+            "max_abs_u": 841943933364.5122,
+            "max_abs_w": 2048245111606.2048,
+            "neuron": 127,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8412063121795654,
+            "b": 0.8468070030212402,
+            "max_abs_u": 7.608939006541239e+22,
+            "max_abs_w": 2.2206892881163042e+23,
+            "neuron": 131,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.27174556255340576,
+            "b": 1.2240898609161377,
+            "max_abs_u": 6652863559.965868,
+            "max_abs_w": 12957678238.542778,
+            "neuron": 132,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2756561040878296,
+            "b": 0.14987802505493164,
+            "max_abs_u": 93469723864.70934,
+            "max_abs_w": 162149415516.33334,
+            "neuron": 136,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9912749528884888,
+            "b": 1.2578433752059937,
+            "max_abs_u": 1.9120274747138927e+24,
+            "max_abs_w": 6.384915704042043e+24,
+            "neuron": 138,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8708317279815674,
+            "b": 1.822907567024231,
+            "max_abs_u": 3.150794801758599e+29,
+            "max_abs_w": 8.126907400303858e+29,
+            "neuron": 140,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4559401273727417,
+            "b": 1.3707953691482544,
+            "max_abs_u": 9.865040319861062e+21,
+            "max_abs_w": 1.8379145039416916e+22,
+            "neuron": 145,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8363885879516602,
+            "b": 0.8091684579849243,
+            "max_abs_u": 1.4898995646385385e+25,
+            "max_abs_w": 4.371015596726378e+25,
+            "neuron": 152,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8396713733673096,
+            "b": 0.00011372566223144531,
+            "max_abs_u": 76315336817608.55,
+            "max_abs_w": 342039314055622.6,
+            "neuron": 161,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.22798871994018555,
+            "b": 1.857358694076538,
+            "max_abs_u": 85407454480.80869,
+            "max_abs_w": 138182600694.5627,
+            "neuron": 163,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.23980140686035156,
+            "b": 1.3738232851028442,
+            "max_abs_u": 5744161.131607389,
+            "max_abs_w": 14779630.794974621,
+            "neuron": 165,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.11727607250213623,
+            "b": 0.7798186540603638,
+            "max_abs_u": 1052248.5623502145,
+            "max_abs_w": 1662236.565075268,
+            "neuron": 166,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.910138726234436,
+            "b": 0.18982994556427002,
+            "max_abs_u": 2.0638401174251167e+30,
+            "max_abs_w": 5.33732783748003e+30,
+            "neuron": 168,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8812602758407593,
+            "b": 1.389249563217163,
+            "max_abs_u": 4.1536083885204226e+23,
+            "max_abs_w": 1.3781188479435697e+24,
+            "neuron": 169,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.17215991020202637,
+            "b": 1.8351657390594482,
+            "max_abs_u": 32235092.620229308,
+            "max_abs_w": 51060626.67428113,
+            "neuron": 170,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.620377779006958,
+            "b": 0.3660928010940552,
+            "max_abs_u": 4.5079756292763434e+24,
+            "max_abs_w": 9.278183675875632e+24,
+            "neuron": 171,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.263885498046875,
+            "b": 1.437606930732727,
+            "max_abs_u": 16098987803017.188,
+            "max_abs_w": 28350029159351.914,
+            "neuron": 175,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9279904365539551,
+            "b": 0.8079100847244263,
+            "max_abs_u": 1.3889770135127604e+30,
+            "max_abs_w": 3.446667923313167e+30,
+            "neuron": 178,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6668740510940552,
+            "b": 1.279451608657837,
+            "max_abs_u": 9.042753761489785e+26,
+            "max_abs_w": 1.9361696020424992e+27,
+            "neuron": 179,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.19208312034606934,
+            "b": 0.568505048751831,
+            "max_abs_u": 39733095015.69197,
+            "max_abs_w": 59052737776.220825,
+            "neuron": 180,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.15123867988586426,
+            "b": 0.49202704429626465,
+            "max_abs_u": 800703.9167569899,
+            "max_abs_w": 1299589.0914066238,
+            "neuron": 182,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.46059906482696533,
+            "b": 1.9618507623672485,
+            "max_abs_u": 5.948151197937536e+16,
+            "max_abs_w": 1.2918337249965976e+17,
+            "neuron": 191,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9063143730163574,
+            "b": 0.510398268699646,
+            "max_abs_u": 1.1251458371859893e+17,
+            "max_abs_w": 4.289515261532755e+17,
+            "neuron": 195,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7464799880981445,
+            "b": 0.4763447046279907,
+            "max_abs_u": 3.2124095225330444e+27,
+            "max_abs_w": 7.461371151765833e+27,
+            "neuron": 204,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.548954963684082,
+            "b": 0.3626037836074829,
+            "max_abs_u": 5.812224714267317e+21,
+            "max_abs_w": 1.2146680426315303e+22,
+            "neuron": 206,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9288736581802368,
+            "b": 1.0802565813064575,
+            "max_abs_u": 2.277853467497664e+17,
+            "max_abs_w": 9.721228667758033e+17,
+            "neuron": 207,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5305682420730591,
+            "b": 0.2029188871383667,
+            "max_abs_u": 7.988029619319595e+19,
+            "max_abs_w": 1.826063430166763e+20,
+            "neuron": 212,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8008363246917725,
+            "b": 1.5469189882278442,
+            "max_abs_u": 1.702915261072841e+21,
+            "max_abs_w": 5.507393853542278e+21,
+            "neuron": 214,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.49035096168518066,
+            "b": 1.138110637664795,
+            "max_abs_u": 1112270040022170.1,
+            "max_abs_w": 2880994917244043.5,
+            "neuron": 216,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9781626462936401,
+            "b": 0.41530144214630127,
+            "max_abs_u": 1.105897863696524e+34,
+            "max_abs_w": 2.7962677766093763e+34,
+            "neuron": 218,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3128776550292969,
+            "b": 0.6432690620422363,
+            "max_abs_u": 242979465573.86902,
+            "max_abs_w": 518428079280.44135,
+            "neuron": 224,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2748739719390869,
+            "b": 0.6637741327285767,
+            "max_abs_u": 37241347050.92481,
+            "max_abs_w": 75216318196.6986,
+            "neuron": 229,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.33402514457702637,
+            "b": 1.7804738283157349,
+            "max_abs_u": 1931132420599145.5,
+            "max_abs_w": 3574918943069700.0,
+            "neuron": 232,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9816337823867798,
+            "b": 1.0029876232147217,
+            "max_abs_u": 2.7294055180776246e+32,
+            "max_abs_w": 7.10536392211588e+32,
+            "neuron": 234,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.11127710342407227,
+            "b": 1.23055100440979,
+            "max_abs_u": 2522462.581438471,
+            "max_abs_w": 3581706.4758888446,
+            "neuron": 238,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.333371639251709,
+            "b": 1.7910927534103394,
+            "max_abs_u": 4.874969577350375e+16,
+            "max_abs_w": 8.355655060126288e+16,
+            "neuron": 239,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3912743330001831,
+            "b": 1.4411425590515137,
+            "max_abs_u": 7.313538412421932e+17,
+            "max_abs_w": 1.3319412950182116e+18,
+            "neuron": 242,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6633743047714233,
+            "b": 1.3276679515838623,
+            "max_abs_u": 2.7211183195213286e+17,
+            "max_abs_w": 8.702218071229829e+17,
+            "neuron": 245,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.29269230365753174,
+            "b": 0.23705387115478516,
+            "max_abs_u": 291343038.9624418,
+            "max_abs_w": 719954202.6677017,
+            "neuron": 247,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3880188465118408,
+            "b": 1.454852819442749,
+            "max_abs_u": 85447026416685.2,
+            "max_abs_w": 186077780302917.16,
+            "neuron": 248,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1905759572982788,
+            "b": 0.07891976833343506,
+            "max_abs_u": 5337795718.966589,
+            "max_abs_w": 8732537897.607788,
+            "neuron": 251,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.455710768699646,
+            "b": 0.46724963188171387,
+            "max_abs_u": 6361943930644.131,
+            "max_abs_w": 15069506582502.4,
+            "neuron": 255,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.23247146606445312,
+            "b": 1.7694846391677856,
+            "max_abs_u": 2158046802.6162086,
+            "max_abs_w": 4227137195.8205323,
+            "neuron": 260,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7806172370910645,
+            "b": 0.275415301322937,
+            "max_abs_u": 3.368013283984483e+25,
+            "max_abs_w": 8.782607497342163e+25,
+            "neuron": 261,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.16605794429779053,
+            "b": 0.3325974941253662,
+            "max_abs_u": 208399531.2992284,
+            "max_abs_w": 323444460.6998344,
+            "neuron": 264,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8463830947875977,
+            "b": 0.748782753944397,
+            "max_abs_u": 2.3803540232662664e+26,
+            "max_abs_w": 6.1116072350925274e+26,
+            "neuron": 267,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8901793956756592,
+            "b": 1.312825083732605,
+            "max_abs_u": 9.426461326613464e+28,
+            "max_abs_w": 2.3812341632726362e+29,
+            "neuron": 269,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5600336790084839,
+            "b": 0.059247732162475586,
+            "max_abs_u": 10535919152.356514,
+            "max_abs_w": 39621836860.06831,
+            "neuron": 270,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.39030134677886963,
+            "b": 0.6531356573104858,
+            "max_abs_u": 76260920385941.84,
+            "max_abs_w": 193627143951949.66,
+            "neuron": 271,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6817429065704346,
+            "b": 0.9431692361831665,
+            "max_abs_u": 7.180890012334496e+19,
+            "max_abs_w": 1.9984001425900126e+20,
+            "neuron": 272,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2372957468032837,
+            "b": 1.8994653224945068,
+            "max_abs_u": 1446967989560.3247,
+            "max_abs_w": 2250927310889.464,
+            "neuron": 274,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4411417245864868,
+            "b": 1.772465705871582,
+            "max_abs_u": 3.3857615854455415e+19,
+            "max_abs_w": 6.933227381393723e+19,
+            "neuron": 279,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4718196392059326,
+            "b": 0.7133884429931641,
+            "max_abs_u": 15795907393412.447,
+            "max_abs_w": 44065874390461.875,
+            "neuron": 281,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.26199185848236084,
+            "b": 1.439833164215088,
+            "max_abs_u": 53039910176.13503,
+            "max_abs_w": 95001199909.55841,
+            "neuron": 282,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8255386352539062,
+            "b": 1.8500276803970337,
+            "max_abs_u": 2.3863141795444753e+25,
+            "max_abs_w": 6.58036441313418e+25,
+            "neuron": 283,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4099433422088623,
+            "b": 0.23706722259521484,
+            "max_abs_u": 1192572565783258.5,
+            "max_abs_w": 2726350649454829.0,
+            "neuron": 284,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.31790220737457275,
+            "b": 0.7246395349502563,
+            "max_abs_u": 312832388143866.9,
+            "max_abs_w": 545599431810530.25,
+            "neuron": 289,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.19581198692321777,
+            "b": 0.1379023790359497,
+            "max_abs_u": 2382580408.8324585,
+            "max_abs_w": 3850861079.3404875,
+            "neuron": 290,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7262986898422241,
+            "b": 0.721347451210022,
+            "max_abs_u": 8.630248813299104e+23,
+            "max_abs_w": 2.1019888047660088e+24,
+            "neuron": 294,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2696261405944824,
+            "b": 1.3094937801361084,
+            "max_abs_u": 12533370469114.883,
+            "max_abs_w": 21291284360111.68,
+            "neuron": 295,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4796098470687866,
+            "b": 1.8931381702423096,
+            "max_abs_u": 77165489865.00833,
+            "max_abs_w": 261714072649.5223,
+            "neuron": 300,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.41458988189697266,
+            "b": 0.43043577671051025,
+            "max_abs_u": 1.0340991332470776e+19,
+            "max_abs_w": 2.0144567089779687e+19,
+            "neuron": 302,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3083360195159912,
+            "b": 1.9543653726577759,
+            "max_abs_u": 37806831938872.13,
+            "max_abs_w": 70466588536133.16,
+            "neuron": 311,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4193613529205322,
+            "b": 1.8467957973480225,
+            "max_abs_u": 7.725256435588758e+17,
+            "max_abs_w": 1.5194970817510077e+18,
+            "neuron": 314,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6603415012359619,
+            "b": 1.492014765739441,
+            "max_abs_u": 1.518887758099365e+23,
+            "max_abs_w": 3.776163740502412e+23,
+            "neuron": 316,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9939078092575073,
+            "b": 1.7941583395004272,
+            "max_abs_u": 9.929389424647677e+26,
+            "max_abs_w": 3.248709266449488e+27,
+            "neuron": 318,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5037180185317993,
+            "b": 1.4748660326004028,
+            "max_abs_u": 1.075344830876031e+16,
+            "max_abs_w": 2.8880285774716876e+16,
+            "neuron": 319,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.22990190982818604,
+            "b": 1.277988076210022,
+            "max_abs_u": 256726307.57346737,
+            "max_abs_w": 520179398.7061956,
+            "neuron": 324,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.47213590145111084,
+            "b": 0.24809706211090088,
+            "max_abs_u": 4.663537289613679e+19,
+            "max_abs_w": 9.052357536042908e+19,
+            "neuron": 325,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6497286558151245,
+            "b": 1.1327645778656006,
+            "max_abs_u": 6.846990066165981e+17,
+            "max_abs_w": 1.9641730563962578e+18,
+            "neuron": 329,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6076463460922241,
+            "b": 0.270318865776062,
+            "max_abs_u": 4.1136158862036493e+24,
+            "max_abs_w": 8.596714078136207e+24,
+            "neuron": 331,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9623743295669556,
+            "b": 0.842253565788269,
+            "max_abs_u": 2.423699669554661e+26,
+            "max_abs_w": 6.839126980600397e+26,
+            "neuron": 332,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8137223720550537,
+            "b": 0.2931239604949951,
+            "max_abs_u": 1.3255037870529808e+17,
+            "max_abs_w": 4.777079423733178e+17,
+            "neuron": 334,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5350242853164673,
+            "b": 0.8306902647018433,
+            "max_abs_u": 4.556597719513167e+17,
+            "max_abs_w": 1.212080737202948e+18,
+            "neuron": 342,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4872974157333374,
+            "b": 0.23021316528320312,
+            "max_abs_u": 4007701155252.4287,
+            "max_abs_w": 12180557951508.717,
+            "neuron": 343,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.3994131088256836,
+            "b": 1.9771764278411865,
+            "max_abs_u": 6.786032009458723e+17,
+            "max_abs_w": 1.257720731531034e+18,
+            "neuron": 345,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.24741792678833008,
+            "b": 0.8204445838928223,
+            "max_abs_u": 307737487346.8424,
+            "max_abs_w": 522025250398.2789,
+            "neuron": 348,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7801840305328369,
+            "b": 0.23325645923614502,
+            "max_abs_u": 1.2375023076654927e+23,
+            "max_abs_w": 3.5290456543297244e+23,
+            "neuron": 349,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5873333215713501,
+            "b": 1.3843885660171509,
+            "max_abs_u": 3.0518412471563745e+18,
+            "max_abs_w": 7.902752234913047e+18,
+            "neuron": 355,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6440330743789673,
+            "b": 0.09620547294616699,
+            "max_abs_u": 182262405671497.72,
+            "max_abs_w": 729172503338326.5,
+            "neuron": 356,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9012724161148071,
+            "b": 0.9146478176116943,
+            "max_abs_u": 1.2495430102344499e+30,
+            "max_abs_w": 3.1373658509534884e+30,
+            "neuron": 357,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5085920095443726,
+            "b": 1.5575039386749268,
+            "max_abs_u": 1.618439938171083e+21,
+            "max_abs_w": 3.202805491855311e+21,
+            "neuron": 358,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1555323600769043,
+            "b": 1.198960304260254,
+            "max_abs_u": 1319474.8835460267,
+            "max_abs_w": 2188411.470235561,
+            "neuron": 359,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6166062355041504,
+            "b": 1.798668622970581,
+            "max_abs_u": 3.0061413450179858e+25,
+            "max_abs_w": 6.37354526140612e+25,
+            "neuron": 360,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4501234292984009,
+            "b": 0.7986019849777222,
+            "max_abs_u": 5.6992408172852694e+20,
+            "max_abs_w": 1.1260721348239315e+21,
+            "neuron": 369,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6990500688552856,
+            "b": 1.7341647148132324,
+            "max_abs_u": 1.6754355782625748e+27,
+            "max_abs_w": 3.680317336956866e+27,
+            "neuron": 370,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.11664056777954102,
+            "b": 1.0628985166549683,
+            "max_abs_u": 2060344.5982592916,
+            "max_abs_w": 2703102.9480403583,
+            "neuron": 371,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2873554229736328,
+            "b": 0.7917590141296387,
+            "max_abs_u": 29434974.71203533,
+            "max_abs_w": 76616408.05196844,
+            "neuron": 376,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8348274230957031,
+            "b": 1.1818691492080688,
+            "max_abs_u": 2.2672866582684916e+23,
+            "max_abs_w": 6.478595852112671e+23,
+            "neuron": 378,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.21273434162139893,
+            "b": 1.0353291034698486,
+            "max_abs_u": 229456592598.55566,
+            "max_abs_w": 352897592477.77277,
+            "neuron": 379,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.25370609760284424,
+            "b": 1.3720800876617432,
+            "max_abs_u": 108904258397.11317,
+            "max_abs_w": 193165306498.16168,
+            "neuron": 384,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6971206665039062,
+            "b": 1.8809038400650024,
+            "max_abs_u": 6.635810692672442e+20,
+            "max_abs_w": 1.9609483695217983e+21,
+            "neuron": 385,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4820653200149536,
+            "b": 0.18200159072875977,
+            "max_abs_u": 1.5607407311276826e+16,
+            "max_abs_w": 4.033375530382224e+16,
+            "neuron": 386,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4163769483566284,
+            "b": 1.7676044702529907,
+            "max_abs_u": 11624555454.727169,
+            "max_abs_w": 22731834849.808067,
+            "neuron": 398,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.771957516670227,
+            "b": 1.1435681581497192,
+            "max_abs_u": 5.155324181774307e+28,
+            "max_abs_w": 1.1926868468675435e+29,
+            "neuron": 401,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7335430383682251,
+            "b": 1.2782092094421387,
+            "max_abs_u": 4.402672213523461e+21,
+            "max_abs_w": 1.2927427173880548e+22,
+            "neuron": 402,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.34904980659484863,
+            "b": 0.18912255764007568,
+            "max_abs_u": 1.7098614750139172e+16,
+            "max_abs_w": 2.9847374718247264e+16,
+            "neuron": 418,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6866800785064697,
+            "b": 1.278735876083374,
+            "max_abs_u": 2769351203648.785,
+            "max_abs_w": 11159748625092.217,
+            "neuron": 419,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5667111873626709,
+            "b": 1.2620201110839844,
+            "max_abs_u": 1.1815068537077166e+24,
+            "max_abs_w": 2.41326818175686e+24,
+            "neuron": 421,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6000055074691772,
+            "b": 0.8277027606964111,
+            "max_abs_u": 1.0754108452389975e+26,
+            "max_abs_w": 2.164207290224776e+26,
+            "neuron": 422,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.16384685039520264,
+            "b": 1.4004347324371338,
+            "max_abs_u": 405014247.86194026,
+            "max_abs_w": 597541334.2647808,
+            "neuron": 428,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.806801438331604,
+            "b": 0.3891129493713379,
+            "max_abs_u": 1.5525304186764868e+28,
+            "max_abs_w": 3.869032472170797e+28,
+            "neuron": 430,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.2596306800842285,
+            "b": 1.5673871040344238,
+            "max_abs_u": 6684499504.593825,
+            "max_abs_w": 13415319319.235577,
+            "neuron": 438,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7504266500473022,
+            "b": 0.6655963659286499,
+            "max_abs_u": 18327384533091.1,
+            "max_abs_w": 68857766818856.18,
+            "neuron": 442,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5853049755096436,
+            "b": 1.5961636304855347,
+            "max_abs_u": 1.7087251055911645e+24,
+            "max_abs_w": 3.435024787322135e+24,
+            "neuron": 443,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7394058704376221,
+            "b": 0.6233893632888794,
+            "max_abs_u": 1.4852721343866997e+19,
+            "max_abs_w": 4.424419396760342e+19,
+            "neuron": 444,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.909142017364502,
+            "b": 1.7417832612991333,
+            "max_abs_u": 4.593279541022473e+32,
+            "max_abs_w": 1.0416222460885681e+33,
+            "neuron": 446,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.24084794521331787,
+            "b": 1.9905202388763428,
+            "max_abs_u": 28397185495248.86,
+            "max_abs_w": 44540845495835.96,
+            "neuron": 447,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.14343702793121338,
+            "b": 0.4453310966491699,
+            "max_abs_u": 46882817.04419814,
+            "max_abs_w": 71675082.84528251,
+            "neuron": 451,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1737668514251709,
+            "b": 0.8666871786117554,
+            "max_abs_u": 989080107.8531594,
+            "max_abs_w": 1555581606.8481665,
+            "neuron": 452,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.11498439311981201,
+            "b": 0.7557133436203003,
+            "max_abs_u": 2305427.689748251,
+            "max_abs_w": 2951759.472636958,
+            "neuron": 453,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.22058677673339844,
+            "b": 1.6513692140579224,
+            "max_abs_u": 1055462262.4787967,
+            "max_abs_w": 1840482657.3721018,
+            "neuron": 455,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.18805110454559326,
+            "b": 0.7941290140151978,
+            "max_abs_u": 816511802.363769,
+            "max_abs_w": 1494462774.8048935,
+            "neuron": 457,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.16317594051361084,
+            "b": 1.2954500913619995,
+            "max_abs_u": 8560479.178448668,
+            "max_abs_w": 14384073.876659438,
+            "neuron": 458,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1699981689453125,
+            "b": 1.6450343132019043,
+            "max_abs_u": 22565410.7108705,
+            "max_abs_w": 36224862.47389415,
+            "neuron": 461,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8038351535797119,
+            "b": 0.22718679904937744,
+            "max_abs_u": 1.0607553240398605e+27,
+            "max_abs_w": 2.701062868179277e+27,
+            "neuron": 462,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4029918909072876,
+            "b": 0.30302906036376953,
+            "max_abs_u": 2.787402255278247e+18,
+            "max_abs_w": 5.521933536951503e+18,
+            "neuron": 463,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.1293482780456543,
+            "b": 0.4213731288909912,
+            "max_abs_u": 2138887.8259340143,
+            "max_abs_w": 3372195.2865233636,
+            "neuron": 465,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7065027952194214,
+            "b": 1.552916407585144,
+            "max_abs_u": 307755845268485.06,
+            "max_abs_w": 1228387134443513.2,
+            "neuron": 469,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.5634925365447998,
+            "b": 0.32630443572998047,
+            "max_abs_u": 9.458642372368778e+16,
+            "max_abs_w": 2.3489585003741357e+17,
+            "neuron": 470,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.36344635486602783,
+            "b": 0.24090194702148438,
+            "max_abs_u": 3.3439776185939004e+16,
+            "max_abs_w": 6.589554839372202e+16,
+            "neuron": 472,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.7567589282989502,
+            "b": 1.4353848695755005,
+            "max_abs_u": 2.5672858637839373e+27,
+            "max_abs_w": 5.882627599793804e+27,
+            "neuron": 474,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.4120975732803345,
+            "b": 0.47964799404144287,
+            "max_abs_u": 1.619192221818431e+19,
+            "max_abs_w": 3.1329128385213116e+19,
+            "neuron": 475,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9267493486404419,
+            "b": 1.00914466381073,
+            "max_abs_u": 1.651769785839226e+26,
+            "max_abs_w": 4.870047078030463e+26,
+            "neuron": 476,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8081092834472656,
+            "b": 1.9659359455108643,
+            "max_abs_u": 2.702896602703873e+18,
+            "max_abs_w": 9.876253265106438e+18,
+            "neuron": 480,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9646390676498413,
+            "b": 0.4297386407852173,
+            "max_abs_u": 2.6267088997009866e+30,
+            "max_abs_w": 7.092458113521111e+30,
+            "neuron": 482,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.32369232177734375,
+            "b": 0.5032690763473511,
+            "max_abs_u": 32496178754645.863,
+            "max_abs_w": 61056630874720.53,
+            "neuron": 485,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.17622113227844238,
+            "b": 0.8436939716339111,
+            "max_abs_u": 90071698.89116722,
+            "max_abs_w": 170951462.81680948,
+            "neuron": 486,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.47669267654418945,
+            "b": 1.8494271039962769,
+            "max_abs_u": 2.5452317831660028e+22,
+            "max_abs_w": 4.9319400237046386e+22,
+            "neuron": 492,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.6352992057800293,
+            "b": 1.812322735786438,
+            "max_abs_u": 5.723851501765983e+22,
+            "max_abs_w": 1.3465524458690995e+23,
+            "neuron": 493,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.9836903810501099,
+            "b": 0.8619718551635742,
+            "max_abs_u": 2.732117397942862e+17,
+            "max_abs_w": 1.291044519786461e+18,
+            "neuron": 505,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          },
+          {
+            "a": -0.8323842287063599,
+            "b": 0.2902179956436157,
+            "max_abs_u": 3616809055926005.5,
+            "max_abs_w": 1.352874112125878e+16,
+            "neuron": 511,
+            "nonfinite_u": false,
+            "nonfinite_w": false
+          }
+        ],
+        "worst": {
+          "a": -0.9781626462936401,
+          "b": 0.41530144214630127,
+          "magnitude": 2.7962677766093763e+34,
+          "neuron": 218,
+          "sample": 8,
+          "state": "w",
+          "timestep": 249,
+          "value": 2.7962677766093763e+34
+        }
+      }
+    ],
+    "sample_count": 30,
+    "sample_start": 0,
+    "stable": false
+  }
+}

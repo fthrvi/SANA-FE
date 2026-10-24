@@ -44,6 +44,61 @@ DEFAULT_DECAY_INT_BITS = 0
 DEFAULT_COUPLING_INT_BITS = 1
 DEFAULT_GAIN_INT_BITS = 1
 DEFAULT_BIAS_INT_BITS = 4
+CHECKPOINT_STATE_MAGNITUDE_BOUND = 1.0e6
+CHECKPOINT_STABILITY_SAMPLES = 30
+
+
+class UnstableCheckpointError(RuntimeError):
+    """Raised before a numerically unstable checkpoint can enter a gate."""
+
+
+def spike_classification_metrics(
+    true_positive: int,
+    false_positive: int,
+    false_negative: int,
+    true_negative: int,
+) -> dict[str, int | float]:
+    """Return positive-class spike metrics plus the all-silent baseline."""
+    total = true_positive + false_positive + false_negative + true_negative
+    reference_spikes = true_positive + false_negative
+    observed_spikes = true_positive + false_positive
+
+    def ratio(numerator: int, denominator: int, both_empty: bool = False) -> float:
+        if denominator:
+            return numerator / denominator
+        return 1.0 if both_empty else 0.0
+
+    precision = ratio(
+        true_positive,
+        observed_spikes,
+        both_empty=reference_spikes == 0,
+    )
+    recall = ratio(
+        true_positive,
+        reference_spikes,
+        both_empty=observed_spikes == 0,
+    )
+    return {
+        "true_positive": true_positive,
+        "false_positive": false_positive,
+        "false_negative": false_negative,
+        "true_negative": true_negative,
+        "precision": precision,
+        "recall": recall,
+        "f1": ratio(
+            2 * true_positive,
+            2 * true_positive + false_positive + false_negative,
+            both_empty=reference_spikes == observed_spikes == 0,
+        ),
+        "jaccard": ratio(
+            true_positive,
+            true_positive + false_positive + false_negative,
+            both_empty=reference_spikes == observed_spikes == 0,
+        ),
+        "reference_firing_rate": ratio(reference_spikes, total),
+        "observed_firing_rate": ratio(observed_spikes, total),
+        "silent_baseline_agreement": ratio(total - reference_spikes, total),
+    }
 
 
 def _load_base_helpers():
@@ -215,6 +270,22 @@ class AdLIFReference:
                 max=math.exp(-1.0 / 25.0),
             ),
         }
+        self.checkpoint_stability: dict[str, object] | None = None
+        if self.checkpoint is not None:
+            samples, _ = SHDDataset(SHD_TEST).batch(
+                range(CHECKPOINT_STABILITY_SAMPLES)
+            )
+            self.checkpoint_stability = self.state_magnitude_report(
+                samples,
+                sample_start=0,
+                bound=CHECKPOINT_STATE_MAGNITUDE_BOUND,
+            )
+            if not self.checkpoint_stability["stable"]:
+                offender = self.checkpoint_stability["first_offender"]
+                raise UnstableCheckpointError(
+                    "unstable checkpoint refused by deterministic preflight: "
+                    f"{offender}; bound={CHECKPOINT_STATE_MAGNITUDE_BOUND:.17g}"
+                )
 
     @staticmethod
     def _make_original_model() -> torch.nn.Module:
@@ -266,7 +337,7 @@ class AdLIFReference:
             [layer["folded"].bias for layer in self.hidden]  # type: ignore[union-attr]
         )
         extrema["folded_bias"] = [float(biases.min()), float(biases.max())]
-        return {
+        result = {
             "source": self.model_source,
             "model_seed": MODEL_SEED,
             "calibration_seed": CALIBRATION_SEED,
@@ -275,6 +346,13 @@ class AdLIFReference:
             "state_sha256": self.state_sha256,
             "parameter_extrema": extrema,
         }
+        if self.checkpoint is not None:
+            result["checkpoint_state_magnitude_bound"] = (
+                CHECKPOINT_STATE_MAGNITUDE_BOUND
+            )
+            result["checkpoint_stability_samples"] = CHECKPOINT_STABILITY_SAMPLES
+            result["checkpoint_stability"] = self.checkpoint_stability
+        return result
 
     def bn_fold_max_abs_diff(self, seed: int = 9) -> float:
         generator = torch.Generator(device="cpu").manual_seed(seed)
@@ -321,6 +399,7 @@ class AdLIFReference:
         x: torch.Tensor,
         layer: dict[str, torch.Tensor | FoldedLayer],
         sequential: bool,
+        layer_index: int,
     ) -> torch.Tensor:
         folded = layer["folded"]
         assert isinstance(folded, FoldedLayer)
@@ -335,9 +414,167 @@ class AdLIFReference:
             u = layer["alpha"] * (u - reset) + (1.0 - layer["alpha"]) * (
                 current[:, timestep, :] + folded.bias - w
             )
+            self._refuse_unstable_checkpoint_state(
+                u, w, layer, layer_index, timestep
+            )
             spike = (u > 1.0).to(torch.float64)
             spikes.append(spike)
         return torch.stack(spikes, dim=1)
+
+    def _refuse_unstable_checkpoint_state(
+        self,
+        u: torch.Tensor,
+        w: torch.Tensor,
+        layer: dict[str, torch.Tensor | FoldedLayer],
+        layer_index: int,
+        timestep: int,
+    ) -> None:
+        if self.checkpoint is None:
+            return
+        for state_name, state in (("u", u), ("w", w)):
+            magnitude = torch.abs(state)
+            finite = torch.isfinite(magnitude)
+            if (
+                bool(finite.all())
+                and float(magnitude.max()) <= CHECKPOINT_STATE_MAGNITUDE_BOUND
+            ):
+                continue
+            checked = torch.where(
+                finite,
+                magnitude,
+                torch.full_like(magnitude, float("inf")),
+            )
+            flat_index = int(torch.argmax(checked))
+            neuron = flat_index % state.shape[1]
+            batch_row = flat_index // state.shape[1]
+            value = float(state.reshape(-1)[flat_index])
+            raise UnstableCheckpointError(
+                "unstable checkpoint refused during gate execution: "
+                f"layer={layer_index}, state={state_name}, timestep={timestep}, "
+                f"batch_row={batch_row}, neuron={neuron}, value={value:.17g}, "
+                f"a={float(layer['a'][neuron]):.17g}, "
+                f"b={float(layer['b'][neuron]):.17g}, "
+                f"bound={CHECKPOINT_STATE_MAGNITUDE_BOUND:.17g}"
+            )
+
+    def state_magnitude_report(
+        self,
+        x: torch.Tensor,
+        sample_start: int = 0,
+        bound: float = CHECKPOINT_STATE_MAGNITUDE_BOUND,
+    ) -> dict[str, object]:
+        """Measure double-state growth and identify every neuron over ``bound``."""
+        if not math.isfinite(bound) or bound <= 0.0:
+            raise ValueError("state magnitude bound must be finite and positive")
+        current_input = x.to(device="cpu", dtype=torch.float64)
+        layer_reports: list[dict[str, object]] = []
+        first_offender: dict[str, object] | None = None
+        with torch.inference_mode():
+            for layer_index, layer in enumerate(self.hidden):
+                folded = layer["folded"]
+                assert isinstance(folded, FoldedLayer)
+                # Match the simulator's explicit ascending source order so the
+                # checkpoint decision is independent of BLAS reduction order.
+                current = self._linear(current_input, folded.weight, True)
+                u = torch.zeros(
+                    (current.shape[0], folded.weight.shape[0]), dtype=torch.float64
+                )
+                w = torch.zeros_like(u)
+                spike = torch.zeros_like(u)
+                max_u = torch.zeros(folded.weight.shape[0], dtype=torch.float64)
+                max_w = torch.zeros_like(max_u)
+                nonfinite_u = torch.zeros(
+                    folded.weight.shape[0], dtype=torch.bool
+                )
+                nonfinite_w = torch.zeros_like(nonfinite_u)
+                worst = {
+                    "magnitude": 0.0,
+                    "state": "u",
+                    "sample": sample_start,
+                    "timestep": 0,
+                    "neuron": 0,
+                    "value": 0.0,
+                }
+                spikes = []
+                for timestep in range(current.shape[1]):
+                    reset = spike
+                    w = layer["beta"] * w + layer["a"] * u + layer["b"] * reset
+                    u = layer["alpha"] * (u - reset) + (1.0 - layer["alpha"]) * (
+                        current[:, timestep, :] + folded.bias - w
+                    )
+                    for state_name, state, maxima, nonfinite in (
+                        ("u", u, max_u, nonfinite_u),
+                        ("w", w, max_w, nonfinite_w),
+                    ):
+                        magnitude = torch.abs(state)
+                        finite = torch.isfinite(magnitude)
+                        nonfinite.logical_or_(~torch.all(finite, dim=0))
+                        checked = torch.where(
+                            finite,
+                            magnitude,
+                            torch.full_like(magnitude, float("inf")),
+                        )
+                        maxima.copy_(
+                            torch.maximum(maxima, torch.amax(checked, dim=0))
+                        )
+                        candidate = float(checked.max())
+                        if candidate > worst["magnitude"]:
+                            flat_index = int(torch.argmax(checked))
+                            neuron = flat_index % state.shape[1]
+                            batch_row = flat_index // state.shape[1]
+                            worst = {
+                                "magnitude": candidate,
+                                "state": state_name,
+                                "sample": sample_start + batch_row,
+                                "timestep": timestep,
+                                "neuron": neuron,
+                                "value": float(state.reshape(-1)[flat_index]),
+                            }
+                    spike = (u > 1.0).to(torch.float64)
+                    spikes.append(spike)
+
+                unstable = torch.nonzero(
+                    torch.maximum(max_u, max_w) > bound, as_tuple=False
+                ).reshape(-1)
+                unstable_neurons = [
+                    {
+                        "neuron": int(neuron),
+                        "a": float(layer["a"][neuron]),
+                        "b": float(layer["b"][neuron]),
+                        "max_abs_u": float(max_u[neuron]),
+                        "max_abs_w": float(max_w[neuron]),
+                        "nonfinite_u": bool(nonfinite_u[neuron]),
+                        "nonfinite_w": bool(nonfinite_w[neuron]),
+                    }
+                    for neuron in unstable.tolist()
+                ]
+                worst_neuron = int(worst["neuron"])
+                worst["a"] = float(layer["a"][worst_neuron])
+                worst["b"] = float(layer["b"][worst_neuron])
+                layer_report = {
+                    "layer": layer_index,
+                    "max_abs_u": float(max_u.max()),
+                    "max_abs_w": float(max_w.max()),
+                    "worst": worst,
+                    "unstable_neuron_count": len(unstable_neurons),
+                    "unstable_neurons": unstable_neurons,
+                }
+                layer_reports.append(layer_report)
+                if first_offender is None and unstable_neurons:
+                    first_offender = {
+                        "layer": layer_index,
+                        **unstable_neurons[0],
+                    }
+                current_input = torch.stack(spikes, dim=1)
+
+        return {
+            "bound": bound,
+            "sample_start": sample_start,
+            "sample_count": x.shape[0],
+            "stable": first_offender is None,
+            "first_offender": first_offender,
+            "layers": layer_reports,
+        }
 
     @staticmethod
     def _round_away(value: torch.Tensor) -> torch.Tensor:
@@ -490,7 +727,7 @@ class AdLIFReference:
                     x, layer, config, sequential, fixed_stats, layer_index
                 )
             elif arithmetic == "double":
-                x = self._double_hidden(x, layer, sequential)
+                x = self._double_hidden(x, layer, sequential, layer_index)
             else:
                 raise ValueError("arithmetic must be 'double' or 'fixed'")
             hidden_spikes.append(x)
@@ -545,12 +782,61 @@ class AdLIFReference:
             ),
         }
 
+    def original_readout_check(
+        self, dataset: SHDDataset, samples: int = 20
+    ) -> dict[str, object]:
+        """Compare zero-init readout dynamics with the pinned ReadoutLayer."""
+        if samples < 20:
+            raise ValueError(
+                "original readout comparison requires at least 20 samples"
+            )
+        x, _ = dataset.batch(range(samples))
+        expected_output, hidden = self.forward(x, arithmetic="double")
+        original = copy.deepcopy(self.original_model.snn[2]).to(
+            dtype=torch.float64
+        ).eval()
+        folded = self.readout["folded"]
+        assert isinstance(folded, FoldedLayer)
+        affine = F.linear(hidden[-1], folded.weight, folded.bias)
+
+        def zeros_rand(*size, **kwargs):
+            shape = size[0] if len(size) == 1 and isinstance(size[0], tuple) else size
+            return torch.zeros(
+                shape,
+                dtype=kwargs.get("dtype", torch.get_default_dtype()),
+                device=kwargs.get("device", "cpu"),
+            )
+
+        with torch.inference_mode(), mock.patch.object(torch, "rand", zeros_rand):
+            actual_output = original._readout_cell(affine)
+        difference = torch.abs(expected_output - actual_output)
+        return {
+            "samples": samples,
+            "max_abs_diff": float(difference.max()),
+            "argmax_matches": int(
+                (
+                    torch.argmax(expected_output, dim=1)
+                    == torch.argmax(actual_output, dim=1)
+                ).sum()
+            ),
+            "argmax_total": samples,
+        }
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--bn-check", action="store_true")
     parser.add_argument("--original-check", action="store_true")
+    parser.add_argument("--readout-check", action="store_true")
+    parser.add_argument("--state-diagnostics", action="store_true")
+    parser.add_argument("--start", type=int, default=0)
+    parser.add_argument(
+        "--state-magnitude-bound",
+        type=float,
+        default=CHECKPOINT_STATE_MAGNITUDE_BOUND,
+    )
+    parser.add_argument("--report", type=Path)
     parser.add_argument("--samples", type=int, default=4)
     args = parser.parse_args()
 
@@ -563,7 +849,28 @@ def main() -> None:
         report["original_class_zero_init"] = model.original_spike_check(
             SHDDataset(SHD_TEST), args.samples
         )
-    print(json.dumps(report, indent=2, sort_keys=True))
+    if args.readout_check:
+        report["original_class_zero_init_readout"] = model.original_readout_check(
+            SHDDataset(SHD_TEST), args.samples
+        )
+    if args.state_diagnostics:
+        if args.start < 0 or args.samples <= 0:
+            raise ValueError("--start must be nonnegative and --samples positive")
+        dataset = SHDDataset(SHD_TEST)
+        stop = args.start + args.samples
+        if stop > len(dataset):
+            raise ValueError("requested state diagnostic range exceeds the dataset")
+        samples, _ = dataset.batch(range(args.start, stop))
+        report["state_magnitude"] = model.state_magnitude_report(
+            samples,
+            sample_start=args.start,
+            bound=args.state_magnitude_bound,
+        )
+    serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(serialized, encoding="utf-8")
+    print(serialized, end="")
 
 
 if __name__ == "__main__":

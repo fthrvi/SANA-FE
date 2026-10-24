@@ -34,6 +34,7 @@ from reference import (
     ROOT,
     SHDDataset,
     SHD_TEST,
+    spike_classification_metrics,
 )
 
 
@@ -46,6 +47,17 @@ def simulator_spikes(trace) -> list[torch.Tensor]:
             elif address.group_name == GROUP_HIDDEN1 and 2 <= simulator_step <= N_STEPS + 1:
                 layers[1][simulator_step - 2, int(address.neuron_offset)] = 1.0
     return layers
+
+
+def add_confusion(
+    accumulator: dict[str, int], expected: torch.Tensor, observed: torch.Tensor
+) -> None:
+    expected_spike = expected.to(torch.bool)
+    observed_spike = observed.to(torch.bool)
+    accumulator["true_positive"] += int((expected_spike & observed_spike).sum())
+    accumulator["false_positive"] += int((~expected_spike & observed_spike).sum())
+    accumulator["false_negative"] += int((expected_spike & ~observed_spike).sum())
+    accumulator["true_negative"] += int((~expected_spike & ~observed_spike).sum())
 
 
 def main() -> None:
@@ -121,11 +133,13 @@ def main() -> None:
 
     layer_matches = [0, 0]
     layer_total = [0, 0]
+    layer_confusions = [defaultdict(int), defaultdict(int)]
     argmax_matches = 0
     task_correct = 0
     double_task_correct = 0
     fixed_double_layer_matches = [0, 0]
     fixed_double_layer_total = [0, 0]
+    fixed_double_layer_confusions = [defaultdict(int), defaultdict(int)]
     fixed_double_argmax_matches = 0
     fixed_stats: dict[str, int] = defaultdict(int)
     reference_seconds = 0.0
@@ -172,11 +186,19 @@ def main() -> None:
                 total = expected.numel()
                 layer_matches[layer_index] += matches
                 layer_total[layer_index] += total
+                add_confusion(
+                    layer_confusions[layer_index], expected, observed
+                )
                 mismatches.append(total - matches)
                 fixed_double_layer_matches[layer_index] += int(
                     (reference_hidden[layer_index] == double_hidden[layer_index]).sum()
                 )
                 fixed_double_layer_total[layer_index] += total
+                add_confusion(
+                    fixed_double_layer_confusions[layer_index],
+                    double_hidden[layer_index],
+                    reference_hidden[layer_index],
+                )
 
             simulated_output = model.apply_readout(simulated_hidden[1].unsqueeze(0))
             reference_argmax = int(torch.argmax(reference_output, dim=1)[0])
@@ -199,6 +221,14 @@ def main() -> None:
 
     total_matches = sum(layer_matches)
     total_decisions = sum(layer_total)
+    combined_confusion = {
+        key: sum(confusion[key] for confusion in layer_confusions)
+        for key in ("true_positive", "false_positive", "false_negative", "true_negative")
+    }
+    fixed_double_combined_confusion = {
+        key: sum(confusion[key] for confusion in fixed_double_layer_confusions)
+        for key in ("true_positive", "false_positive", "false_negative", "true_negative")
+    }
     run_key = (
         f"{args.mode}_start{args.start}_n{args.samples}_s{args.state_bits}_p{args.param_bits}"
         f"{mutation_tag}"
@@ -220,12 +250,18 @@ def main() -> None:
                 "matches": layer_matches[index],
                 "total": layer_total[index],
                 "agreement_percent": 100.0 * layer_matches[index] / layer_total[index],
+                "spike_metrics": spike_classification_metrics(
+                    **layer_confusions[index]
+                ),
             }
             for index in range(2)
         ],
         "hidden_matches": total_matches,
         "hidden_total": total_decisions,
         "hidden_agreement_percent": 100.0 * total_matches / total_decisions,
+        "hidden_spike_metrics": spike_classification_metrics(
+            **combined_confusion
+        ),
         "argmax_matches": argmax_matches,
         "argmax_total": len(indices),
         "argmax_agreement_percent": 100.0 * argmax_matches / len(indices),
@@ -244,6 +280,18 @@ def main() -> None:
             "argmax_agreement_percent": 100.0
             * fixed_double_argmax_matches
             / len(indices),
+            "layer_spike_metrics": [
+                {
+                    "layer": index,
+                    **spike_classification_metrics(
+                        **fixed_double_layer_confusions[index]
+                    ),
+                }
+                for index in range(2)
+            ],
+            "hidden_spike_metrics": spike_classification_metrics(
+                **fixed_double_combined_confusion
+            ),
         },
         "saturation_counts": dict(fixed_stats),
         "timings_seconds": {
