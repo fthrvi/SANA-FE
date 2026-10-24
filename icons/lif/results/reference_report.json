@@ -1,0 +1,16 @@
+{
+  "bn_fold_max_abs_diff": 1.2789769243681803e-13,
+  "model_source": "fixed-seed random init; BN calibrated on 256 SHD train samples",
+  "original_zero_init_spikes": {
+    "agreement_percent": 100.0,
+    "matches": 1024000,
+    "total": 1024000
+  },
+  "parameter_extrema": {
+    "alpha_max": 0.960534930229187,
+    "alpha_min": 0.8190471529960632,
+    "bias_max": 0.6403976791015101,
+    "bias_min": -0.6289866757001309
+  },
+  "seed": 1729
+}

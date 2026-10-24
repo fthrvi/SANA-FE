@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Direct ABI gate for LIFSoma when the full SANA-FE build is unavailable.
+
+This loads the real plug-in factory and drives its virtual soma interface. It
+validates recurrence arithmetic but does not validate mapping, graded synapse
+delivery, or simulator scheduling; ``spike_match.py`` remains the full gate.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from reference import (
+    FixedPointConfig,
+    FoldedLayer,
+    LIFReference,
+    MODEL_SEED,
+    ROOT,
+    SHDDataset,
+    SHD_TEST,
+)
+
+
+def load_bridge(path: Path):
+    bridge = ctypes.CDLL(str(path))
+    run = bridge.lif_run_layer
+    run.argtypes = [
+        ctypes.c_char_p,
+        ctypes.c_char_p,
+        *([ctypes.c_int] * 6),
+        *([np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")] * 3),
+        ctypes.c_int,
+        ctypes.c_int,
+        np.ctypeslib.ndpointer(np.uint8, flags="C_CONTIGUOUS"),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    run.restype = ctypes.c_int
+    return run
+
+
+def run_layer(
+    run, plugin: Path, model, config, mode, values, layer, drop_reset=False
+):
+    folded = layer["folded"]
+    assert isinstance(folded, FoldedLayer)
+    current = model._linear(values, folded.weight, sequential=True).numpy()
+    batch, timesteps, neurons = current.shape
+    current = np.ascontiguousarray(
+        current.transpose(1, 0, 2).reshape(timesteps, batch * neurons)
+    )
+    alpha = np.ascontiguousarray(
+        layer["alpha"].numpy()[None, :].repeat(batch, 0).reshape(-1)
+    )
+    bias = np.ascontiguousarray(
+        folded.bias.numpy()[None, :].repeat(batch, 0).reshape(-1)
+    )
+    spikes = np.zeros((timesteps, batch * neurons), np.uint8)
+    parameter_saturations = ctypes.c_double()
+    dynamic_saturations = ctypes.c_double()
+    code = run(
+        str(plugin).encode(),
+        mode.encode(),
+        config.state_bits,
+        config.state_int_bits,
+        config.param_bits,
+        config.alpha_int_bits,
+        config.bias_int_bits,
+        int(drop_reset),
+        alpha,
+        bias,
+        current,
+        timesteps,
+        batch * neurons,
+        spikes,
+        ctypes.byref(parameter_saturations),
+        ctypes.byref(dynamic_saturations),
+    )
+    if code:
+        raise RuntimeError(f"LIF soma bridge failed with code {code}")
+    tensor = spikes.reshape(timesteps, batch, neurons).transpose(1, 0, 2)
+    return (
+        torch.from_numpy(tensor.astype(np.float64)),
+        parameter_saturations.value,
+        dynamic_saturations.value,
+    )
+
+
+def gate(run, plugin, model, dataset, start, samples, batch_size, mode, config):
+    layer_matches = [0, 0]
+    layer_totals = [0, 0]
+    argmax_matches = 0
+    saturations = [0.0, 0.0]
+    for batch_start in range(start, start + samples, batch_size):
+        batch_stop = min(batch_start + batch_size, start + samples)
+        original, _ = dataset.batch(range(batch_start, batch_stop))
+        values = original
+        observed = []
+        for layer_index, layer in enumerate(model.hidden):
+            values, parameter, dynamic = run_layer(
+                run, plugin, model, config, mode, values, layer
+            )
+            observed.append(values)
+            saturations[layer_index] += parameter + dynamic
+        stats = defaultdict(int)
+        expected_output, expected = model.forward(
+            original,
+            arithmetic=mode,
+            fixed_config=config,
+            fixed_stats=stats,
+            sequential=True,
+        )
+        observed_output = model.apply_readout(observed[-1])
+        argmax_matches += int(
+            (
+                torch.argmax(observed_output, dim=1)
+                == torch.argmax(expected_output, dim=1)
+            ).sum()
+        )
+        for index in range(2):
+            layer_matches[index] += int((observed[index] == expected[index]).sum())
+            layer_totals[index] += expected[index].numel()
+    return {
+        "start": start,
+        "samples": samples,
+        "mode": mode,
+        "fixed_config": config.as_dict(),
+        "layer_matches": layer_matches,
+        "layer_totals": layer_totals,
+        "argmax_matches": argmax_matches,
+        "argmax_total": samples,
+        "plugin_saturations": saturations,
+        "gate_pass": layer_matches == layer_totals and argmax_matches == samples,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--seed", type=int, default=MODEL_SEED)
+    parser.add_argument("--samples", type=int, default=100)
+    parser.add_argument("--batch-size", type=int, default=10)
+    parser.add_argument(
+        "--bridge",
+        type=Path,
+        default=ROOT / "build" / "plugins" / "liblif_soma_bridge.so",
+    )
+    parser.add_argument(
+        "--plugin",
+        type=Path,
+        default=ROOT / "build" / "plugins" / "liblif_soma.so",
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=ROOT / "icons" / "lif" / "results" / "direct_soma_report.json",
+    )
+    args = parser.parse_args()
+
+    torch.set_default_dtype(torch.float64)
+    model = LIFReference(args.checkpoint, args.seed)
+    dataset = SHDDataset(SHD_TEST)
+    run = load_bridge(args.bridge)
+    generous = FixedPointConfig()
+    state_mutation = FixedPointConfig(state_bits=8, state_int_bits=4)
+    param_mutation = FixedPointConfig(param_bits=6, bias_int_bits=2)
+    mutation_samples = min(args.samples, 30)
+    runs = [
+        gate(
+            run, args.plugin, model, dataset, 0, args.samples,
+            args.batch_size, "double", generous
+        ),
+        gate(
+            run, args.plugin, model, dataset, args.samples, args.samples,
+            args.batch_size, "double", generous
+        ),
+        gate(
+            run, args.plugin, model, dataset, 0, args.samples,
+            args.batch_size, "fixed", generous
+        ),
+        gate(
+            run, args.plugin, model, dataset, 0, mutation_samples,
+            args.batch_size, "fixed", state_mutation
+        ),
+        gate(
+            run, args.plugin, model, dataset, 0, mutation_samples,
+            args.batch_size, "fixed", param_mutation
+        ),
+    ]
+    mutation_input, _ = dataset.batch(range(4))
+    normal, _, _ = run_layer(
+        run, args.plugin, model, generous, "double",
+        mutation_input, model.hidden[0]
+    )
+    mutated, _, _ = run_layer(
+        run, args.plugin, model, generous, "double",
+        mutation_input, model.hidden[0], drop_reset=True
+    )
+    reset_mismatches = int((normal != mutated).sum())
+    report = {
+        "qualification": (
+            "Direct compiled-soma ABI test; not a substitute for SANA-FE "
+            "mapping, graded-synapse, scheduling, or DVS regression gates."
+        ),
+        "model_source": model.model_source,
+        "runs": runs,
+        "drop_reset_mutation": {
+            "samples": 4,
+            "layer0_mismatches": reset_mismatches,
+            "caught": reset_mismatches > 0,
+        },
+        "gate_pass": (
+            all(run_result["gate_pass"] for run_result in runs)
+            and reset_mismatches > 0
+        ),
+    }
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(report, indent=2, sort_keys=True))
+    if not report["gate_pass"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

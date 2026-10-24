@@ -1,0 +1,277 @@
+{
+  "drop_reset_mutation": {
+    "caught": true,
+    "layer0_mismatches": 28742,
+    "samples": 4
+  },
+  "gate_pass": true,
+  "model_source": "fixed-seed random init; BN calibrated on 256 SHD train samples",
+  "qualification": "Direct compiled-soma ABI test; not a substitute for SANA-FE mapping, graded-synapse, scheduling, or DVS regression gates.",
+  "runs": [
+    {
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        12800000,
+        12800000
+      ],
+      "layer_totals": [
+        12800000,
+        12800000
+      ],
+      "mode": "double",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 100,
+      "start": 0
+    },
+    {
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        12800000,
+        12800000
+      ],
+      "layer_totals": [
+        12800000,
+        12800000
+      ],
+      "mode": "double",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 100,
+      "start": 100
+    },
+    {
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        12800000,
+        12800000
+      ],
+      "layer_totals": [
+        12800000,
+        12800000
+      ],
+      "mode": "fixed",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 100,
+      "start": 0
+    },
+    {
+      "argmax_matches": 30,
+      "argmax_total": 30,
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 3,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.875,
+            "minimum": -16.0,
+            "quantum": 0.125,
+            "sign_bits": 1,
+            "total_bits": 8
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 8
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        3840000,
+        3840000
+      ],
+      "layer_totals": [
+        3840000,
+        3840000
+      ],
+      "mode": "fixed",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 30,
+      "start": 0
+    },
+    {
+      "argmax_matches": 30,
+      "argmax_total": 30,
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 5,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.96875,
+            "minimum": -1.0,
+            "quantum": 0.03125,
+            "sign_bits": 1,
+            "total_bits": 6
+          },
+          "bias": {
+            "fractional_bits": 3,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.875,
+            "minimum": -4.0,
+            "quantum": 0.125,
+            "sign_bits": 1,
+            "total_bits": 6
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 6,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        3840000,
+        3840000
+      ],
+      "layer_totals": [
+        3840000,
+        3840000
+      ],
+      "mode": "fixed",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 30,
+      "start": 0
+    }
+  ]
+}
