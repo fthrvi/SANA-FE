@@ -16,6 +16,7 @@ import ctypes
 import importlib.util
 import json
 import math
+import os
 import sys
 import types
 from collections import defaultdict
@@ -29,12 +30,31 @@ import torch.nn.functional as F
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = Path("<archive>/reference-run/best_model.pth")
+# All C-SiLIF tools construct CSiLIFReference() from this default, so the
+# override consistently selects a trained checkpoint for reference, export,
+# spike-match, and sweep gates.
+CHECKPOINT = Path(
+    os.environ.get(
+        "CSILIF_CHECKPOINT",
+        "<archive>/reference-run/best_model.pth",
+    )
+)
 PINNED_REPOSITORY = Path("<silif-repo>")
 SHD_TEST = Path(
     "<silif-repo>/data/SHD/shd_test.h5"
 )
 CHECKPOINT_SHA256 = "dc688833a9ac7ae848997c6e3860d948bd5cad76aa5241a4f0ade125b77d1bf6"
+TRAINING_RUN_JSON = next(
+    (
+        path
+        for path in (
+            CHECKPOINT.parent / "run.json",
+            CHECKPOINT.parent.parent / "run.json",
+        )
+        if path.is_file()
+    ),
+    CHECKPOINT.parent / "run.json",
+)
 N_STEPS = 250
 N_INPUTS = 140
 N_HIDDEN = 512
@@ -839,7 +859,7 @@ def main() -> None:
         correct, total, percent, _ = model.accuracy(
             dataset, "zero", args.batch_size, arithmetic="double"
         )
-        run_json = args.run_json or model.checkpoint.parent / "run.json"
+        run_json = args.run_json or TRAINING_RUN_JSON
         training = training_test_acc(run_json)
         trained: dict[str, object] = {
             "status": "complete" if training["status"] == "found" else "partial",

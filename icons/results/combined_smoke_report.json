@@ -1,0 +1,223 @@
+{
+  "architecture": "icons/combined_smoke_arch.yaml",
+  "cores": [
+    {
+      "binding_limit": "count",
+      "bits_per_mapped_neuron": 1,
+      "core_id": 0,
+      "core_name": "icons_core[0]",
+      "count_capacity_neurons": 256,
+      "layer": "input",
+      "mapped_neurons": 140,
+      "mapped_soma_counts": {
+        "lif_input": 140
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 140,
+      "memory_capacity_neurons": 100000,
+      "memory_mode": "unified",
+      "plugin": "lif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 1169,
+      "core_id": 1,
+      "core_name": "icons_core[1]",
+      "count_capacity_neurons": 256,
+      "layer": "hidden",
+      "mapped_neurons": 64,
+      "mapped_soma_counts": {
+        "lif_soma": 64
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 74816,
+      "memory_capacity_neurons": 85,
+      "memory_mode": "unified",
+      "plugin": "lif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 561,
+      "core_id": 2,
+      "core_name": "icons_core[2]",
+      "count_capacity_neurons": 256,
+      "layer": "output",
+      "mapped_neurons": 20,
+      "mapped_soma_counts": {
+        "lif_soma": 20
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 11220,
+      "memory_capacity_neurons": 178,
+      "memory_mode": "unified",
+      "plugin": "lif"
+    },
+    {
+      "binding_limit": "count",
+      "bits_per_mapped_neuron": 1,
+      "core_id": 3,
+      "core_name": "icons_core[3]",
+      "count_capacity_neurons": 256,
+      "layer": "input",
+      "mapped_neurons": 140,
+      "mapped_soma_counts": {
+        "silif_input": 140
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 140,
+      "memory_capacity_neurons": 100000,
+      "memory_mode": "unified",
+      "plugin": "silif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 1229,
+      "core_id": 4,
+      "core_name": "icons_core[4]",
+      "count_capacity_neurons": 256,
+      "layer": "hidden",
+      "mapped_neurons": 64,
+      "mapped_soma_counts": {
+        "silif_soma": 64
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 78656,
+      "memory_capacity_neurons": 81,
+      "memory_mode": "unified",
+      "plugin": "silif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 621,
+      "core_id": 5,
+      "core_name": "icons_core[5]",
+      "count_capacity_neurons": 256,
+      "layer": "output",
+      "mapped_neurons": 20,
+      "mapped_soma_counts": {
+        "silif_soma": 20
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 12420,
+      "memory_capacity_neurons": 161,
+      "memory_mode": "unified",
+      "plugin": "silif"
+    },
+    {
+      "binding_limit": "count",
+      "bits_per_mapped_neuron": 1,
+      "core_id": 6,
+      "core_name": "icons_core[6]",
+      "count_capacity_neurons": 256,
+      "layer": "input",
+      "mapped_neurons": 140,
+      "mapped_soma_counts": {
+        "csilif_input": 140
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 140,
+      "memory_capacity_neurons": 100000,
+      "memory_mode": "unified",
+      "plugin": "csilif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 1217,
+      "core_id": 7,
+      "core_name": "icons_core[7]",
+      "count_capacity_neurons": 256,
+      "layer": "hidden",
+      "mapped_neurons": 64,
+      "mapped_soma_counts": {
+        "csilif_soma": 64
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 77888,
+      "memory_capacity_neurons": 82,
+      "memory_mode": "unified",
+      "plugin": "csilif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 609,
+      "core_id": 8,
+      "core_name": "icons_core[8]",
+      "count_capacity_neurons": 256,
+      "layer": "output",
+      "mapped_neurons": 20,
+      "mapped_soma_counts": {
+        "csilif_soma": 20
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 12180,
+      "memory_capacity_neurons": 164,
+      "memory_mode": "unified",
+      "plugin": "csilif"
+    },
+    {
+      "binding_limit": "count",
+      "bits_per_mapped_neuron": 1,
+      "core_id": 9,
+      "core_name": "icons_core[9]",
+      "count_capacity_neurons": 256,
+      "layer": "input",
+      "mapped_neurons": 140,
+      "mapped_soma_counts": {
+        "adlif_input": 140
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 140,
+      "memory_capacity_neurons": 100000,
+      "memory_mode": "unified",
+      "plugin": "adlif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 1229,
+      "core_id": 10,
+      "core_name": "icons_core[10]",
+      "count_capacity_neurons": 256,
+      "layer": "hidden",
+      "mapped_neurons": 64,
+      "mapped_soma_counts": {
+        "adlif_soma": 64
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 78656,
+      "memory_capacity_neurons": 81,
+      "memory_mode": "unified",
+      "plugin": "adlif"
+    },
+    {
+      "binding_limit": "memory",
+      "bits_per_mapped_neuron": 621,
+      "core_id": 11,
+      "core_name": "icons_core[11]",
+      "count_capacity_neurons": 256,
+      "layer": "output",
+      "mapped_neurons": 20,
+      "mapped_soma_counts": {
+        "adlif_soma": 20
+      },
+      "memory_bits": 100000,
+      "memory_bits_used": 12420,
+      "memory_capacity_neurons": 161,
+      "memory_mode": "unified",
+      "plugin": "adlif"
+    }
+  ],
+  "cores_used": 12,
+  "network_shape_per_plugin": [
+    140,
+    64,
+    20
+  ],
+  "plugins": [
+    "lif",
+    "silif",
+    "csilif",
+    "adlif"
+  ],
+  "status": "pass",
+  "total_neurons_mapped": 896
+}

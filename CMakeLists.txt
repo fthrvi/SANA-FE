@@ -337,10 +337,29 @@ if(ENABLE_TESTING)
     endif()
     add_test(NAME lif_gatefix_fixed_mode COMMAND lif_gatefix_test)
     set_tests_properties(lif_gatefix_fixed_mode PROPERTIES LABELS "dev;ci;unit")
-    add_test(
-        NAME lif_autorange
-        COMMAND ${Python_EXECUTABLE} ${CMAKE_SOURCE_DIR}/icons/lif/autorange_test.py)
+    find_program(ICONS_TEST_PYTHON
+        NAMES python
+        HINTS <venv>/bin
+        NO_DEFAULT_PATH)
+    if(NOT ICONS_TEST_PYTHON)
+        set(ICONS_TEST_PYTHON ${Python_EXECUTABLE})
+    endif()
+    add_test(NAME lif_autorange
+        COMMAND ${ICONS_TEST_PYTHON}
+            ${CMAKE_SOURCE_DIR}/icons/lif/autorange_test.py)
     set_tests_properties(lif_autorange PROPERTIES LABELS "dev;ci;unit")
+    add_test(NAME icons_combined_memory_smoke
+        COMMAND ${CMAKE_COMMAND} -E env
+            CUDA_VISIBLE_DEVICES=
+            HIP_VISIBLE_DEVICES=
+            ROCR_VISIBLE_DEVICES=
+            PYTHONPATH=${CMAKE_SOURCE_DIR}:${CMAKE_BINARY_DIR}
+            ${Python_EXECUTABLE} ${CMAKE_SOURCE_DIR}/icons/combined_smoke.py
+            --report ${CMAKE_BINARY_DIR}/combined_smoke_report.json)
+    set_tests_properties(icons_combined_memory_smoke PROPERTIES
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        LABELS "dev;ci;icons"
+        TIMEOUT 120)
 
     add_subdirectory(tests)
 

@@ -1,0 +1,207 @@
+# Combined memory-aware smoke architecture for all four ICONS soma plug-ins.
+architecture:
+  name: icons_combined_memory_smoke
+  attributes:
+    topology: mesh
+    width: 1
+    height: 1
+    link_buffer_size: 16
+    sync_model: table
+    latency_sync: {1: 0.0}
+  tile:
+    - name: icons_tile[0]
+      attributes:
+        energy_north_hop: 0.0
+        latency_north_hop: 0.0
+        energy_east_hop: 0.0
+        latency_east_hop: 0.0
+        energy_south_hop: 0.0
+        latency_south_hop: 0.0
+        energy_west_hop: 0.0
+        latency_west_hop: 0.0
+      core:
+        - name: icons_core[0..11]
+          attributes:
+            buffer_position: soma
+            buffer_inside_unit: false
+            max_neurons_supported: 256
+            memory_bits: 100000
+            memory_mode: unified
+          axon_in:
+            - name: smoke_in
+              attributes:
+                energy_message_in: 0.0
+                latency_message_in: 0.0
+          soma:
+            - name: lif_input
+              attributes:
+                plugin: ./build/plugins/liblif_soma.so
+                model: LIFGradedInput
+                neuron_bits: 1
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: lif_soma
+              attributes:
+                plugin: ./build/plugins/liblif_soma.so
+                model: LIFSoma
+                neuron_bits: 49
+                arithmetic: double
+                force_update: true
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: silif_input
+              attributes:
+                plugin: ./build/plugins/libsilif_soma.so
+                model: GradedInput
+                neuron_bits: 1
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: silif_soma
+              attributes:
+                plugin: ./build/plugins/libsilif_soma.so
+                model: SiLIF
+                neuron_bits: 109
+                arithmetic: double
+                force_update: true
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: csilif_input
+              attributes:
+                plugin: ./build/plugins/libsilif_family.so
+                model: GradedInput
+                neuron_bits: 1
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: csilif_soma
+              attributes:
+                plugin: ./build/plugins/libsilif_family.so
+                model: CSiLIF
+                neuron_bits: 97
+                arithmetic: double
+                force_update: true
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: adlif_input
+              attributes:
+                plugin: ./build/plugins/libadlif_soma.so
+                model: GradedInput
+                neuron_bits: 1
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+            - name: adlif_soma
+              attributes:
+                plugin: ./build/plugins/libadlif_soma.so
+                model: AdLIF
+                neuron_bits: 109
+                arithmetic: double
+                force_update: true
+                energy_access_neuron: 0.0
+                latency_access_neuron: 0.0
+                energy_update_neuron: 0.0
+                latency_update_neuron: 0.0
+                energy_spike_out: 0.0
+                latency_spike_out: 0.0
+          dendrite:
+            - name: smoke_dendrite
+              attributes:
+                model: accumulator
+                energy_update: 0.0
+                latency_update: 0.0
+          synapse:
+            - name: lif_graded_synapse
+              attributes:
+                plugin: ./build/plugins/liblif_soma.so
+                model: LIFSynapse
+                graded: true
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: lif_synapse
+              attributes:
+                plugin: ./build/plugins/liblif_soma.so
+                model: LIFSynapse
+                graded: false
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: silif_graded_synapse
+              attributes:
+                plugin: ./build/plugins/libsilif_soma.so
+                model: CSiLIFSynapse
+                graded: true
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: silif_synapse
+              attributes:
+                plugin: ./build/plugins/libsilif_soma.so
+                model: CSiLIFSynapse
+                graded: false
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: csilif_graded_synapse
+              attributes:
+                plugin: ./build/plugins/libsilif_family.so
+                model: CSiLIFSynapse
+                graded: true
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: csilif_synapse
+              attributes:
+                plugin: ./build/plugins/libsilif_family.so
+                model: CSiLIFSynapse
+                graded: false
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: adlif_graded_synapse
+              attributes:
+                plugin: ./build/plugins/libadlif_soma.so
+                model: AdLIFSynapse
+                graded: true
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+            - name: adlif_synapse
+              attributes:
+                plugin: ./build/plugins/libadlif_soma.so
+                model: AdLIFSynapse
+                graded: false
+                weight_bits: 8
+                energy_process_spike: 0.0
+                latency_process_spike: 0.0
+          axon_out:
+            - name: smoke_out
+              attributes:
+                energy_message_out: 0.0
+                latency_message_out: 0.0

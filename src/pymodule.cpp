@@ -617,6 +617,23 @@ pybind11::dict pydescribe_core(const sanafe::Core &core)
     pybind11::dict d;
     d["name"] = core.name;
     d["id"] = core.id;
+    d["mapped_neurons"] = core.neurons.size();
+    d["max_neurons_supported"] =
+            core.pipeline_config.max_neurons_supported;
+    d["memory_bits"] = core.pipeline_config.memory_bits;
+    d["memory_mode"] = core_memory_mode_to_string(
+            core.pipeline_config.memory_mode);
+    d["memory_bits_used"] = core.memory_bits_used;
+
+    pybind11::dict mapped_soma_counts;
+    for (const auto &neuron : core.neurons)
+    {
+        const pybind11::str soma_name(neuron.soma_hw->name);
+        const size_t count = mapped_soma_counts.contains(soma_name) ?
+                pybind11::cast<size_t>(mapped_soma_counts[soma_name]) : 0UL;
+        mapped_soma_counts[soma_name] = count + 1UL;
+    }
+    d["mapped_soma_counts"] = mapped_soma_counts;
 
     pybind11::list units;
     for (const auto &hw : core.pipeline_hw) // owning handle -> deref

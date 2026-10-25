@@ -736,6 +736,35 @@ inline void sanafe::PipelineUnit::calculate_soma_default_energy_latency(
     }
 }
 
+// Plug-ins include this header but are loaded dynamically and do not link the
+// simulator core. Keep these accessors inline so every plug-in can apply the
+// memory-aware energy model without unresolved host-only symbols.
+inline double sanafe::PipelineUnit::get_soma_access_energy() const
+{
+    if (energy_access_per_bit.has_value())
+    {
+        return neuron_bits.value() * energy_access_per_bit.value();
+    }
+    if (default_soma_energy_metrics.has_value())
+    {
+        return default_soma_energy_metrics->energy_access_neuron;
+    }
+    throw std::logic_error("Soma access energy is not configured");
+}
+
+inline double sanafe::PipelineUnit::get_soma_update_energy() const
+{
+    if (energy_update_per_op.has_value())
+    {
+        return n_update_ops.value() * energy_update_per_op.value();
+    }
+    if (default_soma_energy_metrics.has_value())
+    {
+        return default_soma_energy_metrics->energy_update_neuron;
+    }
+    throw std::logic_error("Soma update energy is not configured");
+}
+
 inline void sanafe::PipelineUnit::update_soma_activity(
         MappedNeuron &n, const PipelineResult &simulation_result)
 {

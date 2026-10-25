@@ -192,32 +192,6 @@ std::string sanafe::PipelineUnit::get_attribute_help(
     return help;
 }
 
-double sanafe::PipelineUnit::get_soma_access_energy() const
-{
-    if (energy_access_per_bit.has_value())
-    {
-        return neuron_bits.value() * energy_access_per_bit.value();
-    }
-    if (default_soma_energy_metrics.has_value())
-    {
-        return default_soma_energy_metrics->energy_access_neuron;
-    }
-    throw std::logic_error("Soma access energy is not configured");
-}
-
-double sanafe::PipelineUnit::get_soma_update_energy() const
-{
-    if (energy_update_per_op.has_value())
-    {
-        return n_update_ops.value() * energy_update_per_op.value();
-    }
-    if (default_soma_energy_metrics.has_value())
-    {
-        return default_soma_energy_metrics->energy_update_neuron;
-    }
-    throw std::logic_error("Soma update energy is not configured");
-}
-
 void sanafe::PipelineUnit::set_attributes_hw(
         std::string unit_name, const ModelInfo &model_info)
 {
