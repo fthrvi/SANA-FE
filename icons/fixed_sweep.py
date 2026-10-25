@@ -14,6 +14,13 @@ from pathlib import Path
 import torch
 
 from reference import CSiLIFReference, FixedPointConfig, ROOT, SHDDataset
+from spike_metrics import (
+    add_spike_counts,
+    combine_spike_counts,
+    empty_spike_counts,
+    spike_counts,
+    spike_metrics,
+)
 
 
 def sweep_configs() -> list[tuple[str, FixedPointConfig]]:
@@ -67,8 +74,7 @@ def main() -> None:
         name: {
             "correct": 0,
             "argmax_matches": 0,
-            "hidden_matches": [0, 0],
-            "hidden_total": [0, 0],
+            "spike_counts": [empty_spike_counts(), empty_spike_counts()],
             "stats": defaultdict(int),
         }
         for name, _ in configs
@@ -104,20 +110,24 @@ def main() -> None:
                     (fixed_argmax == double_argmax).sum()
                 )
                 for layer_index in range(2):
-                    accumulator["hidden_matches"][layer_index] += int(
-                        (fixed_hidden[layer_index] == double_hidden[layer_index]).sum()
+                    add_spike_counts(
+                        accumulator["spike_counts"][layer_index],
+                        spike_counts(
+                            double_hidden[layer_index], fixed_hidden[layer_index]
+                        ),
                     )
-                    accumulator["hidden_total"][layer_index] += double_hidden[
-                        layer_index
-                    ].numel()
             print(f"completed {batch_stop}/{stop}", file=sys.stderr, flush=True)
 
     total = stop - args.start
     results = {}
     for name, config in configs:
         accumulator = accumulators[name]
-        matches = sum(accumulator["hidden_matches"])
-        decisions = sum(accumulator["hidden_total"])
+        layer_metrics = [
+            spike_metrics(counts) for counts in accumulator["spike_counts"]
+        ]
+        combined_metrics = spike_metrics(
+            combine_spike_counts(accumulator["spike_counts"])
+        )
         results[name] = {
             "config": config.as_dict(),
             "correct": accumulator["correct"],
@@ -125,14 +135,16 @@ def main() -> None:
             "accuracy_percent": 100.0 * accumulator["correct"] / total,
             "accuracy_delta_from_double_pp":
                 100.0 * (accumulator["correct"] - double_correct) / total,
-            "hidden_matches": matches,
-            "hidden_total": decisions,
-            "hidden_agreement_vs_double_percent": 100.0 * matches / decisions,
+            "hidden_matches": combined_metrics["matches"],
+            "hidden_total": combined_metrics["total"],
+            "hidden_agreement_vs_double_percent": combined_metrics["agreement_percent"],
+            "hidden_spike_metrics_vs_double": combined_metrics,
+            "layers_vs_double": [
+                {"layer": layer_index, **metrics}
+                for layer_index, metrics in enumerate(layer_metrics)
+            ],
             "layer_agreement_vs_double_percent": [
-                100.0 * layer_matches / layer_total
-                for layer_matches, layer_total in zip(
-                    accumulator["hidden_matches"], accumulator["hidden_total"]
-                )
+                metrics["agreement_percent"] for metrics in layer_metrics
             ],
             "argmax_matches_vs_double": accumulator["argmax_matches"],
             "argmax_agreement_vs_double_percent":
@@ -155,11 +167,21 @@ def main() -> None:
         "results": results,
         "elapsed_seconds": time.perf_counter() - started,
     }
+    generous = results["state_32"]
+    report["gates"] = {
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": all(
+            layer["jaccard"] >= 0.99 for layer in generous["layers_vs_double"]
+        )
+    }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, indent=2, sort_keys=True))
+    if not report["gates"][
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99"
+    ]:
+        raise AssertionError("generous fixed-vs-double per-layer Jaccard gate failed")
 
 
 if __name__ == "__main__":

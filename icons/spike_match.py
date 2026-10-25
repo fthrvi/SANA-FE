@@ -14,6 +14,15 @@ from pathlib import Path
 
 import torch
 
+from spike_metrics import (
+    add_spike_counts,
+    combine_spike_counts,
+    empty_spike_counts,
+    exact_positive_match,
+    spike_counts,
+    spike_metrics,
+)
+
 from export_snn import (
     GROUP_HIDDEN0,
     GROUP_HIDDEN1,
@@ -110,13 +119,11 @@ def main() -> None:
     chip.load(network)
     build_seconds = time.perf_counter() - build_started
 
-    layer_matches = [0, 0]
-    layer_total = [0, 0]
+    plugin_reference_counts = [empty_spike_counts(), empty_spike_counts()]
     argmax_matches = 0
     task_correct = 0
     double_task_correct = 0
-    fixed_double_layer_matches = [0, 0]
-    fixed_double_layer_total = [0, 0]
+    fixed_double_counts = [empty_spike_counts(), empty_spike_counts()]
     fixed_double_argmax_matches = 0
     fixed_stats: dict[str, int] = defaultdict(int)
     reference_seconds = 0.0
@@ -169,15 +176,15 @@ def main() -> None:
             for layer_index in range(2):
                 expected = reference_hidden[layer_index][0]
                 observed = simulated_hidden[layer_index]
-                matches = int((expected == observed).sum())
-                total = expected.numel()
-                layer_matches[layer_index] += matches
-                layer_total[layer_index] += total
-                mismatches.append(total - matches)
-                fixed_double_layer_matches[layer_index] += int(
-                    (reference_hidden[layer_index] == double_hidden[layer_index]).sum()
+                comparison = spike_counts(expected, observed)
+                add_spike_counts(plugin_reference_counts[layer_index], comparison)
+                mismatches.append(
+                    comparison["false_positives"] + comparison["false_negatives"]
                 )
-                fixed_double_layer_total[layer_index] += total
+                add_spike_counts(
+                    fixed_double_counts[layer_index],
+                    spike_counts(double_hidden[layer_index], reference_hidden[layer_index]),
+                )
 
             simulated_output = model.apply_readout(simulated_hidden[1].unsqueeze(0))
             reference_argmax = int(torch.argmax(reference_output, dim=1)[0])
@@ -198,8 +205,10 @@ def main() -> None:
                 }
             )
 
-    total_matches = sum(layer_matches)
-    total_decisions = sum(layer_total)
+    layer_metrics = [spike_metrics(counts) for counts in plugin_reference_counts]
+    combined_metrics = spike_metrics(combine_spike_counts(plugin_reference_counts))
+    fixed_double_layer_metrics = [spike_metrics(counts) for counts in fixed_double_counts]
+    fixed_double_metrics = spike_metrics(combine_spike_counts(fixed_double_counts))
     run_key = (
         f"{args.mode}_s{args.state_bits}_p{args.param_bits}"
     )
@@ -220,15 +229,14 @@ def main() -> None:
         "layer_agreement": [
             {
                 "layer": index,
-                "matches": layer_matches[index],
-                "total": layer_total[index],
-                "agreement_percent": 100.0 * layer_matches[index] / layer_total[index],
+                **layer_metrics[index],
             }
             for index in range(2)
         ],
-        "hidden_matches": total_matches,
-        "hidden_total": total_decisions,
-        "hidden_agreement_percent": 100.0 * total_matches / total_decisions,
+        "hidden_matches": combined_metrics["matches"],
+        "hidden_total": combined_metrics["total"],
+        "hidden_agreement_percent": combined_metrics["agreement_percent"],
+        "hidden_spike_metrics": combined_metrics,
         "argmax_matches": argmax_matches,
         "argmax_total": len(indices),
         "argmax_agreement_percent": 100.0 * argmax_matches / len(indices),
@@ -237,18 +245,17 @@ def main() -> None:
         "double_task_correct": double_task_correct,
         "double_task_accuracy_percent": 100.0 * double_task_correct / len(indices),
         "fixed_vs_double": {
-            "layer_agreement_percent": [
-                100.0 * matches / total
-                for matches, total in zip(
-                    fixed_double_layer_matches, fixed_double_layer_total
-                )
+            "layers": [
+                {"layer": index, **fixed_double_layer_metrics[index]}
+                for index in range(2)
             ],
-            "hidden_matches": sum(fixed_double_layer_matches),
-            "hidden_total": sum(fixed_double_layer_total),
-            "hidden_agreement_percent":
-                100.0
-                * sum(fixed_double_layer_matches)
-                / sum(fixed_double_layer_total),
+            "layer_agreement_percent": [
+                metrics["agreement_percent"] for metrics in fixed_double_layer_metrics
+            ],
+            "hidden_matches": fixed_double_metrics["matches"],
+            "hidden_total": fixed_double_metrics["total"],
+            "hidden_agreement_percent": fixed_double_metrics["agreement_percent"],
+            "hidden_spike_metrics": fixed_double_metrics,
             "argmax_matches": fixed_double_argmax_matches,
             "argmax_total": len(indices),
             "argmax_agreement_percent":
@@ -263,6 +270,32 @@ def main() -> None:
         },
         "samples": sample_details,
     }
+    gate_failures = []
+    for layer_index, metrics in enumerate(layer_metrics):
+        if not exact_positive_match(metrics):
+            gate_failures.append(
+                f"layer {layer_index} plugin/reference precision and recall are not 1.0"
+            )
+    if argmax_matches != len(indices):
+        gate_failures.append("plugin/reference readout argmax is not exact")
+    if args.mode == "fixed" and args.state_bits == 32 and args.param_bits == 24:
+        for layer_index, metrics in enumerate(fixed_double_layer_metrics):
+            if metrics["jaccard"] < 0.99:
+                gate_failures.append(
+                    f"layer {layer_index} generous fixed/double Jaccard is below 0.99"
+                )
+    run["gates"] = {
+        "plugin_vs_reference_positive_exact": all(
+            exact_positive_match(metrics) for metrics in layer_metrics
+        ),
+        "plugin_vs_reference_argmax_exact": argmax_matches == len(indices),
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": (
+            None
+            if args.mode != "fixed" or args.state_bits != 32 or args.param_bits != 24
+            else all(metrics["jaccard"] >= 0.99 for metrics in fixed_double_layer_metrics)
+        ),
+        "failures": gate_failures,
+    }
     if args.report.exists():
         report = json.loads(args.report.read_text(encoding="utf-8"))
     else:
@@ -270,6 +303,8 @@ def main() -> None:
     report.setdefault("runs", {})[run_key] = run
     args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({run_key: run}, indent=2, sort_keys=True))
+    if run["gates"]["failures"]:
+        raise AssertionError("; ".join(run["gates"]["failures"]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,6224 @@
+{
+  "runs": {
+    "double_start0_n100_s32_p24": {
+      "argmax_agreement_percent": 100.0,
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "command": "python icons/silif/spike_match.py --checkpoint icons/silif/results/random_init_calibrated.pth --samples 100 --start 0 --mode double --report icons/silif/results/spike_match_report.json",
+      "fixed_config": {
+        "formats": {
+          "a": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "b": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 19,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.999998092651367,
+            "minimum": -16.0,
+            "quantum": 1.9073486328125e-06,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "decay": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 8,
+            "maximum": 255.9999998807907,
+            "minimum": -256.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "fixed_vs_double": {
+        "argmax_agreement_percent": 100.0,
+        "argmax_matches": 100,
+        "argmax_total": 100,
+        "hidden_agreement_percent": 100.0,
+        "hidden_matches": 25600000,
+        "hidden_spike_metrics": {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 25600000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.95733984375,
+          "predicted_spikes": 245079,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.95733984375,
+          "reference_spikes": 245079,
+          "silent_baseline_agreement_percent": 99.04266015625,
+          "total": 25600000,
+          "true_negatives": 25354921,
+          "true_positives": 245079
+        },
+        "hidden_total": 25600000,
+        "layers": [
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 0,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 0.6445859374999999,
+            "predicted_spikes": 82507,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 0.6445859374999999,
+            "reference_spikes": 82507,
+            "silent_baseline_agreement_percent": 99.3554140625,
+            "total": 12800000,
+            "true_negatives": 12717493,
+            "true_positives": 82507
+          },
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 1,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 1.27009375,
+            "predicted_spikes": 162572,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 1.27009375,
+            "reference_spikes": 162572,
+            "silent_baseline_agreement_percent": 98.72990625,
+            "total": 12800000,
+            "true_negatives": 12637428,
+            "true_positives": 162572
+          }
+        ]
+      },
+      "gates": {
+        "drop_reset_mutant_caught": null,
+        "failures": [],
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": null,
+        "plugin_vs_reference_argmax_exact": true,
+        "plugin_vs_reference_positive_exact": true
+      },
+      "git_sha": "8b786060a308a6dcb9ce090934b6f9e21c65e4ee",
+      "hidden_agreement_percent": 100.0,
+      "hidden_matches": 25600000,
+      "hidden_spike_metrics": {
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "precision": 1.0,
+        "predicted_firing_rate_percent": 0.95733984375,
+        "predicted_spikes": 245079,
+        "recall": 1.0,
+        "reference_firing_rate_percent": 0.95733984375,
+        "reference_spikes": 245079,
+        "silent_baseline_agreement_percent": 99.04266015625,
+        "total": 25600000,
+        "true_negatives": 25354921,
+        "true_positives": 245079
+      },
+      "hidden_total": 25600000,
+      "layer_agreement": [
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 0,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.6445859374999999,
+          "predicted_spikes": 82507,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.6445859374999999,
+          "reference_spikes": 82507,
+          "silent_baseline_agreement_percent": 99.3554140625,
+          "total": 12800000,
+          "true_negatives": 12717493,
+          "true_positives": 82507
+        },
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 1,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.27009375,
+          "predicted_spikes": 162572,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.27009375,
+          "reference_spikes": 162572,
+          "silent_baseline_agreement_percent": 98.72990625,
+          "total": 12800000,
+          "true_negatives": 12637428,
+          "true_positives": 162572
+        }
+      ],
+      "mode": "double",
+      "provenance": {
+        "kind": "checkpoint",
+        "path": "icons/silif/results/random_init_calibrated.pth"
+      },
+      "sample_count": 100,
+      "sample_start": 0,
+      "samples": [
+        {
+          "double_argmax": 19,
+          "index": 0,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 17,
+          "index": 1,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 1,
+          "index": 2,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 19,
+          "index": 3,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 10,
+          "index": 4,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 17,
+          "index": 5,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 7,
+          "index": 6,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 6,
+          "index": 7,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 4,
+          "index": 8,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 10,
+          "index": 9,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 19,
+          "index": 10,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 6,
+          "index": 11,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 2,
+          "index": 12,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 4,
+          "index": 13,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 10,
+          "index": 14,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 4,
+          "index": 15,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 16,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 2,
+          "index": 17,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 7,
+          "index": 18,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 7,
+          "index": 19,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 17,
+          "index": 20,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 18,
+          "index": 21,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 2,
+          "index": 22,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 19,
+          "index": 23,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 4,
+          "index": 24,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 1,
+          "index": 25,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 0,
+          "index": 26,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 5,
+          "index": 27,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 6,
+          "index": 28,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 7,
+          "index": 29,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 30,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 31,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 7,
+          "index": 32,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 7,
+          "index": 33,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 1,
+          "index": 34,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 15,
+          "index": 35,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 19,
+          "index": 36,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 6,
+          "index": 37,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 15,
+          "index": 38,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 17,
+          "index": 39,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 17,
+          "index": 40,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 41,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 42,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 0,
+          "index": 43,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 2,
+          "index": 44,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 14,
+          "index": 45,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 19,
+          "index": 46,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 12,
+          "index": 47,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 12,
+          "sanafe_argmax": 12
+        },
+        {
+          "double_argmax": 19,
+          "index": 48,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 9,
+          "index": 49,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 18,
+          "index": 50,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 4,
+          "index": 51,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 52,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 53,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 15,
+          "index": 54,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 14,
+          "index": 55,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 4,
+          "index": 56,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 15,
+          "index": 57,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 7,
+          "index": 58,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 8,
+          "index": 59,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 4,
+          "index": 60,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 61,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 62,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 15,
+          "index": 63,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 8,
+          "index": 64,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 4,
+          "index": 65,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 17,
+          "index": 66,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 67,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 2,
+          "index": 68,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 2,
+          "index": 69,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 3,
+          "index": 70,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 19,
+          "index": 71,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 10,
+          "index": 72,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 7,
+          "index": 73,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 19,
+          "index": 74,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 2,
+          "index": 75,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 17,
+          "index": 76,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 19,
+          "index": 77,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 13,
+          "index": 78,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 1,
+          "index": 79,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 4,
+          "index": 80,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 81,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 15,
+          "index": 82,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 2,
+          "index": 83,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 17,
+          "index": 84,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 85,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 8,
+          "index": 86,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 6,
+          "index": 87,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 19,
+          "index": 88,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 19,
+          "index": 89,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 7,
+          "index": 90,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 7,
+          "index": 91,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 18,
+          "index": 92,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 4,
+          "index": 93,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 94,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 2,
+          "index": 95,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 1,
+          "index": 96,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 4,
+          "index": 97,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 98,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 99,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        }
+      ],
+      "saturation_counts": {},
+      "saturation_total": 0,
+      "timings_seconds": {
+        "network_build_and_map": 0.7263233029952971,
+        "reference": 12.3088388160686,
+        "sanafe": 45.39292796894733,
+        "total": 60.44827089300088
+      }
+    },
+    "double_start100_n100_s32_p24": {
+      "argmax_agreement_percent": 100.0,
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "command": "python icons/silif/spike_match.py --checkpoint icons/silif/results/random_init_calibrated.pth --samples 100 --start 100 --mode double --report icons/silif/results/spike_match_report.json",
+      "fixed_config": {
+        "formats": {
+          "a": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "b": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 19,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.999998092651367,
+            "minimum": -16.0,
+            "quantum": 1.9073486328125e-06,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "decay": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 8,
+            "maximum": 255.9999998807907,
+            "minimum": -256.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "fixed_vs_double": {
+        "argmax_agreement_percent": 100.0,
+        "argmax_matches": 100,
+        "argmax_total": 100,
+        "hidden_agreement_percent": 100.0,
+        "hidden_matches": 25600000,
+        "hidden_spike_metrics": {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 25600000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.978234375,
+          "predicted_spikes": 250428,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.978234375,
+          "reference_spikes": 250428,
+          "silent_baseline_agreement_percent": 99.021765625,
+          "total": 25600000,
+          "true_negatives": 25349572,
+          "true_positives": 250428
+        },
+        "hidden_total": 25600000,
+        "layers": [
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 0,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 0.6590625,
+            "predicted_spikes": 84360,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 0.6590625,
+            "reference_spikes": 84360,
+            "silent_baseline_agreement_percent": 99.34093750000001,
+            "total": 12800000,
+            "true_negatives": 12715640,
+            "true_positives": 84360
+          },
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 1,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 1.2974062499999999,
+            "predicted_spikes": 166068,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 1.2974062499999999,
+            "reference_spikes": 166068,
+            "silent_baseline_agreement_percent": 98.70259375,
+            "total": 12800000,
+            "true_negatives": 12633932,
+            "true_positives": 166068
+          }
+        ]
+      },
+      "gates": {
+        "drop_reset_mutant_caught": null,
+        "failures": [],
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": null,
+        "plugin_vs_reference_argmax_exact": true,
+        "plugin_vs_reference_positive_exact": true
+      },
+      "git_sha": "8b786060a308a6dcb9ce090934b6f9e21c65e4ee",
+      "hidden_agreement_percent": 100.0,
+      "hidden_matches": 25600000,
+      "hidden_spike_metrics": {
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "precision": 1.0,
+        "predicted_firing_rate_percent": 0.978234375,
+        "predicted_spikes": 250428,
+        "recall": 1.0,
+        "reference_firing_rate_percent": 0.978234375,
+        "reference_spikes": 250428,
+        "silent_baseline_agreement_percent": 99.021765625,
+        "total": 25600000,
+        "true_negatives": 25349572,
+        "true_positives": 250428
+      },
+      "hidden_total": 25600000,
+      "layer_agreement": [
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 0,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.6590625,
+          "predicted_spikes": 84360,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.6590625,
+          "reference_spikes": 84360,
+          "silent_baseline_agreement_percent": 99.34093750000001,
+          "total": 12800000,
+          "true_negatives": 12715640,
+          "true_positives": 84360
+        },
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 1,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.2974062499999999,
+          "predicted_spikes": 166068,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.2974062499999999,
+          "reference_spikes": 166068,
+          "silent_baseline_agreement_percent": 98.70259375,
+          "total": 12800000,
+          "true_negatives": 12633932,
+          "true_positives": 166068
+        }
+      ],
+      "mode": "double",
+      "provenance": {
+        "kind": "checkpoint",
+        "path": "icons/silif/results/random_init_calibrated.pth"
+      },
+      "sample_count": 100,
+      "sample_start": 100,
+      "samples": [
+        {
+          "double_argmax": 4,
+          "index": 100,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 101,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 102,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 103,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 104,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 105,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 19,
+          "index": 106,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 2,
+          "index": 107,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 15,
+          "index": 108,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 6,
+          "index": 109,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 4,
+          "index": 110,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 7,
+          "index": 111,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 10,
+          "index": 112,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 14,
+          "index": 113,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 14,
+          "index": 114,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 2,
+          "index": 115,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 10,
+          "index": 116,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 7,
+          "index": 117,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 118,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 119,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 4,
+          "index": 120,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 121,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 4,
+          "index": 122,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 123,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 124,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 19,
+          "index": 125,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 19,
+          "index": 126,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 10,
+          "index": 127,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 2,
+          "index": 128,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 0,
+          "index": 129,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 5,
+          "index": 130,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 10,
+          "index": 131,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 7,
+          "index": 132,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 3,
+          "index": 133,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 9,
+          "index": 134,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 16,
+          "index": 135,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 136,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 137,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 7,
+          "index": 138,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 8,
+          "index": 139,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 7,
+          "index": 140,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 1,
+          "index": 141,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 4,
+          "index": 142,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 143,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 2,
+          "index": 144,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 4,
+          "index": 145,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 146,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 0,
+          "index": 147,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 4,
+          "index": 148,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 1,
+          "index": 149,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 4,
+          "index": 150,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 13,
+          "index": 151,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 10,
+          "index": 152,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 14,
+          "index": 153,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 19,
+          "index": 154,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 16,
+          "index": 155,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 19,
+          "index": 156,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 1,
+          "index": 157,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 10,
+          "index": 158,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 19,
+          "index": 159,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 7,
+          "index": 160,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 2,
+          "index": 161,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 4,
+          "index": 162,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 8,
+          "index": 163,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 10,
+          "index": 164,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 17,
+          "index": 165,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 166,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 167,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 168,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 7,
+          "index": 169,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 170,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 7,
+          "index": 171,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 6,
+          "index": 172,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 1,
+          "index": 173,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 18,
+          "index": 174,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 4,
+          "index": 175,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 7,
+          "index": 176,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 177,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 178,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 2,
+          "index": 179,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 19,
+          "index": 180,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 1,
+          "index": 181,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 10,
+          "index": 182,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 1,
+          "index": 183,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 17,
+          "index": 184,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 17,
+          "index": 185,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 19,
+          "index": 186,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 19,
+          "index": 187,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 7,
+          "index": 188,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 17,
+          "index": 189,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 2,
+          "index": 190,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 19,
+          "index": 191,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 2,
+          "index": 192,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 18,
+          "index": 193,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 7,
+          "index": 194,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 195,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 14,
+          "index": 196,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 4,
+          "index": 197,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 198,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 18,
+          "index": 199,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        }
+      ],
+      "saturation_counts": {},
+      "saturation_total": 0,
+      "timings_seconds": {
+        "network_build_and_map": 0.6089052739989711,
+        "reference": 12.054917252040468,
+        "sanafe": 45.76975482905982,
+        "total": 60.39026050000393
+      }
+    },
+    "fixed_auto_start0_n100_s32_p24_mutation": {
+      "argmax_agreement_percent": 100.0,
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "command": "python icons/silif/spike_match.py --checkpoint <icons-archive>/runs/SiLIF-N512-s9/checkpoints/best_model.pth --format auto --calibration-samples 64 --samples 100 --start 0 --mode fixed --mutation-check --report icons/silif/results/spike_match_report.json",
+      "drop_reset_mutant_vs_plugin": {
+        "agreement_percent": 97.68944921875,
+        "caught": true,
+        "f1": 0.482795887906363,
+        "false_negatives": 525416,
+        "false_positives": 66085,
+        "jaccard": 0.3182141967965919,
+        "layers": [
+          {
+            "agreement_percent": 99.13078125,
+            "f1": 0.7334272543438467,
+            "false_negatives": 97794,
+            "false_positives": 13466,
+            "jaccard": 0.5790644531545575,
+            "layer": 0,
+            "matches": 12688740,
+            "precision": 0.9191338081454703,
+            "predicted_firing_rate_percent": 1.300953125,
+            "predicted_spikes": 166522,
+            "recall": 0.6101494917281244,
+            "reference_firing_rate_percent": 1.9597656250000002,
+            "reference_spikes": 250850,
+            "silent_baseline_agreement_percent": 98.040234375,
+            "total": 12800000,
+            "true_negatives": 12535684,
+            "true_positives": 153056
+          },
+          {
+            "agreement_percent": 96.2481171875,
+            "f1": 0.33876513020478355,
+            "false_negatives": 427622,
+            "false_positives": 52619,
+            "jaccard": 0.20392368133143254,
+            "layer": 1,
+            "matches": 12319759,
+            "precision": 0.7004122114804313,
+            "predicted_firing_rate_percent": 1.372171875,
+            "predicted_spikes": 175638,
+            "recall": 0.22341053426824373,
+            "reference_firing_rate_percent": 4.3018828125,
+            "reference_spikes": 550641,
+            "silent_baseline_agreement_percent": 95.6981171875,
+            "total": 12800000,
+            "true_negatives": 12196740,
+            "true_positives": 123019
+          }
+        ],
+        "matches": 25008499,
+        "precision": 0.8068593640402151,
+        "predicted_firing_rate_percent": 1.3365625,
+        "predicted_spikes": 342160,
+        "recall": 0.3444517779987548,
+        "reference_firing_rate_percent": 3.13082421875,
+        "reference_spikes": 801491,
+        "silent_baseline_agreement_percent": 96.86917578125001,
+        "total": 25600000,
+        "true_negatives": 24732424,
+        "true_positives": 276075
+      },
+      "fixed_config": {
+        "formats": {
+          "a": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "b": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "decay": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "drive": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 8,
+            "maximum": 255.9999998807907,
+            "minimum": -256.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 32
+          },
+          "state": {
+            "fractional_bits": 24,
+            "integer_magnitude_bits": 7,
+            "maximum": 127.99999994039536,
+            "minimum": -128.0,
+            "quantum": 5.960464477539063e-08,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "fixed_vs_double": {
+        "argmax_agreement_percent": 100.0,
+        "argmax_matches": 100,
+        "argmax_total": 100,
+        "hidden_agreement_percent": 100.0,
+        "hidden_matches": 25600000,
+        "hidden_spike_metrics": {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 25600000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.3365625,
+          "predicted_spikes": 342160,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.3365625,
+          "reference_spikes": 342160,
+          "silent_baseline_agreement_percent": 98.6634375,
+          "total": 25600000,
+          "true_negatives": 25257840,
+          "true_positives": 342160
+        },
+        "hidden_total": 25600000,
+        "layers": [
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 0,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 1.300953125,
+            "predicted_spikes": 166522,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 1.300953125,
+            "reference_spikes": 166522,
+            "silent_baseline_agreement_percent": 98.699046875,
+            "total": 12800000,
+            "true_negatives": 12633478,
+            "true_positives": 166522
+          },
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 1,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 1.372171875,
+            "predicted_spikes": 175638,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 1.372171875,
+            "reference_spikes": 175638,
+            "silent_baseline_agreement_percent": 98.62782812500001,
+            "total": 12800000,
+            "true_negatives": 12624362,
+            "true_positives": 175638
+          }
+        ]
+      },
+      "format_selection": {
+        "calibration": {
+          "batch_size": 8,
+          "dataset": "<silif-repo>/data/SHD/shd_train.h5",
+          "measured_dynamic_detail_max_abs": {
+            "layer0_drive": 96.39987874302902,
+            "layer0_input_plus_bias": 96.67550066905693,
+            "layer0_summed_input": 96.45955925668017,
+            "layer0_u": 39.438550338197224,
+            "layer0_w": 21.29621641841441,
+            "layer1_drive": 33.522213002507655,
+            "layer1_input_plus_bias": 33.85148352572651,
+            "layer1_summed_input": 34.11152355791473,
+            "layer1_u": 9.403686364971392,
+            "layer1_w": 14.333158237524845
+          },
+          "measured_max_abs": {
+            "bias": 1.458056354852774,
+            "decay": 0.9948686817612634,
+            "drive": 96.67550066905693,
+            "gain": 2.0,
+            "state": 39.438550338197224
+          },
+          "method": "ceil(log2(max_abs)) + 1 magnitude headroom bit, plus sign",
+          "sample_count": 64,
+          "sample_start": 0,
+          "selected_formats": {
+            "bias": {
+              "fractional_bits": 21,
+              "integer_magnitude_bits": 2,
+              "maximum": 3.999999523162842,
+              "minimum": -4.0,
+              "quantum": 4.76837158203125e-07,
+              "sign_bits": 1,
+              "total_bits": 24
+            },
+            "decay": {
+              "fractional_bits": 22,
+              "integer_magnitude_bits": 1,
+              "maximum": 1.999999761581421,
+              "minimum": -2.0,
+              "quantum": 2.384185791015625e-07,
+              "sign_bits": 1,
+              "total_bits": 24
+            },
+            "drive": {
+              "fractional_bits": 23,
+              "integer_magnitude_bits": 8,
+              "maximum": 255.9999998807907,
+              "minimum": -256.0,
+              "quantum": 1.1920928955078125e-07,
+              "sign_bits": 1,
+              "total_bits": 32
+            },
+            "gain": {
+              "fractional_bits": 21,
+              "integer_magnitude_bits": 2,
+              "maximum": 3.999999523162842,
+              "minimum": -4.0,
+              "quantum": 4.76837158203125e-07,
+              "sign_bits": 1,
+              "total_bits": 24
+            },
+            "state": {
+              "fractional_bits": 24,
+              "integer_magnitude_bits": 7,
+              "maximum": 127.99999994039536,
+              "minimum": -128.0,
+              "quantum": 5.960464477539063e-08,
+              "sign_bits": 1,
+              "total_bits": 32
+            }
+          },
+          "selected_integer_magnitude_bits": {
+            "bias": 2,
+            "decay": 1,
+            "drive": 8,
+            "gain": 2,
+            "state": 7
+          },
+          "sequential_synaptic_accumulation": true
+        },
+        "mode": "auto"
+      },
+      "gates": {
+        "drop_reset_mutant_caught": true,
+        "failures": [],
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": true,
+        "plugin_vs_reference_argmax_exact": true,
+        "plugin_vs_reference_positive_exact": true
+      },
+      "git_sha": "28d262dc98c0cb368740ecca1810e3ae728edf5d",
+      "hidden_agreement_percent": 100.0,
+      "hidden_matches": 25600000,
+      "hidden_spike_metrics": {
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "precision": 1.0,
+        "predicted_firing_rate_percent": 1.3365625,
+        "predicted_spikes": 342160,
+        "recall": 1.0,
+        "reference_firing_rate_percent": 1.3365625,
+        "reference_spikes": 342160,
+        "silent_baseline_agreement_percent": 98.6634375,
+        "total": 25600000,
+        "true_negatives": 25257840,
+        "true_positives": 342160
+      },
+      "hidden_total": 25600000,
+      "layer_agreement": [
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 0,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.300953125,
+          "predicted_spikes": 166522,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.300953125,
+          "reference_spikes": 166522,
+          "silent_baseline_agreement_percent": 98.699046875,
+          "total": 12800000,
+          "true_negatives": 12633478,
+          "true_positives": 166522
+        },
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 1,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.372171875,
+          "predicted_spikes": 175638,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.372171875,
+          "reference_spikes": 175638,
+          "silent_baseline_agreement_percent": 98.62782812500001,
+          "total": 12800000,
+          "true_negatives": 12624362,
+          "true_positives": 175638
+        }
+      ],
+      "mode": "fixed",
+      "provenance": {
+        "best_valid_epoch": 73,
+        "epochs_done": 100,
+        "kind": "trained_checkpoint",
+        "path": "<icons-archive>/runs/SiLIF-N512-s9/checkpoints/best_model.pth",
+        "run_json": "<icons-archive>/runs/SiLIF-N512-s9/run.json",
+        "run_status": "ok"
+      },
+      "sample_count": 100,
+      "sample_start": 0,
+      "samples": [
+        {
+          "double_argmax": 10,
+          "index": 0,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 11,
+          "index": 1,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 11,
+          "sanafe_argmax": 11
+        },
+        {
+          "double_argmax": 7,
+          "index": 2,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 19,
+          "index": 3,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 3,
+          "index": 4,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 5,
+          "index": 5,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 0,
+          "index": 6,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 10,
+          "index": 7,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 18,
+          "index": 8,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 5,
+          "index": 9,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 16,
+          "index": 10,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 14,
+          "index": 11,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 12,
+          "index": 12,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 12,
+          "sanafe_argmax": 12
+        },
+        {
+          "double_argmax": 8,
+          "index": 13,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 0,
+          "index": 14,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 16,
+          "index": 15,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 10,
+          "index": 16,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 16,
+          "index": 17,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 3,
+          "index": 18,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 13,
+          "index": 19,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 17,
+          "index": 20,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 9,
+          "index": 21,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 7,
+          "index": 22,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 23,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 6,
+          "index": 24,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 9,
+          "index": 25,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 0,
+          "index": 26,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 0,
+          "index": 27,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 9,
+          "index": 28,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 9,
+          "index": 29,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 6,
+          "index": 30,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 2,
+          "index": 31,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 14,
+          "index": 32,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 12,
+          "index": 33,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 12,
+          "sanafe_argmax": 12
+        },
+        {
+          "double_argmax": 8,
+          "index": 34,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 8,
+          "index": 35,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 7,
+          "index": 36,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 10,
+          "index": 37,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 12,
+          "index": 38,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 12,
+          "sanafe_argmax": 12
+        },
+        {
+          "double_argmax": 10,
+          "index": 39,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 14,
+          "index": 40,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 8,
+          "index": 41,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 6,
+          "index": 42,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 0,
+          "index": 43,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 11,
+          "index": 44,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 11,
+          "sanafe_argmax": 11
+        },
+        {
+          "double_argmax": 8,
+          "index": 45,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 7,
+          "index": 46,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 17,
+          "index": 47,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 5,
+          "index": 48,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 7,
+          "index": 49,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 13,
+          "index": 50,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 11,
+          "index": 51,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 11,
+          "sanafe_argmax": 11
+        },
+        {
+          "double_argmax": 18,
+          "index": 52,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 6,
+          "index": 53,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 11,
+          "index": 54,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 11,
+          "sanafe_argmax": 11
+        },
+        {
+          "double_argmax": 6,
+          "index": 55,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 15,
+          "index": 56,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 17,
+          "index": 57,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 14,
+          "index": 58,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 0,
+          "index": 59,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 1,
+          "index": 60,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 18,
+          "index": 61,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 17,
+          "index": 62,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 13,
+          "index": 63,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 0,
+          "index": 64,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 18,
+          "index": 65,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 13,
+          "index": 66,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 5,
+          "index": 67,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 14,
+          "index": 68,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 1,
+          "index": 69,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 10,
+          "index": 70,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 13,
+          "index": 71,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 0,
+          "index": 72,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 14,
+          "index": 73,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 19,
+          "index": 74,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 11,
+          "index": 75,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 11,
+          "sanafe_argmax": 11
+        },
+        {
+          "double_argmax": 4,
+          "index": 76,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 3,
+          "index": 77,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 7,
+          "index": 78,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 17,
+          "index": 79,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 8,
+          "index": 80,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 7,
+          "index": 81,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 14,
+          "index": 82,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 14,
+          "index": 83,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 7,
+          "index": 84,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 16,
+          "index": 85,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 86,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 14,
+          "index": 87,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 15,
+          "index": 88,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 5,
+          "index": 89,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 9,
+          "index": 90,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 10,
+          "index": 91,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 16,
+          "index": 92,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 8,
+          "index": 93,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 19,
+          "index": 94,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 0,
+          "index": 95,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 19,
+          "index": 96,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 1,
+          "index": 97,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 6,
+          "index": 98,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 1,
+          "index": 99,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        }
+      ],
+      "saturation_counts": {
+        "layer0_a_saturations": 0,
+        "layer0_a_values": 51200,
+        "layer0_alpha_saturations": 0,
+        "layer0_alpha_values": 51200,
+        "layer0_b_saturations": 0,
+        "layer0_b_values": 51200,
+        "layer0_beta_saturations": 0,
+        "layer0_beta_values": 51200,
+        "layer0_bias_saturations": 0,
+        "layer0_bias_to_drive_operations": 51200,
+        "layer0_bias_to_drive_saturations": 0,
+        "layer0_bias_values": 51200,
+        "layer0_drive_operations": 12800000,
+        "layer0_drive_saturations": 0,
+        "layer0_input_bias_operations": 12800000,
+        "layer0_input_bias_saturations": 0,
+        "layer0_input_saturations": 0,
+        "layer0_input_values": 12800000,
+        "layer0_reset_operations": 12800000,
+        "layer0_reset_saturations": 0,
+        "layer0_u_accumulate_operations": 12800000,
+        "layer0_u_accumulate_saturations": 0,
+        "layer0_u_alpha_operations": 12800000,
+        "layer0_u_alpha_saturations": 0,
+        "layer0_u_drive_operations": 12800000,
+        "layer0_u_drive_saturations": 0,
+        "layer0_w_a_operations": 12800000,
+        "layer0_w_a_saturations": 0,
+        "layer0_w_accumulate_a_operations": 12800000,
+        "layer0_w_accumulate_a_saturations": 0,
+        "layer0_w_accumulate_b_operations": 12800000,
+        "layer0_w_accumulate_b_saturations": 0,
+        "layer0_w_beta_operations": 12800000,
+        "layer0_w_beta_saturations": 0,
+        "layer0_w_spike_operations": 12800000,
+        "layer0_w_spike_saturations": 0,
+        "layer0_w_to_drive_operations": 12800000,
+        "layer0_w_to_drive_saturations": 0,
+        "layer1_a_saturations": 0,
+        "layer1_a_values": 51200,
+        "layer1_alpha_saturations": 0,
+        "layer1_alpha_values": 51200,
+        "layer1_b_saturations": 0,
+        "layer1_b_values": 51200,
+        "layer1_beta_saturations": 0,
+        "layer1_beta_values": 51200,
+        "layer1_bias_saturations": 0,
+        "layer1_bias_to_drive_operations": 51200,
+        "layer1_bias_to_drive_saturations": 0,
+        "layer1_bias_values": 51200,
+        "layer1_drive_operations": 12800000,
+        "layer1_drive_saturations": 0,
+        "layer1_input_bias_operations": 12800000,
+        "layer1_input_bias_saturations": 0,
+        "layer1_input_saturations": 0,
+        "layer1_input_values": 12800000,
+        "layer1_reset_operations": 12800000,
+        "layer1_reset_saturations": 0,
+        "layer1_u_accumulate_operations": 12800000,
+        "layer1_u_accumulate_saturations": 0,
+        "layer1_u_alpha_operations": 12800000,
+        "layer1_u_alpha_saturations": 0,
+        "layer1_u_drive_operations": 12800000,
+        "layer1_u_drive_saturations": 0,
+        "layer1_w_a_operations": 12800000,
+        "layer1_w_a_saturations": 0,
+        "layer1_w_accumulate_a_operations": 12800000,
+        "layer1_w_accumulate_a_saturations": 0,
+        "layer1_w_accumulate_b_operations": 12800000,
+        "layer1_w_accumulate_b_saturations": 0,
+        "layer1_w_beta_operations": 12800000,
+        "layer1_w_beta_saturations": 0,
+        "layer1_w_spike_operations": 12800000,
+        "layer1_w_spike_saturations": 0,
+        "layer1_w_to_drive_operations": 12800000,
+        "layer1_w_to_drive_saturations": 0
+      },
+      "saturation_counts_by_class": {
+        "bias": 0,
+        "decay": 0,
+        "drive": 0,
+        "gain": 0,
+        "state": 0
+      },
+      "saturation_total": 0,
+      "timings_seconds": {
+        "network_build_and_map": 0.6625587260059547,
+        "reference": 46.30061637495237,
+        "sanafe": 55.49692720202438,
+        "total": 109.42610051199154
+      }
+    },
+    "fixed_start0_n100_s32_p24_mutation": {
+      "argmax_agreement_percent": 100.0,
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "command": "python icons/silif/spike_match.py --checkpoint icons/silif/results/random_init_calibrated.pth --samples 100 --start 0 --mode fixed --mutation-check --report icons/silif/results/spike_match_report.json",
+      "drop_reset_mutant_vs_plugin": {
+        "agreement_percent": 99.30606640625001,
+        "caught": true,
+        "f1": 0.6805076713624649,
+        "false_negatives": 121759,
+        "false_positives": 55888,
+        "jaccard": 0.5157344658950272,
+        "layers": [
+          {
+            "agreement_percent": 99.824640625,
+            "f1": 0.8722117847993168,
+            "false_negatives": 16541,
+            "false_positives": 5905,
+            "jaccard": 0.7733826023746062,
+            "layer": 0,
+            "matches": 12777554,
+            "precision": 0.9284303150035754,
+            "predicted_firing_rate_percent": 0.6445859374999999,
+            "predicted_spikes": 82507,
+            "recall": 0.8224128490600474,
+            "reference_firing_rate_percent": 0.7276796875,
+            "reference_spikes": 93143,
+            "silent_baseline_agreement_percent": 99.2723203125,
+            "total": 12800000,
+            "true_negatives": 12700952,
+            "true_positives": 76602
+          },
+          {
+            "agreement_percent": 98.7874921875,
+            "f1": 0.591983258802405,
+            "false_negatives": 105218,
+            "false_positives": 49983,
+            "jaccard": 0.4204376563725307,
+            "layer": 1,
+            "matches": 12644799,
+            "precision": 0.6925485323425928,
+            "predicted_firing_rate_percent": 1.27009375,
+            "predicted_spikes": 162572,
+            "recall": 0.5169209437713205,
+            "reference_firing_rate_percent": 1.7016171875,
+            "reference_spikes": 217807,
+            "silent_baseline_agreement_percent": 98.2983828125,
+            "total": 12800000,
+            "true_negatives": 12532210,
+            "true_positives": 112589
+          }
+        ],
+        "matches": 25422353,
+        "precision": 0.7719592457942133,
+        "predicted_firing_rate_percent": 0.95733984375,
+        "predicted_spikes": 245079,
+        "recall": 0.6084290078790803,
+        "reference_firing_rate_percent": 1.2146484375,
+        "reference_spikes": 310950,
+        "silent_baseline_agreement_percent": 98.7853515625,
+        "total": 25600000,
+        "true_negatives": 25233162,
+        "true_positives": 189191
+      },
+      "fixed_config": {
+        "formats": {
+          "a": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "b": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 19,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.999998092651367,
+            "minimum": -16.0,
+            "quantum": 1.9073486328125e-06,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "decay": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 8,
+            "maximum": 255.9999998807907,
+            "minimum": -256.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "fixed_vs_double": {
+        "argmax_agreement_percent": 100.0,
+        "argmax_matches": 100,
+        "argmax_total": 100,
+        "hidden_agreement_percent": 100.0,
+        "hidden_matches": 25600000,
+        "hidden_spike_metrics": {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 25600000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.95733984375,
+          "predicted_spikes": 245079,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.95733984375,
+          "reference_spikes": 245079,
+          "silent_baseline_agreement_percent": 99.04266015625,
+          "total": 25600000,
+          "true_negatives": 25354921,
+          "true_positives": 245079
+        },
+        "hidden_total": 25600000,
+        "layers": [
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 0,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 0.6445859374999999,
+            "predicted_spikes": 82507,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 0.6445859374999999,
+            "reference_spikes": 82507,
+            "silent_baseline_agreement_percent": 99.3554140625,
+            "total": 12800000,
+            "true_negatives": 12717493,
+            "true_positives": 82507
+          },
+          {
+            "agreement_percent": 100.0,
+            "f1": 1.0,
+            "false_negatives": 0,
+            "false_positives": 0,
+            "jaccard": 1.0,
+            "layer": 1,
+            "matches": 12800000,
+            "precision": 1.0,
+            "predicted_firing_rate_percent": 1.27009375,
+            "predicted_spikes": 162572,
+            "recall": 1.0,
+            "reference_firing_rate_percent": 1.27009375,
+            "reference_spikes": 162572,
+            "silent_baseline_agreement_percent": 98.72990625,
+            "total": 12800000,
+            "true_negatives": 12637428,
+            "true_positives": 162572
+          }
+        ]
+      },
+      "gates": {
+        "drop_reset_mutant_caught": true,
+        "failures": [],
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": true,
+        "plugin_vs_reference_argmax_exact": true,
+        "plugin_vs_reference_positive_exact": true
+      },
+      "git_sha": "8b786060a308a6dcb9ce090934b6f9e21c65e4ee",
+      "hidden_agreement_percent": 100.0,
+      "hidden_matches": 25600000,
+      "hidden_spike_metrics": {
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "precision": 1.0,
+        "predicted_firing_rate_percent": 0.95733984375,
+        "predicted_spikes": 245079,
+        "recall": 1.0,
+        "reference_firing_rate_percent": 0.95733984375,
+        "reference_spikes": 245079,
+        "silent_baseline_agreement_percent": 99.04266015625,
+        "total": 25600000,
+        "true_negatives": 25354921,
+        "true_positives": 245079
+      },
+      "hidden_total": 25600000,
+      "layer_agreement": [
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 0,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.6445859374999999,
+          "predicted_spikes": 82507,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.6445859374999999,
+          "reference_spikes": 82507,
+          "silent_baseline_agreement_percent": 99.3554140625,
+          "total": 12800000,
+          "true_negatives": 12717493,
+          "true_positives": 82507
+        },
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 1,
+          "matches": 12800000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.27009375,
+          "predicted_spikes": 162572,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.27009375,
+          "reference_spikes": 162572,
+          "silent_baseline_agreement_percent": 98.72990625,
+          "total": 12800000,
+          "true_negatives": 12637428,
+          "true_positives": 162572
+        }
+      ],
+      "mode": "fixed",
+      "provenance": {
+        "kind": "checkpoint",
+        "path": "icons/silif/results/random_init_calibrated.pth"
+      },
+      "sample_count": 100,
+      "sample_start": 0,
+      "samples": [
+        {
+          "double_argmax": 19,
+          "index": 0,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 17,
+          "index": 1,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 1,
+          "index": 2,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 19,
+          "index": 3,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 10,
+          "index": 4,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 17,
+          "index": 5,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 7,
+          "index": 6,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 6,
+          "index": 7,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 4,
+          "index": 8,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 10,
+          "index": 9,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 19,
+          "index": 10,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 6,
+          "index": 11,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 2,
+          "index": 12,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 4,
+          "index": 13,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 10,
+          "index": 14,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 4,
+          "index": 15,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 16,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 2,
+          "index": 17,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 7,
+          "index": 18,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 7,
+          "index": 19,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 17,
+          "index": 20,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 18,
+          "index": 21,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 2,
+          "index": 22,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 19,
+          "index": 23,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 4,
+          "index": 24,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 1,
+          "index": 25,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 0,
+          "index": 26,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 5,
+          "index": 27,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 6,
+          "index": 28,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 7,
+          "index": 29,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 4,
+          "index": 30,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 31,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 7,
+          "index": 32,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 7,
+          "index": 33,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 1,
+          "index": 34,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 15,
+          "index": 35,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 19,
+          "index": 36,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 6,
+          "index": 37,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 15,
+          "index": 38,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 17,
+          "index": 39,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 17,
+          "index": 40,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 41,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 42,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 0,
+          "index": 43,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 0,
+          "sanafe_argmax": 0
+        },
+        {
+          "double_argmax": 2,
+          "index": 44,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 14,
+          "index": 45,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 19,
+          "index": 46,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 12,
+          "index": 47,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 12,
+          "sanafe_argmax": 12
+        },
+        {
+          "double_argmax": 19,
+          "index": 48,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 9,
+          "index": 49,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 9,
+          "sanafe_argmax": 9
+        },
+        {
+          "double_argmax": 18,
+          "index": 50,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 4,
+          "index": 51,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 52,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 53,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 15,
+          "index": 54,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 14,
+          "index": 55,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 14,
+          "sanafe_argmax": 14
+        },
+        {
+          "double_argmax": 4,
+          "index": 56,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 15,
+          "index": 57,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 7,
+          "index": 58,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 8,
+          "index": 59,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 4,
+          "index": 60,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 61,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 62,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 15,
+          "index": 63,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 8,
+          "index": 64,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 4,
+          "index": 65,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 17,
+          "index": 66,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 67,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 2,
+          "index": 68,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 2,
+          "index": 69,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 3,
+          "index": 70,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 19,
+          "index": 71,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 10,
+          "index": 72,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 10,
+          "sanafe_argmax": 10
+        },
+        {
+          "double_argmax": 7,
+          "index": 73,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 19,
+          "index": 74,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 2,
+          "index": 75,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 17,
+          "index": 76,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 19,
+          "index": 77,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 13,
+          "index": 78,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 13,
+          "sanafe_argmax": 13
+        },
+        {
+          "double_argmax": 1,
+          "index": 79,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 4,
+          "index": 80,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 81,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 15,
+          "index": 82,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 15,
+          "sanafe_argmax": 15
+        },
+        {
+          "double_argmax": 2,
+          "index": 83,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 17,
+          "index": 84,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 85,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 8,
+          "index": 86,
+          "label": 3,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 8,
+          "sanafe_argmax": 8
+        },
+        {
+          "double_argmax": 6,
+          "index": 87,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 6,
+          "sanafe_argmax": 6
+        },
+        {
+          "double_argmax": 19,
+          "index": 88,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 19,
+          "index": 89,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 7,
+          "index": 90,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 7,
+          "index": 91,
+          "label": 10,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 7,
+          "sanafe_argmax": 7
+        },
+        {
+          "double_argmax": 18,
+          "index": 92,
+          "label": 16,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        },
+        {
+          "double_argmax": 4,
+          "index": 93,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 19,
+          "index": 94,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 2,
+          "index": 95,
+          "label": 0,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 1,
+          "index": 96,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 1,
+          "sanafe_argmax": 1
+        },
+        {
+          "double_argmax": 4,
+          "index": 97,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 4,
+          "index": 98,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 4,
+          "sanafe_argmax": 4
+        },
+        {
+          "double_argmax": 18,
+          "index": 99,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 18,
+          "sanafe_argmax": 18
+        }
+      ],
+      "saturation_counts": {
+        "layer0_a_saturations": 0,
+        "layer0_a_values": 51200,
+        "layer0_alpha_saturations": 0,
+        "layer0_alpha_values": 51200,
+        "layer0_b_saturations": 0,
+        "layer0_b_values": 51200,
+        "layer0_beta_saturations": 0,
+        "layer0_beta_values": 51200,
+        "layer0_bias_saturations": 0,
+        "layer0_bias_to_state_operations": 51200,
+        "layer0_bias_to_state_saturations": 0,
+        "layer0_bias_values": 51200,
+        "layer0_drive_operations": 12800000,
+        "layer0_drive_saturations": 0,
+        "layer0_input_bias_operations": 12800000,
+        "layer0_input_bias_saturations": 0,
+        "layer0_input_saturations": 0,
+        "layer0_input_values": 12800000,
+        "layer0_reset_operations": 12800000,
+        "layer0_reset_saturations": 0,
+        "layer0_u_accumulate_operations": 12800000,
+        "layer0_u_accumulate_saturations": 0,
+        "layer0_u_alpha_operations": 12800000,
+        "layer0_u_alpha_saturations": 0,
+        "layer0_u_drive_operations": 12800000,
+        "layer0_u_drive_saturations": 0,
+        "layer0_w_a_operations": 12800000,
+        "layer0_w_a_saturations": 0,
+        "layer0_w_accumulate_a_operations": 12800000,
+        "layer0_w_accumulate_a_saturations": 0,
+        "layer0_w_accumulate_b_operations": 12800000,
+        "layer0_w_accumulate_b_saturations": 0,
+        "layer0_w_beta_operations": 12800000,
+        "layer0_w_beta_saturations": 0,
+        "layer0_w_spike_operations": 12800000,
+        "layer0_w_spike_saturations": 0,
+        "layer1_a_saturations": 0,
+        "layer1_a_values": 51200,
+        "layer1_alpha_saturations": 0,
+        "layer1_alpha_values": 51200,
+        "layer1_b_saturations": 0,
+        "layer1_b_values": 51200,
+        "layer1_beta_saturations": 0,
+        "layer1_beta_values": 51200,
+        "layer1_bias_saturations": 0,
+        "layer1_bias_to_state_operations": 51200,
+        "layer1_bias_to_state_saturations": 0,
+        "layer1_bias_values": 51200,
+        "layer1_drive_operations": 12800000,
+        "layer1_drive_saturations": 0,
+        "layer1_input_bias_operations": 12800000,
+        "layer1_input_bias_saturations": 0,
+        "layer1_input_saturations": 0,
+        "layer1_input_values": 12800000,
+        "layer1_reset_operations": 12800000,
+        "layer1_reset_saturations": 0,
+        "layer1_u_accumulate_operations": 12800000,
+        "layer1_u_accumulate_saturations": 0,
+        "layer1_u_alpha_operations": 12800000,
+        "layer1_u_alpha_saturations": 0,
+        "layer1_u_drive_operations": 12800000,
+        "layer1_u_drive_saturations": 0,
+        "layer1_w_a_operations": 12800000,
+        "layer1_w_a_saturations": 0,
+        "layer1_w_accumulate_a_operations": 12800000,
+        "layer1_w_accumulate_a_saturations": 0,
+        "layer1_w_accumulate_b_operations": 12800000,
+        "layer1_w_accumulate_b_saturations": 0,
+        "layer1_w_beta_operations": 12800000,
+        "layer1_w_beta_saturations": 0,
+        "layer1_w_spike_operations": 12800000,
+        "layer1_w_spike_saturations": 0
+      },
+      "saturation_total": 0,
+      "timings_seconds": {
+        "network_build_and_map": 0.9016130109957885,
+        "reference": 50.46259653795278,
+        "sanafe": 59.370508098974824,
+        "total": 113.514620499991
+      }
+    },
+    "fixed_start2000_n30_s8_p24": {
+      "argmax_agreement_percent": 100.0,
+      "argmax_matches": 30,
+      "argmax_total": 30,
+      "command": "python icons/silif/spike_match.py --checkpoint icons/silif/results/random_init_calibrated.pth --samples 30 --start 2000 --mode fixed --state-bits 8 --state-int-bits 7 --param-bits 24 --report icons/silif/results/spike_match_report.json",
+      "fixed_config": {
+        "formats": {
+          "a": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "b": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 19,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.999998092651367,
+            "minimum": -16.0,
+            "quantum": 1.9073486328125e-06,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "decay": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 0,
+            "integer_magnitude_bits": 7,
+            "maximum": 127.0,
+            "minimum": -128.0,
+            "quantum": 1.0,
+            "sign_bits": 1,
+            "total_bits": 8
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 8
+      },
+      "fixed_vs_double": {
+        "argmax_agreement_percent": 3.3333333333333335,
+        "argmax_matches": 1,
+        "argmax_total": 30,
+        "hidden_agreement_percent": 98.47986979166666,
+        "hidden_matches": 7563254,
+        "hidden_spike_metrics": {
+          "agreement_percent": 98.47986979166666,
+          "f1": 0.22181784247853678,
+          "false_negatives": 50084,
+          "false_positives": 66662,
+          "jaccard": 0.12474416163736553,
+          "matches": 7563254,
+          "precision": 0.19974550125448673,
+          "predicted_firing_rate_percent": 1.0846484375,
+          "predicted_spikes": 83301,
+          "recall": 0.24937427873446938,
+          "reference_firing_rate_percent": 0.8687890625,
+          "reference_spikes": 66723,
+          "silent_baseline_agreement_percent": 99.1312109375,
+          "total": 7680000,
+          "true_negatives": 7546615,
+          "true_positives": 16639
+        },
+        "hidden_total": 7680000,
+        "layers": [
+          {
+            "agreement_percent": 99.07382812499999,
+            "f1": 0.32561579156948633,
+            "false_negatives": 13996,
+            "false_positives": 21569,
+            "jaccard": 0.19446898145002378,
+            "layer": 0,
+            "matches": 3804435,
+            "precision": 0.28472890067982093,
+            "predicted_firing_rate_percent": 0.7852864583333334,
+            "predicted_spikes": 30155,
+            "recall": 0.380214329997343,
+            "reference_firing_rate_percent": 0.5880729166666667,
+            "reference_spikes": 22582,
+            "silent_baseline_agreement_percent": 99.41192708333332,
+            "total": 3840000,
+            "true_negatives": 3795849,
+            "true_positives": 8586
+          },
+          {
+            "agreement_percent": 97.88591145833333,
+            "f1": 0.16555140974642038,
+            "false_negatives": 36088,
+            "false_positives": 45093,
+            "jaccard": 0.09024587040814039,
+            "layer": 1,
+            "matches": 3758819,
+            "precision": 0.15152598502239115,
+            "predicted_firing_rate_percent": 1.3840104166666667,
+            "predicted_spikes": 53146,
+            "recall": 0.18243809610113046,
+            "reference_firing_rate_percent": 1.1495052083333335,
+            "reference_spikes": 44141,
+            "silent_baseline_agreement_percent": 98.85049479166666,
+            "total": 3840000,
+            "true_negatives": 3750766,
+            "true_positives": 8053
+          }
+        ]
+      },
+      "gates": {
+        "drop_reset_mutant_caught": null,
+        "failures": [],
+        "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": null,
+        "plugin_vs_reference_argmax_exact": true,
+        "plugin_vs_reference_positive_exact": true
+      },
+      "git_sha": "8b786060a308a6dcb9ce090934b6f9e21c65e4ee",
+      "hidden_agreement_percent": 100.0,
+      "hidden_matches": 7680000,
+      "hidden_spike_metrics": {
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 7680000,
+        "precision": 1.0,
+        "predicted_firing_rate_percent": 1.0846484375,
+        "predicted_spikes": 83301,
+        "recall": 1.0,
+        "reference_firing_rate_percent": 1.0846484375,
+        "reference_spikes": 83301,
+        "silent_baseline_agreement_percent": 98.91535156249999,
+        "total": 7680000,
+        "true_negatives": 7596699,
+        "true_positives": 83301
+      },
+      "hidden_total": 7680000,
+      "layer_agreement": [
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 0,
+          "matches": 3840000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 0.7852864583333334,
+          "predicted_spikes": 30155,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 0.7852864583333334,
+          "reference_spikes": 30155,
+          "silent_baseline_agreement_percent": 99.21471354166667,
+          "total": 3840000,
+          "true_negatives": 3809845,
+          "true_positives": 30155
+        },
+        {
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "layer": 1,
+          "matches": 3840000,
+          "precision": 1.0,
+          "predicted_firing_rate_percent": 1.3840104166666667,
+          "predicted_spikes": 53146,
+          "recall": 1.0,
+          "reference_firing_rate_percent": 1.3840104166666667,
+          "reference_spikes": 53146,
+          "silent_baseline_agreement_percent": 98.61598958333333,
+          "total": 3840000,
+          "true_negatives": 3786854,
+          "true_positives": 53146
+        }
+      ],
+      "mode": "fixed",
+      "provenance": {
+        "kind": "checkpoint",
+        "path": "icons/silif/results/random_init_calibrated.pth"
+      },
+      "sample_count": 30,
+      "sample_start": 2000,
+      "samples": [
+        {
+          "double_argmax": 1,
+          "index": 2000,
+          "label": 17,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 19,
+          "sanafe_argmax": 19
+        },
+        {
+          "double_argmax": 10,
+          "index": 2001,
+          "label": 9,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 2002,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 2,
+          "sanafe_argmax": 2
+        },
+        {
+          "double_argmax": 2,
+          "index": 2003,
+          "label": 11,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 18,
+          "index": 2004,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 10,
+          "index": 2005,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 4,
+          "index": 2006,
+          "label": 18,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 7,
+          "index": 2007,
+          "label": 19,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 17,
+          "index": 2008,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 4,
+          "index": 2009,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 7,
+          "index": 2010,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 7,
+          "index": 2011,
+          "label": 1,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 3,
+          "index": 2012,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 19,
+          "index": 2013,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        },
+        {
+          "double_argmax": 4,
+          "index": 2014,
+          "label": 6,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 19,
+          "index": 2015,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 14,
+          "index": 2016,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 5,
+          "sanafe_argmax": 5
+        },
+        {
+          "double_argmax": 17,
+          "index": 2017,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 11,
+          "index": 2018,
+          "label": 12,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 10,
+          "index": 2019,
+          "label": 7,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 3,
+          "index": 2020,
+          "label": 13,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 4,
+          "index": 2021,
+          "label": 4,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 3,
+          "sanafe_argmax": 3
+        },
+        {
+          "double_argmax": 0,
+          "index": 2022,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 10,
+          "index": 2023,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 11,
+          "sanafe_argmax": 11
+        },
+        {
+          "double_argmax": 7,
+          "index": 2024,
+          "label": 14,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 10,
+          "index": 2025,
+          "label": 5,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 2026,
+          "label": 8,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 2027,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 2028,
+          "label": 15,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 16,
+          "sanafe_argmax": 16
+        },
+        {
+          "double_argmax": 4,
+          "index": 2029,
+          "label": 2,
+          "layer_mismatches": [
+            0,
+            0
+          ],
+          "reference_argmax": 17,
+          "sanafe_argmax": 17
+        }
+      ],
+      "saturation_counts": {
+        "layer0_a_saturations": 0,
+        "layer0_a_values": 15360,
+        "layer0_alpha_saturations": 0,
+        "layer0_alpha_values": 15360,
+        "layer0_b_saturations": 0,
+        "layer0_b_values": 15360,
+        "layer0_beta_saturations": 0,
+        "layer0_beta_values": 15360,
+        "layer0_bias_saturations": 0,
+        "layer0_bias_to_state_operations": 15360,
+        "layer0_bias_to_state_saturations": 0,
+        "layer0_bias_values": 15360,
+        "layer0_drive_operations": 3840000,
+        "layer0_drive_saturations": 0,
+        "layer0_input_bias_operations": 3840000,
+        "layer0_input_bias_saturations": 0,
+        "layer0_input_saturations": 0,
+        "layer0_input_values": 3840000,
+        "layer0_reset_operations": 3840000,
+        "layer0_reset_saturations": 0,
+        "layer0_u_accumulate_operations": 3840000,
+        "layer0_u_accumulate_saturations": 0,
+        "layer0_u_alpha_operations": 3840000,
+        "layer0_u_alpha_saturations": 0,
+        "layer0_u_drive_operations": 3840000,
+        "layer0_u_drive_saturations": 0,
+        "layer0_w_a_operations": 3840000,
+        "layer0_w_a_saturations": 0,
+        "layer0_w_accumulate_a_operations": 3840000,
+        "layer0_w_accumulate_a_saturations": 0,
+        "layer0_w_accumulate_b_operations": 3840000,
+        "layer0_w_accumulate_b_saturations": 0,
+        "layer0_w_beta_operations": 3840000,
+        "layer0_w_beta_saturations": 0,
+        "layer0_w_spike_operations": 3840000,
+        "layer0_w_spike_saturations": 0,
+        "layer1_a_saturations": 0,
+        "layer1_a_values": 15360,
+        "layer1_alpha_saturations": 0,
+        "layer1_alpha_values": 15360,
+        "layer1_b_saturations": 0,
+        "layer1_b_values": 15360,
+        "layer1_beta_saturations": 0,
+        "layer1_beta_values": 15360,
+        "layer1_bias_saturations": 0,
+        "layer1_bias_to_state_operations": 15360,
+        "layer1_bias_to_state_saturations": 0,
+        "layer1_bias_values": 15360,
+        "layer1_drive_operations": 3840000,
+        "layer1_drive_saturations": 0,
+        "layer1_input_bias_operations": 3840000,
+        "layer1_input_bias_saturations": 0,
+        "layer1_input_saturations": 0,
+        "layer1_input_values": 3840000,
+        "layer1_reset_operations": 3840000,
+        "layer1_reset_saturations": 0,
+        "layer1_u_accumulate_operations": 3840000,
+        "layer1_u_accumulate_saturations": 0,
+        "layer1_u_alpha_operations": 3840000,
+        "layer1_u_alpha_saturations": 0,
+        "layer1_u_drive_operations": 3840000,
+        "layer1_u_drive_saturations": 0,
+        "layer1_w_a_operations": 3840000,
+        "layer1_w_a_saturations": 0,
+        "layer1_w_accumulate_a_operations": 3840000,
+        "layer1_w_accumulate_a_saturations": 0,
+        "layer1_w_accumulate_b_operations": 3840000,
+        "layer1_w_accumulate_b_saturations": 0,
+        "layer1_w_beta_operations": 3840000,
+        "layer1_w_beta_saturations": 0,
+        "layer1_w_spike_operations": 3840000,
+        "layer1_w_spike_saturations": 0
+      },
+      "saturation_total": 0,
+      "timings_seconds": {
+        "network_build_and_map": 0.6134392700041644,
+        "reference": 8.931657020002604,
+        "sanafe": 13.610815825028112,
+        "total": 24.39257155699306
+      }
+    }
+  }
+}
