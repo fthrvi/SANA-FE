@@ -38,3 +38,8 @@ add_library(silif_soma SHARED "silif_soma.cpp" "silif_family.cpp")
 target_include_directories(silif_soma PRIVATE ../src)
 target_link_libraries(silif_soma PRIVATE ${CMAKE_DL_LIBS})
 set_target_properties(silif_soma PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+
+add_library(adlif_soma SHARED "adlif_soma.cpp")
+target_include_directories(adlif_soma PRIVATE ../src)
+target_link_libraries(adlif_soma PRIVATE ${CMAKE_DL_LIBS})
+set_target_properties(adlif_soma PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
