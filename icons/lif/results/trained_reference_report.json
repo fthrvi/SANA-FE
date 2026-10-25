@@ -1,5 +1,5 @@
 {
-  "checkpoint_sha256": "0ce41b26fa61ef4ee1f82bd37548183fae394d2034da01fa99ad01bf0242c78b",
+  "checkpoint_sha256": "c66ad306071c792c7c28281a6ce9a8c38c8150fbf5a0125f9846ce20f25ac463",
   "format_selection": {
     "calibration_batch_size": 16,
     "calibration_dataset": "<silif-repo>/data/SHD/shd_train.h5",
@@ -27,11 +27,11 @@
           "total_bits": 24
         },
         "state": {
-          "fractional_bits": 22,
-          "integer_magnitude_bits": 9,
-          "maximum": 511.9999997615814,
-          "minimum": -512.0,
-          "quantum": 2.384185791015625e-07,
+          "fractional_bits": 21,
+          "integer_magnitude_bits": 10,
+          "maximum": 1023.9999995231628,
+          "minimum": -1024.0,
+          "quantum": 4.76837158203125e-07,
           "sign_bits": 1,
           "total_bits": 32
         }
@@ -42,19 +42,19 @@
     "chosen_integer_magnitude_bits": {
       "bias": 4,
       "decay_parameters": 1,
-      "drive": 9,
+      "drive": 10,
       "gain_parameters": null,
-      "state": 9,
-      "summed_input": 9
+      "state": 10,
+      "summed_input": 10
     },
     "gain_parameters_status": "not applicable to LIF",
     "measured_max_abs": {
-      "bias": 4.411650390703758,
+      "bias": 5.48318287530655,
       "decay_parameters": 0.9607894391523232,
-      "drive": 210.33484665484835,
+      "drive": 256.6228245764345,
       "gain_parameters": null,
-      "state": 64.89320382412868,
-      "summed_input": 209.71625009802034
+      "state": 79.43069442692078,
+      "summed_input": 255.9796286167433
     },
     "rule": "ceil(log2(max_abs)) + 1 magnitude headroom bit; one additional sign bit",
     "shared_format_classes": {
@@ -73,12 +73,32 @@
     },
     "strategy": "auto"
   },
-  "model_source": "checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth",
+  "model_source": "checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth",
   "parameter_extrema": {
     "alpha_max": 0.9607894391523232,
     "alpha_min": 0.8187307530779818,
-    "bias_max": 4.411650390703758,
-    "bias_min": -2.170998526849064
+    "bias_max": 5.48318287530655,
+    "bias_min": -3.2899021427157025
   },
-  "seed": 1729
+  "seed": 1729,
+  "trained_checkpoint_gate": {
+    "checkpoint": "<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth",
+    "gate_pass": true,
+    "initialization_explanation": "The reference forces hidden and readout state to zero; the original training evaluation initializes those states with torch.rand.",
+    "original_class_readout": {
+      "allclose_atol_1e_9": true,
+      "argmax_matches": 20,
+      "argmax_total": 20,
+      "max_abs_diff": 1.4210854715202004e-14,
+      "samples": 20
+    },
+    "run_json": "<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/run.json",
+    "training_test_acc_key": "test_acc",
+    "training_test_acc_raw": 0.8923216540404041,
+    "training_test_accuracy_fraction": 0.8923216540404041,
+    "zero_init_float64_test_accuracy": 0.8948763250883393,
+    "zero_init_float64_test_correct": 2026,
+    "zero_init_float64_test_total": 2264,
+    "zero_minus_training_accuracy": 0.002554671047935164
+  }
 }
