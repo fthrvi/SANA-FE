@@ -409,13 +409,30 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
         raise ValueError("invalid sweep sample range")
     base_config, format_selection = _select_config(args, model)
     configs = _sweep_configs(base_config, hold_integer_bits=args.format == "auto")
+    valid_configs = []
+    invalid_configs = {}
+    for name, config in configs:
+        try:
+            config.formats()
+        except ValueError as error:
+            # Auto sweeps deliberately retain the measured integer allocation.
+            # If a coarse total width cannot contain that allocation plus its
+            # sign bit, report the point as unrepresentable instead of silently
+            # shrinking its range or aborting the entire sweep.
+            invalid_configs[name] = {
+                "status": "unrepresentable",
+                "reason": str(error),
+                "requested_config": dict(vars(config)),
+            }
+        else:
+            valid_configs.append((name, config))
     accumulators = {
         name: {
             "spike_counts": [empty_spike_counts(), empty_spike_counts()],
             "argmax_matches": 0,
             "stats": defaultdict(int),
         }
-        for name, _ in configs
+        for name, _ in valid_configs
     }
     with torch.inference_mode():
         for batch_start in range(args.start, stop, args.batch_size):
@@ -423,7 +440,7 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
             x, _ = dataset.batch(range(batch_start, batch_stop))
             double_output, double_hidden = model.forward(x, arithmetic="double")
             double_argmax = torch.argmax(double_output, dim=1)
-            for name, config in configs:
+            for name, config in valid_configs:
                 accumulator = accumulators[name]
                 fixed_output, fixed_hidden = model.forward(
                     x,
@@ -443,8 +460,8 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
                     )
             print(f"completed {batch_stop}/{stop}", file=sys.stderr, flush=True)
     total = stop - args.start
-    results = {}
-    for name, config in configs:
+    results = dict(invalid_configs)
+    for name, config in valid_configs:
         accumulator = accumulators[name]
         layer_metrics = [
             spike_metrics(counts) for counts in accumulator["spike_counts"]
@@ -476,9 +493,20 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
         ("state", [f"state_{bits}" for bits in (8, 12, 16, 24, 32)]),
         ("param", [f"param_{bits}" for bits in (6, 8, 12, 16, 24)]),
     ):
-        hidden = [results[name]["hidden_agreement_vs_double_percent"] for name in names]
-        argmax = [results[name]["argmax_agreement_vs_double_percent"] for name in names]
+        measured_names = [name for name in names if name not in invalid_configs]
+        hidden = [
+            results[name]["hidden_agreement_vs_double_percent"]
+            for name in measured_names
+        ]
+        argmax = [
+            results[name]["argmax_agreement_vs_double_percent"]
+            for name in measured_names
+        ]
         monotonic[axis] = {
+            "measured_points": measured_names,
+            "unrepresentable_points": [
+                name for name in names if name in invalid_configs
+            ],
             "hidden_agreement_nondecreasing": _nondecreasing(hidden),
             "argmax_agreement_nondecreasing": _nondecreasing(argmax),
         }
@@ -493,11 +521,17 @@ def run_sweep(args: argparse.Namespace) -> dict[str, object]:
         "sample_start": args.start,
         "sample_count": total,
         "results": results,
+        "unrepresentable_points": invalid_configs,
         "monotonic": monotonic,
         "elapsed_seconds": time.perf_counter() - started,
     }
     report["gates"] = {
-        "monotonic": all(all(checks.values()) for checks in monotonic.values()),
+        "all_requested_points_representable": not invalid_configs,
+        "monotonic": all(
+            checks["hidden_agreement_nondecreasing"]
+            and checks["argmax_agreement_nondecreasing"]
+            for checks in monotonic.values()
+        ),
         "generous_fixed_vs_double_jaccard_per_layer_at_least_0_99": all(
             layer["jaccard"] >= 0.99
             for layer in results["state_32"]["layers_vs_double"]
@@ -548,6 +582,8 @@ def main() -> None:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(run, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(json.dumps(run, indent=2, sort_keys=True))
+        if not run["gates"]["all_requested_points_representable"]:
+            raise AssertionError("one or more fixed-point sweep widths are unrepresentable")
         if not run["gates"]["monotonic"]:
             raise AssertionError("fixed-point sweep is not monotone")
         if not run["gates"][

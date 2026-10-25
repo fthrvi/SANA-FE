@@ -1,41 +1,56 @@
 {
-  "bn_fold_max_abs_diff": 1.0302869668521453e-13,
-  "original_zero_init_spikes": {
-    "combined_agreement_percent": 100.0,
-    "layer_matches": [
-      512000,
-      512000
-    ],
-    "layer_totals": [
-      512000,
-      512000
-    ],
-    "samples": 4
-  },
   "parameter_extrema": {
-    "a_max": 0.9998328903243583,
-    "a_min": 0.00020660218860413249,
-    "alpha_max": 0.9606010147950188,
-    "alpha_min": 0.3690897120380775,
-    "b_max": 1.9983079407381474,
-    "b_min": 0.002729053372910739,
-    "beta_max": 0.9900440082210559,
-    "beta_min": 0.9608527917671577,
-    "bias_max": 0.6315664433180005,
-    "bias_min": -0.6254868205531278
+    "a_max": 1.0,
+    "a_min": 0.0,
+    "alpha_max": 0.9638532113038515,
+    "alpha_min": 0.2931383409573785,
+    "b_max": 2.0,
+    "b_min": 0.0,
+    "beta_max": 0.9948686817612634,
+    "beta_min": 0.935034348780849,
+    "bias_max": 1.458056354852774,
+    "bias_min": -1.3753312892576492
   },
   "provenance": {
-    "bn_dataset": "<silif-repo>/data/SHD/shd_train.h5",
-    "bn_samples": 256,
-    "kind": "random_init_calibrated",
-    "seed": 20261024
+    "best_valid_epoch": 73,
+    "epochs_done": 100,
+    "kind": "trained_checkpoint",
+    "path": "<icons-archive>/runs/SiLIF-N512-s9/checkpoints/best_model.pth",
+    "run_json": "<icons-archive>/runs/SiLIF-N512-s9/run.json",
+    "run_status": "ok"
   },
   "trained_model_gate": {
-    "ready_command_requires": [
-      "--checkpoint",
-      "--run-json"
-    ],
-    "reason": "no trained SiLIF checkpoint was supplied",
-    "status": "not_run"
+    "checkpoint": "<icons-archive>/runs/SiLIF-N512-s9/checkpoints/best_model.pth",
+    "float64_zero_init_full_test": {
+      "accuracy_percent": 91.91696113074205,
+      "correct": 2081,
+      "total": 2264
+    },
+    "initialization_explanation": "The hardware/reference contract initializes state to zero; the training run's original SNN evaluation initializes hidden and readout state with torch.rand, so the two accuracy figures need not match.",
+    "original_class_readout": {
+      "argmax_exact": true,
+      "argmax_matches": 20,
+      "argmax_total": 20,
+      "initialization": "zero",
+      "max_abs_difference": 7.105427357601002e-15,
+      "samples": 20,
+      "tolerance": 1e-09,
+      "within_tolerance": true
+    },
+    "status": "complete",
+    "training_run_test_acc": {
+      "accuracy_percent": 91.93892045454545,
+      "all_matches": [
+        {
+          "json_location": "test_acc",
+          "value_as_stored": 0.9193892045454546
+        }
+      ],
+      "json_location": "test_acc",
+      "path": "<icons-archive>/runs/SiLIF-N512-s9/run.json",
+      "status": "found",
+      "value_as_stored": 0.9193892045454546
+    },
+    "zero_minus_training_accuracy_pp": -0.02195932380340082
   }
 }

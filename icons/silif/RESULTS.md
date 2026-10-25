@@ -9,19 +9,23 @@ state, decay, gain, folded bias, and summed-input/drive their own formats.
 `a` and `b` share the measured gain-class allocation. Synaptic weights remain
 float64. `--format manual` retains explicit integer-bit control.
 
-### Trained status: PENDING-TRAINED
+### Trained status: FAIL
 
-There is still no trained SiLIF checkpoint under
-`<icons-archive>/runs/`. The two matching run directories,
-`SiLIF-N512-s9` and `SiLIF-N512-s15`, both failed at epoch 0 on 2026-10-24
-because the CARC jobs attempted to open
-`//Local/datasets/SHD//shd_train.h5`; each `run.json` has `checkpoint: null`.
-Consequently trained G3a/G3b/G3c are honestly **PENDING-TRAINED**. The results
-below use the committed calibrated random-init checkpoint and are labeled as
-such; they are not evidence about a trained model.
+The trained SiLIF checkpoint is valid and the trained reference, G3a, G3b,
+and generous-format G3c checks pass. The overall trained status is nonetheless
+**FAIL**, because the fixed-width sweep's required `state_8` point cannot
+represent the auto-selected drive range: it needs eight magnitude bits plus a
+sign in an eight-bit word. The integer allocation was not clamped and no gate
+or threshold was loosened. The sweep reporter now records such a point as
+unrepresentable, retains the measurements for every representable point, and
+fails `all_requested_points_representable`.
 
-When a matching checkpoint arrives, these are the exact trained commands (the
-glob deliberately matches the real `SiLIF-N512-s9*` directory naming):
+Checkpoint provenance: best validation epoch 73, 100 epochs completed, run
+status `ok`. The checkpoint SHA-256 is
+`3e5ae518a76788487c1f0464297427ffef6627ddade222ea7e9fa121a9149e32`.
+
+The three exact trained commands were (the glob deliberately matches the real
+`SiLIF-N512-s9*` directory naming):
 
 ```bash
 checkpoint="$(ls -1t <icons-archive>/runs/SiLIF-N512-s9*/checkpoints/best_model.pth | head -n 1)"
@@ -43,9 +47,82 @@ python icons/silif/spike_match.py \
   --report icons/silif/results/fixed_sweep_report.json
 ```
 
-For a trained checkpoint, each JSON report records the selected checkpoint,
-its sibling `run.json`, `best_valid_epoch`, and `epochs_done`; the current
-failed runs have no best epoch to report.
+The first exact G3c invocation exposed the unrepresentable `state_8` point and
+aborted before writing a report. The reporter was hardened without changing
+the formats: its rerun measured the other nine points and recorded `state_8`
+as unrepresentable. Final G3c status remains FAIL for the missing required
+measurement.
+
+### Trained reference and selected formats
+
+The float64 zero-init reference classified 2,081/2,264 test samples correctly
+(`91.916961%`). The training run recorded `91.938920%`, a zero-init difference
+of `-0.021959` percentage points. This small difference is expected because
+the hardware/reference contract starts hidden and readout state at zero while
+the training class evaluates with `torch.rand` initialization. With identical
+zero-initialized hidden spikes, the folded readout matched the original class
+on 20/20 argmaxes; maximum absolute output difference was
+`7.105427357601002e-15`.
+
+Auto-ranging measured the first 64 sequential SHD training samples. Integer
+counts exclude the sign bit.
+
+| Class | Measured max abs | Total bits | Magnitude integer bits | Fraction bits | Representable range |
+|---|---:|---:|---:|---:|---:|
+| state (`u`, `w`) | 39.438550338 | 32 | 7 | 24 | `[-128, 127.9999999404]` |
+| decay (`alpha`, `beta`) | 0.994868682 | 24 | 1 | 22 | `[-2, 1.9999997616]` |
+| gain (`a`, `b`) | 2.000000000 | 24 | 2 | 21 | `[-4, 3.9999995232]` |
+| folded bias | 1.458056355 | 24 | 2 | 21 | `[-4, 3.9999995232]` |
+| summed input / drive | 96.675500669 | 32 | 8 | 23 | `[-256, 255.9999998808]` |
+
+Layer-0 dynamic maxima were `|u|=39.438550338`, `|w|=21.296216418`, summed
+input `96.459559257`, input plus bias `96.675500669`, and drive
+`96.399878743`. Layer 1 measured `9.403686365`, `14.333158238`,
+`34.111523558`, `33.851483526`, and `33.522213003`, respectively.
+
+### Trained G3a/G3b
+
+On test samples 0–99, compiled fixed vs fixed reference and auto-fixed vs
+float64 double both matched every spike in both layers. Readout argmax matched
+100/100, and saturation counts by class were
+`[state=0, decay=0, gain=0, bias=0, drive=0]`.
+
+| Comparison | Layer | Precision | Recall | Jaccard |
+|---|---:|---:|---:|---:|
+| compiled fixed vs fixed reference | 0 | 1.0 | 1.0 | 1.0 |
+| compiled fixed vs fixed reference | 1 | 1.0 | 1.0 | 1.0 |
+| auto-fixed vs float64 double | 0 | 1.0 | 1.0 | 1.0 |
+| auto-fixed vs float64 double | 1 | 1.0 | 1.0 | 1.0 |
+
+The drop-reset mutation was caught: combined precision `0.806859364`, recall
+`0.344451778`, and Jaccard `0.318214197`.
+
+### Trained G3c full-test sweep
+
+All nine measured points processed the full 2,264-sample test set. Their
+per-class saturation vector was always `[0, 0, 0, 0, 0]` in the order state,
+decay, gain, bias, drive. Hidden agreement and readout argmax were
+non-decreasing across the measured points on both axes. `state_8` is not a
+measurement: retaining the trained allocation requests eight drive magnitude
+bits plus a sign, which does not fit in eight total bits.
+
+| Point | Status | Old agreement | L0 P / R / Jaccard | L1 P / R / Jaccard | Argmax vs double |
+|---|---|---:|---:|---:|---:|
+| state 8 | unrepresentable | — | — | — | — |
+| state 12 | measured | 99.047190% | 0.763439474 / 0.819915866 / 0.653808918 | 0.510236160 / 0.566063440 / 0.366775533 | 1,599/2,264 (70.627208%) |
+| state 16 | measured | 99.824496% | 0.986879570 / 0.983305441 / 0.970616654 | 0.889113696 / 0.883199663 / 0.795568772 | 2,226/2,264 (98.321555%) |
+| state 24 | measured | 99.998851% | 0.999960351 / 0.999941599 / 0.999901955 | 0.999224510 / 0.999198732 / 0.998424484 | 2,264/2,264 (100.000000%) |
+| state 32 | measured | 99.999921% | 0.999995178 / 0.999994374 / 0.999989552 | 0.999945898 / 0.999948653 / 0.999894556 | 2,264/2,264 (100.000000%) |
+| params 6 | measured | 98.956867% | 0.717855202 / 0.782597561 / 0.598503304 | 0.488685653 / 0.506832197 / 0.331197680 | 1,894/2,264 (83.657244%) |
+| params 8 | measured | 99.392630% | 0.892872985 / 0.894569353 / 0.807861173 | 0.657873347 / 0.660903662 / 0.491852646 | 2,163/2,264 (95.538869%) |
+| params 12 | measured | 99.854397% | 0.987911167 / 0.987482162 / 0.975692302 | 0.905786599 / 0.905848082 / 0.827848377 | 2,224/2,264 (98.233216%) |
+| params 16 | measured | 99.986500% | 0.999281773 / 0.999273206 / 0.998556022 | 0.990902282 / 0.990850161 / 0.981917423 | 2,257/2,264 (99.690813%) |
+| params 24 | measured | 99.999921% | 0.999995178 / 0.999994374 / 0.999989552 | 0.999945898 / 0.999948653 / 0.999894556 | 2,264/2,264 (100.000000%) |
+
+The generous 32-state/24-parameter gate itself passes: both layer Jaccards
+exceed `0.99`, readout argmax is 2,264/2,264, and every saturation count is
+zero. The sweep elapsed time was `346.306 s`. The trained outcome remains FAIL
+solely because all requested sweep widths were not representable.
 
 ### Random-init calibration ranges and selected formats
 
@@ -129,11 +206,11 @@ agreement value. Plug-in vs matching reference requires precision = recall =
 `1.0`; generous fixed vs float64 double requires Jaccard >= `0.99` in each
 layer.
 
-The trained-model gate is ready but **not run** for SiLIF because no trained
-SiLIF checkpoint is present. The only current SiLIF `run.json` files describe
-the two epoch-0 failures documented above. The committed
+At the time of the GATE-FIX run, the trained-model gate was ready but not run
+because no trained SiLIF checkpoint was then present. The
 `random_init_calibrated.pth` is deliberately random-init calibration evidence,
-not a trained checkpoint, and is not mislabeled as one.
+not a trained checkpoint, and was not mislabeled as one. See the trained
+outcome above for the later checkpoint run.
 
 ### Positive-class plug-in gates
 
@@ -242,15 +319,13 @@ The pinned `SiLIFLayer._rf_cell` equations are implemented by the independent
 passed. Raw machine-readable evidence is in `icons/silif/results/`.
 
 At the time of this prior run, no trained SHD SiLIF checkpoint was available.
-The archive still has none; the two newer attempts failed at epoch 0 as
-documented in the AUTORANGE section. The committed
+The two attempts then present had failed at epoch 0. The committed
 `random_init_calibrated.pth` was therefore created from the original pinned
 `SNN(..., neuron_type="SiLIF")` class with seed `20261024`. BatchNorm running
 statistics were computed from the first 256 SHD training samples, using
 zero-initialized SiLIF state between layers. Its SHA-256 is
 `1444e581528e5b4e2dd45dfc3fc8e42493b8ae231ca1e08709d3e8018882aa82`.
-Every Python tool accepts `--checkpoint` so the same gates can be rerun on a
-trained checkpoint later.
+Every Python tool accepts `--checkpoint`; the trained rerun is reported above.
 
 The two P2 specification files named by `SPEC-PLUGIN.md` (`SPEC-P2.md` and
 `SPEC-P2-FIX.md`) were not present in this worktree or its Git history.
