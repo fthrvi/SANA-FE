@@ -506,3 +506,9 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
 - The graded-value registry is mutex protected, keyed by explicit global
   source IDs, and rejects two live chips claiming the same IDs. Neuron states
   and saturation counters are instance-owned rather than file-static.
+
+## Decision on the G3c monotonicity FAIL (author, 2026-10-24)
+
+The 11→12-bit state dip is kept on record as a FAIL. The gate is not changed after seeing the data. Both points are in the
+broken regime (combined Jaccard ≈ 0.23, argmax 27% at both), so the paper does not claim monotonicity; it reports the
+cliff (state ≥ 16–24 bits, params ≥ 8–12 bits) and the measured table as-is.
