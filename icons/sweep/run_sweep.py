@@ -31,6 +31,8 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[2]
 SWEEP_ROOT = ROOT / "icons" / "sweep"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 DEFAULT_ARCHIVE = Path("<icons-archive>/runs")
 DEFAULT_RESULTS = SWEEP_ROOT / "results"
 P3_SOURCE = ROOT / "tests" / "unit" / "test_memory_aware_core.cpp"
@@ -245,8 +247,17 @@ def _source_value(
     return matches[0]
 
 
-def read_p3_constants(source: Path = P3_SOURCE) -> dict[str, Any]:
+def read_p3_constants(
+    source: Path = P3_SOURCE,
+    *,
+    memory_mode: str = "unified",
+    split_calibration: int | None = None,
+) -> dict[str, Any]:
     """Read P3 widths/budget/energy from their authoritative C++ test source."""
+    if memory_mode not in {"unified", "split"}:
+        raise ValueError(f"unsupported memory mode: {memory_mode!r}")
+    if memory_mode == "split" and split_calibration is None:
+        raise ValueError("--split-calibration is required with --memory-mode split")
     source = Path(source)
     lines = source.read_text(encoding="utf-8").splitlines()
     widths: dict[str, int] = {}
@@ -262,12 +273,46 @@ def read_p3_constants(source: Path = P3_SOURCE) -> dict[str, Any]:
         )
         widths[model_type] = value
         width_lines[model_type] = line
-    kib, budget_line = _source_value(
+    kib, unified_budget_line = _source_value(
         lines,
         r"(\d+)UL\s*\*\s*1024UL\s*\*\s*8UL",
         int,
         "unified KiB budget",
     )
+    calibration_text, calibration_line = _source_value(
+        lines,
+        r"for\s*\(const int calibration\s*:\s*\{([^}]+)\}\)",
+        str,
+        "split calibration set",
+    )
+    split_calibrations = tuple(
+        int(value.strip()) for value in calibration_text.split(",")
+    )
+    split_multiplier, split_budget_line = _source_value(
+        lines,
+        r"static_cast<size_t>\(calibration\)\s*\*\s*(\d+)UL",
+        int,
+        "split budget multiplier",
+    )
+    if split_calibration is not None and split_calibration not in split_calibrations:
+        raise ValueError(
+            f"split calibration {split_calibration} is not defined by {source}; "
+            f"available values are {split_calibrations}"
+        )
+    if memory_mode == "split":
+        assert split_calibration is not None
+        memory_bits = split_calibration * split_multiplier
+        memory_provenance = {
+            "file": str(source.resolve()),
+            "line": split_budget_line,
+            "calibration_line": calibration_line,
+            "derivation": f"{split_calibration} * {split_multiplier}",
+        }
+    else:
+        memory_bits = kib * 1024 * 8
+        memory_provenance = {
+            "file": str(source.resolve()), "line": unified_budget_line
+        }
     access, access_line = _source_value(
         lines, r"stock_access\s*=\s*([0-9.eE+-]+)", float, "stock access energy"
     )
@@ -283,7 +328,10 @@ def read_p3_constants(source: Path = P3_SOURCE) -> dict[str, Any]:
     return {
         "source": str(source.resolve()),
         "neuron_bits": widths,
-        "memory_bits": kib * 1024 * 8,
+        "memory_mode": memory_mode,
+        "split_calibration": split_calibration,
+        "split_calibrations": split_calibrations,
+        "memory_bits": memory_bits,
         "weight_bits": WEIGHT_BITS,
         "count_cap": COUNT_CAP,
         "energy_access_per_bit": {
@@ -296,7 +344,7 @@ def read_p3_constants(source: Path = P3_SOURCE) -> dict[str, Any]:
                 kind: {"file": str(source.resolve()), "line": width_lines[kind]}
                 for kind in TYPE_ORDER
             },
-            "memory_bits": {"file": str(source.resolve()), "line": budget_line},
+            "memory_bits": memory_provenance,
             "energy_access_per_bit": {
                 "file": str(source.resolve()),
                 "line": access_line,
@@ -312,7 +360,7 @@ def read_p3_constants(source: Path = P3_SOURCE) -> dict[str, Any]:
             },
             "weight_bits": {
                 "file": str(source.resolve()),
-                "line": budget_line + 1,
+                "line": unified_budget_line + 1,
                 "note": "mapped_capacity call immediately following budget",
             },
         },
@@ -365,6 +413,10 @@ def _cost_provenance(constants: dict[str, Any], model_type: str) -> dict[str, An
         }
     result.update(
         {
+            "memory_mode": {
+                "value": constants["memory_mode"],
+                **constants["provenance"]["memory_bits"],
+            },
             "memory_bits": {
                 "value": constants["memory_bits"],
                 **constants["provenance"]["memory_bits"],
@@ -434,9 +486,15 @@ def write_architecture(
     *,
     p3_source: Path = P3_SOURCE,
     core_count: int = CORE_COUNT,
+    memory_mode: str = "unified",
+    split_calibration: int | None = None,
 ) -> dict[str, Any]:
     """Write the common memory-aware architecture and return its constants."""
-    constants = read_p3_constants(p3_source)
+    constants = read_p3_constants(
+        p3_source,
+        memory_mode=memory_mode,
+        split_calibration=split_calibration,
+    )
     plugin_file, soma_model, input_model, synapse_model = PLUGIN_INFO[model_type]
     plugin = (ROOT / "build" / "plugins" / plugin_file).resolve()
     if not plugin.is_file():
@@ -473,7 +531,7 @@ architecture:
             buffer_inside_unit: false
             max_neurons_supported: {COUNT_CAP}
             memory_bits: {constants['memory_bits']}
-            memory_mode: unified
+            memory_mode: {constants['memory_mode']}
           axon_in:
             - name: loihi_in
               attributes:
@@ -885,6 +943,13 @@ def _map_layer(
     return core_index + 1
 
 
+def _layer_capacity(constants: dict[str, Any], neuron_bits: int, fan_in: int) -> int:
+    charge = neuron_bits
+    if constants["memory_mode"] == "unified":
+        charge += fan_in * constants["weight_bits"]
+    return min(constants["count_cap"], constants["memory_bits"] // charge)
+
+
 def build_network(sanafe, arch, model, model_type: str, width: int, sample: torch.Tensor, constants):
     net = sanafe.Network()
     inputs = net.create_neuron_group(
@@ -906,9 +971,9 @@ def build_network(sanafe, arch, model, model_type: str, width: int, sample: torc
     core_layers: dict[int, str] = {}
     next_core = _map_layer(inputs, cores, 0, COUNT_CAP, "input", core_layers)
     neuron_bits = constants["neuron_bits"][model_type]
-    cap0 = min(COUNT_CAP, constants["memory_bits"] // (neuron_bits + N_INPUTS * WEIGHT_BITS))
+    cap0 = _layer_capacity(constants, neuron_bits, N_INPUTS)
     next_core = _map_layer(hidden0, cores, next_core, cap0, "hidden0", core_layers)
-    cap1 = min(COUNT_CAP, constants["memory_bits"] // (neuron_bits + width * WEIGHT_BITS))
+    cap1 = _layer_capacity(constants, neuron_bits, width)
     _map_layer(hidden1, cores, next_core, cap1, "hidden1", core_layers)
     for index, neuron in enumerate(inputs):
         neuron.set_attributes(
@@ -1053,12 +1118,13 @@ def _mapping_report(
             charge = int(core["memory_bits_used"]) // mapped
             memory_capacity = int(core["memory_bits"]) // charge
             count_capacity = int(core["max_neurons_supported"])
-            if memory_capacity < count_capacity:
+            # At equality memory is still a binding constraint: one more
+            # neuron would exceed both limits.  This matters for the P3
+            # split-49 LIF calibration, which exactly fills both at 1,024.
+            if memory_capacity <= count_capacity:
                 binding = "memory"
-            elif count_capacity < memory_capacity:
-                binding = "count"
             else:
-                binding = "tie"
+                binding = "count"
             row = {
                 "id": int(core["id"]),
                 "name": core["name"],
@@ -1081,7 +1147,16 @@ def _git_sha() -> str:
     ).strip()
 
 
-def _base_output(run: RunSpec, precision: dict[str, Any], sample_set: dict[str, Any], command: str):
+def _base_output(
+    run: RunSpec,
+    precision: dict[str, Any],
+    sample_set: dict[str, Any],
+    command: str,
+    *,
+    memory_mode: str = "unified",
+    memory_bits: int | None = None,
+    split_calibration: int | None = None,
+):
     return {
         "schema_version": 1,
         "run_name": run.name,
@@ -1097,6 +1172,9 @@ def _base_output(run: RunSpec, precision: dict[str, Any], sample_set: dict[str, 
         },
         "training_test_acc": run.training_test_acc,
         "precision": precision,
+        "memory_mode": memory_mode,
+        "memory_bits": memory_bits,
+        "split_calibration": split_calibration,
         "sample_set": {
             "id": sample_set["id"],
             "count": len(sample_set["sample_ids"]),
@@ -1116,12 +1194,18 @@ def failed_output(
     sample_set: dict[str, Any] | None = None,
     command: str = "",
     status: str = "failed",
+    memory_mode: str = "unified",
+    memory_bits: int | None = None,
+    split_calibration: int | None = None,
 ) -> dict[str, Any]:
     payload = _base_output(
         run,
         precision or {},
         sample_set or {"id": "unknown", "sample_ids": []},
         command,
+        memory_mode=memory_mode,
+        memory_bits=memory_bits,
+        split_calibration=split_calibration,
     )
     payload.update(
         status=status,
@@ -1141,11 +1225,20 @@ def run_one(
     param_bits: int = 24,
     p3_source: Path = P3_SOURCE,
     command: str = "",
+    memory_mode: str = "unified",
+    split_calibration: int | None = None,
 ) -> dict[str, Any]:
     """Execute one checkpoint/precision point and atomically write its JSON."""
     started = time.perf_counter()
     precision: dict[str, Any] = {"state_bits": state_bits, "param_bits": param_bits}
+    memory_bits: int | None = None
     try:
+        requested_constants = read_p3_constants(
+            p3_source,
+            memory_mode=memory_mode,
+            split_calibration=split_calibration,
+        )
+        memory_bits = requested_constants["memory_bits"]
         sys.path.insert(0, str(ROOT / "build"))
         import sanafe
 
@@ -1159,7 +1252,12 @@ def run_one(
         precision["overflow"] = "saturate" if run.model_type == "adLIF" else "refuse"
         arch_path = output.with_suffix(".arch.yaml")
         constants = write_architecture(
-            arch_path, run.model_type, precision, p3_source=p3_source
+            arch_path,
+            run.model_type,
+            precision,
+            p3_source=p3_source,
+            memory_mode=memory_mode,
+            split_calibration=split_calibration,
         )
         arch_sha = sha256_file(arch_path)
         first, _ = dataset.sample(sample_set["sample_ids"][0])
@@ -1227,7 +1325,15 @@ def run_one(
                     }
                 )
         count = len(sample_set["sample_ids"])
-        payload = _base_output(run, precision, sample_set, command)
+        payload = _base_output(
+            run,
+            precision,
+            sample_set,
+            command,
+            memory_mode=memory_mode,
+            memory_bits=memory_bits,
+            split_calibration=split_calibration,
+        )
         payload.update(
             status="ok",
             architecture={"path": str(arch_path), "sha256": arch_sha},
@@ -1277,7 +1383,8 @@ def run_one(
         status = "unrepresentable" if "unrepresentable:" in str(error) else "failed"
         return failed_output(
             output, run, error, precision=precision, sample_set=sample_set,
-            command=command, status=status,
+            command=command, status=status, memory_mode=memory_mode,
+            memory_bits=memory_bits, split_calibration=split_calibration,
         )
 
 
@@ -1290,6 +1397,11 @@ def _load_sample_set(path: Path) -> dict[str, Any]:
 
 def _run_selected(args, runs: list[RunSpec]) -> int:
     sample_set = _load_sample_set(args.sample_ids)
+    memory_constants = read_p3_constants(
+        args.p3_source,
+        memory_mode=args.memory_mode,
+        split_calibration=args.split_calibration,
+    )
     selected = [run for run in runs if args.name is None or run.name in args.name]
     if args.seed9_only:
         selected = [run for run in selected if run.seed == 9]
@@ -1320,11 +1432,17 @@ def _run_selected(args, runs: list[RunSpec]) -> int:
         child = [
             sys.executable, str(Path(__file__).resolve()),
             "--archive", str(args.archive), "--results", str(args.results),
-            "--p3-source", str(args.p3_source), "single",
+            "--p3-source", str(args.p3_source),
+            "--memory-mode", args.memory_mode,
+        ]
+        if args.split_calibration is not None:
+            child.extend(["--split-calibration", str(args.split_calibration)])
+        child.extend([
+            "single",
             "--sample-ids", str(args.sample_ids), "--name", run.name,
             "--state-bits", str(state), "--param-bits", str(param),
             "--output", str(output), "--command", command,
-        ]
+        ])
         completed = subprocess.run(
             child, cwd=ROOT, text=True, capture_output=True, check=False,
             env=worker_env,
@@ -1338,6 +1456,9 @@ def _run_selected(args, runs: list[RunSpec]) -> int:
                 ),
                 precision={"state_bits": state, "param_bits": param},
                 sample_set=sample_set, command=command,
+                memory_mode=args.memory_mode,
+                memory_bits=memory_constants["memory_bits"],
+                split_calibration=args.split_calibration,
             )
         return output, json.loads(output.read_text(encoding="utf-8"))
 
@@ -1456,11 +1577,15 @@ def measure_and_decide(
     return decision
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
     parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS)
     parser.add_argument("--p3-source", type=Path, default=P3_SOURCE)
+    parser.add_argument(
+        "--memory-mode", choices=("unified", "split"), default="unified"
+    )
+    parser.add_argument("--split-calibration", type=int, choices=(49, 64))
     sub = parser.add_subparsers(dest="action", required=True)
 
     discover = sub.add_parser("discover")
@@ -1495,7 +1620,22 @@ def main() -> None:
     single.add_argument("--output", type=Path, required=True)
     single.add_argument("--command", default="")
 
-    args = parser.parse_args()
+    return parser
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.memory_mode == "split" and args.split_calibration is None:
+        parser.error("--split-calibration is required with --memory-mode split")
+    if args.memory_mode == "unified" and args.split_calibration is not None:
+        parser.error("--split-calibration is only valid with --memory-mode split")
+    return args
+
+
+def main() -> None:
+    args = parse_args()
+
     runs = discover_runs(args.archive)
     if args.action == "discover":
         _write_inventory(args.output, runs)
@@ -1509,6 +1649,8 @@ def main() -> None:
             run, _load_sample_set(args.sample_ids), args.output,
             state_bits=args.state_bits, param_bits=args.param_bits,
             p3_source=args.p3_source, command=args.command,
+            memory_mode=args.memory_mode,
+            split_calibration=args.split_calibration,
         )
         raise SystemExit(1 if result["status"] == "failed" else 0)
     module = _import_reference("CSiLIF", 512)

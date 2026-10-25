@@ -100,6 +100,43 @@ def test_arch_neuron_bits_are_read_from_mutable_p3_source(tmp_path):
     assert "neuron_bits: 49" not in path.read_text()
 
 
+def test_default_arch_is_byte_identical_to_finished_unified_sweep(tmp_path):
+    result_path = run_sweep.DEFAULT_RESULTS / "LIF-N64-s9-lr0.01-d0.25.json"
+    result = json.loads(result_path.read_text())
+    expected = Path(result["architecture"]["path"])
+    generated = tmp_path / "arch.yaml"
+    run_sweep.write_architecture(generated, "LIF", result["precision"])
+    assert generated.read_bytes() == expected.read_bytes()
+
+
+def test_split_arch_budget_is_read_from_mutable_p3_source(tmp_path):
+    source = tmp_path / "p3.cpp"
+    source.write_text(
+        run_sweep.P3_SOURCE.read_text().replace(
+            "static_cast<size_t>(calibration) * 1024UL",
+            "static_cast<size_t>(calibration) * 2048UL",
+            1,
+        )
+    )
+    path = tmp_path / "split.yaml"
+    precision = {
+        "state_bits": 32, "param_bits": 24, "state_int_bits": 10,
+        "alpha_int_bits": 1, "bias_int_bits": 4,
+    }
+    constants = run_sweep.write_architecture(
+        path, "LIF", precision, p3_source=source,
+        memory_mode="split", split_calibration=49,
+    )
+    assert constants["memory_bits"] == 49 * 2048
+    assert "memory_bits: 100352" in path.read_text()
+    assert "memory_mode: split" in path.read_text()
+
+
+def test_split_mode_requires_calibration():
+    with pytest.raises(SystemExit):
+        run_sweep.parse_args(["--memory-mode", "split", "discover"])
+
+
 def _spec(tmp_path: Path, *, collapsed: bool = False, seed: int = 9) -> RunSpec:
     checkpoint = tmp_path / f"checkpoint-{seed}.pth"
     checkpoint.write_bytes(b"checkpoint")
@@ -150,7 +187,7 @@ def test_summarize_excludes_collapsed_from_mean_but_reports_count():
     assert row["cores"].startswith("2 ")
 
 
-def test_tiny_real_sanafe_end_to_end(tmp_path):
+def test_tiny_real_sanafe_split_end_to_end(tmp_path):
     archive = run_sweep.DEFAULT_ARCHIVE
     runs = run_sweep.discover_runs(archive)
     spec = next(
@@ -160,7 +197,8 @@ def test_tiny_real_sanafe_end_to_end(tmp_path):
     output = tmp_path / f"{spec.name}.json"
     result = run_sweep.run_one(
         spec, {"id": "tiny-real-0-1", "sample_ids": [0, 1]}, output,
-        command="pytest tiny real end-to-end",
+        command="pytest tiny real split end-to-end",
+        memory_mode="split", split_calibration=49,
     )
     assert result["status"] == "ok", result.get("error")
     for field in (
@@ -169,8 +207,19 @@ def test_tiny_real_sanafe_end_to_end(tmp_path):
         "energy", "time_steps_per_inference", "simulated_latency",
         "spikes_per_inference", "sanafe_accuracy", "float64_reference_agreement",
         "git_sha", "architecture", "timings_seconds", "command",
+        "memory_mode", "memory_bits", "split_calibration",
     ):
         assert field in result
+    assert result["memory_mode"] == "split"
+    assert result["memory_bits"] == 49 * 1024
+    assert result["split_calibration"] == 49
+    hidden = [
+        core for core in result["cores_used"]["cores"]
+        if core["layer"].startswith("hidden")
+    ]
+    assert hidden
+    assert all(core["binding_limit"] == "memory" for core in hidden)
+    assert all(core["memory_bits"] // 49 == 1024 for core in hidden)
     assert result["sample_set"]["count"] == 2
     assert result["architecture"]["sha256"] == run_sweep.sha256_file(
         Path(result["architecture"]["path"])

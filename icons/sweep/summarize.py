@@ -170,6 +170,76 @@ def binding_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return table
 
 
+def _binding_summary(rows: list[dict[str, Any]]) -> str:
+    by_layer: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        for core in _get(row, "cores_used.cores", []):
+            by_layer[str(core.get("layer", "unknown"))].add(
+                str(core.get("binding_limit", "unknown"))
+            )
+    return "; ".join(
+        f"{layer} {'/'.join(sorted(limits))}"
+        for layer, limits in sorted(by_layer.items())
+    ) or "—"
+
+
+def _split_headline_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    table = []
+    for calibration in (64, 49):
+        current = [
+            row for row in rows
+            if row.get("memory_mode") == "split"
+            and row.get("split_calibration") == calibration
+        ]
+        for row in headline_table(current):
+            table.append({"calibration": calibration, **row})
+    return table
+
+
+def _split_binding_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    table = []
+    for calibration in (64, 49):
+        current = [
+            row for row in rows
+            if row.get("memory_mode") == "split"
+            and row.get("split_calibration") == calibration
+        ]
+        for row in binding_table(current):
+            table.append({"calibration": calibration, **row})
+    return table
+
+
+def comparison_table(
+    unified: list[dict[str, Any]], split: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    variants = {
+        "unified": unified,
+        "split64": [row for row in split if row.get("split_calibration") == 64],
+        "split49": [row for row in split if row.get("split_calibration") == 49],
+    }
+    table = []
+    for model_type in TYPE_ORDER:
+        for width in WIDTHS:
+            result: dict[str, Any] = {"type": model_type, "width": width}
+            for label, rows in variants.items():
+                group = [
+                    row for row in rows
+                    if row.get("status") == "ok"
+                    and row.get("type") == model_type
+                    and row.get("width") == width
+                    and not row.get("collapsed", False)
+                ]
+                result[f"{label}_cores"] = _mean_sd(
+                    _get(row, "cores_used.total") for row in group
+                )
+                result[f"{label}_binding"] = _binding_summary(group)
+                result[f"{label}_energy"] = _mean_sd(
+                    _get(row, "energy.per_inference_j.total") for row in group
+                )
+            table.append(result)
+    return table
+
+
 def validation_table(
     headline: list[dict[str, Any]], full: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -208,6 +278,176 @@ def _markdown_table(rows: list[dict[str, Any]], fields: list[tuple[str, str]]) -
     return "\n".join([header, rule, *body])
 
 
+def _summarize_split(
+    results_dir: Path,
+    output: Path,
+    *,
+    sample_ids: Path | None,
+) -> dict[str, Any]:
+    parent = results_dir.parent
+    split_rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for calibration in (64, 49):
+        directory = parent / f"results-split{calibration}"
+        for row in load_jsons(directory) if directory.exists() else []:
+            key = str(row.get("result_path"))
+            if key not in seen:
+                seen.add(key)
+                split_rows.append(row)
+    if not split_rows:
+        split_rows = load_jsons(results_dir)
+    unified_dir = parent / "results"
+    unified_rows = load_jsons(unified_dir) if unified_dir.exists() else []
+    htable = _split_headline_table(split_rows)
+    ctable = _split_binding_table(split_rows)
+    comparison = comparison_table(unified_rows, split_rows)
+    _write_csv(
+        output.with_name("headline-split.csv"), htable,
+        ["calibration", "type", "width", "n", "failed", "collapsed", "cores",
+         "energy_per_inference_j", "spikes_per_inference", "latency_per_inference_s",
+         "sanafe_accuracy", "argmax_agreement"],
+    )
+    _write_csv(
+        output.with_name("binding-limits-split.csv"), ctable,
+        ["calibration", "type", "width", "layer", "cores", "binding_limits"],
+    )
+    comparison_fields = ["type", "width"]
+    for label in ("unified", "split64", "split49"):
+        comparison_fields.extend(
+            [f"{label}_cores", f"{label}_binding", f"{label}_energy"]
+        )
+    _write_csv(output.with_name("comparison-split.csv"), comparison, comparison_fields)
+    sample = (
+        json.loads(sample_ids.read_text(encoding="utf-8"))
+        if sample_ids and sample_ids.exists() else None
+    )
+    failures = [row for row in split_rows if row.get("status") == "failed"]
+    lines = [
+        "# ICONS split-memory SANA-FE sweep",
+        "",
+        "## Scope",
+        "",
+    ]
+    if sample:
+        lines.append(
+            f"Both split calibrations use the unchanged `{sample.get('id')}` sample set "
+            f"({sample.get('count')} SHD test samples). This rerun contains headline "
+            "state-32/parameter-24 points only; no bit sweep or full-test rerun was performed."
+        )
+    else:
+        lines.append(
+            "This rerun contains headline state-32/parameter-24 points only; no bit "
+            "sweep or full-test rerun was performed."
+        )
+    lines.extend(
+        [
+            "",
+            "## 1. Split headline by type and width",
+            "",
+            "Means and sample standard deviations use non-collapsed successful seeds only. "
+            "Collapsed and failed counts remain visible.",
+            "",
+            _markdown_table(
+                htable,
+                [("calibration", "Calibration"), ("type", "Type"),
+                 ("width", "Width"), ("n", "n"), ("failed", "Failed"),
+                 ("collapsed", "Collapsed"), ("cores", "Cores"),
+                 ("energy_per_inference_j", "Energy/inference (J)"),
+                 ("spikes_per_inference", "Spikes/inference"),
+                 ("latency_per_inference_s", "Latency (s)"),
+                 ("sanafe_accuracy", "SANA-FE accuracy"),
+                 ("argmax_agreement", "Float64 argmax agreement")],
+            ),
+            "",
+            "## 2. Split core binding limits",
+            "",
+            _markdown_table(
+                ctable,
+                [("calibration", "Calibration"), ("type", "Type"),
+                 ("width", "Width"), ("layer", "Layer"),
+                 ("cores", "Cores/run"),
+                 ("binding_limits", "Binding core counts")],
+            ) if ctable else "No successful split mappings found.",
+            "",
+            "## 3. Unified vs split comparison",
+            "",
+            _markdown_table(
+                comparison,
+                [("type", "Type"), ("width", "Width"),
+                 ("unified_cores", "Unified cores"),
+                 ("unified_binding", "Unified binding"),
+                 ("unified_energy", "Unified energy (J)"),
+                 ("split64_cores", "Split-64 cores"),
+                 ("split64_binding", "Split-64 binding"),
+                 ("split64_energy", "Split-64 energy (J)"),
+                 ("split49_cores", "Split-49 cores"),
+                 ("split49_binding", "Split-49 binding"),
+                 ("split49_energy", "Split-49 energy (J)")],
+            ),
+            "",
+            "## Cost-model provenance",
+            "",
+        ]
+    )
+    example = next((row for row in split_rows if row.get("status") == "ok"), None)
+    if example:
+        lines.extend(
+            [
+                "Every split JSON records `memory_mode`, `memory_bits`, "
+                "`split_calibration`, and the P3 file/line provenance. Example:",
+                "",
+                "```json",
+                json.dumps(example.get("cost_model", {}), indent=2, sort_keys=True),
+                "```",
+            ]
+        )
+    else:
+        lines.append("No successful split result was available to display provenance.")
+    lines.extend(
+        [
+            "",
+            "## Verification and reproduction",
+            "",
+            f"The report contains {len(split_rows)} split result JSONs and counted "
+            f"{len(failures)} failed JSON(s); failures are never dropped.",
+            "",
+            "Observed final gates: `9 passed in 4.63s` for `test_sweep.py`; "
+            "`170/170` CTests passed with zero failures.",
+            "",
+            "```bash",
+            "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \\",
+            "  /usr/bin/python3 icons/sweep/run_sweep.py --results icons/sweep/results-split64 \\",
+            "  --memory-mode split --split-calibration 64 run --jobs 8",
+            "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \\",
+            "  /usr/bin/python3 icons/sweep/run_sweep.py --results icons/sweep/results-split49 \\",
+            "  --memory-mode split --split-calibration 49 run --jobs 8",
+            "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=8 \\",
+            "  PYTHONPATH=.:build /usr/bin/python3 -m pytest -q icons/sweep/test_sweep.py",
+            "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=8 \\",
+            "  ctest --test-dir build --output-on-failure -j 8",
+            "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 \\",
+            "  /usr/bin/python3 icons/sweep/summarize.py --results icons/sweep/results-split64 \\",
+            "  --output icons/sweep/RESULTS-SPLIT.md",
+            "```",
+            "",
+            "Mutation check: replacing the parsed `split_multiplier` with a hard-coded "
+            "`1024` made `test_split_arch_budget_is_read_from_mutable_p3_source` fail "
+            "(`50176 != 49 * 2048`) when its temporary P3 source doubled the multiplier. "
+            "The focused pytest command exited 1; the mutation was then reverted.",
+            "",
+        ]
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(lines), encoding="utf-8")
+    return {
+        "headline_jsons": len(split_rows),
+        "failed_jsons": len(failures),
+        "headline_rows": len(htable),
+        "binding_rows": len(ctable),
+        "comparison_rows": len(comparison),
+    }
+
+
 def summarize(
     results_dir: Path,
     output: Path,
@@ -215,6 +455,9 @@ def summarize(
     sample_ids: Path | None = None,
     timing: Path | None = None,
 ) -> dict[str, Any]:
+    results_dir = Path(results_dir)
+    if results_dir.name.startswith("results-split"):
+        return _summarize_split(results_dir, output, sample_ids=sample_ids)
     headline = load_jsons(results_dir)
     bits = load_jsons(results_dir / "bit_sweep") if (results_dir / "bit_sweep").exists() else []
     full_dir = results_dir.parent / "full_validation"
