@@ -1,0 +1,9 @@
+ok: icons/sweep/full_validation/SiLIF-N128-s9.json
+ok: icons/sweep/full_validation/CSiLIF-N128-s9.json
+ok: icons/sweep/full_validation/adLIF-N128-s9.json
+ok: icons/sweep/full_validation/LIF-N256-s9-lr0.01-d0.25.json
+ok: icons/sweep/full_validation/SiLIF-N256-s9.json
+ok: icons/sweep/full_validation/LIF-N128-s9-lr0.01-d0.25.json
+ok: icons/sweep/full_validation/adLIF-N256-s9.json
+ok: icons/sweep/full_validation/CSiLIF-N256-s9.json
+ok: icons/sweep/full_validation/adLIF-N512-s15.json
