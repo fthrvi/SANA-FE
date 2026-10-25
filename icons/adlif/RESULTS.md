@@ -4,10 +4,16 @@
 
 The full offline SANA-FE build completed and the requested simulator gates ran
 on CPU. G0, both disjoint G2 sets, random-model G3a, and all G4 mutations pass.
-As of 2026-10-24 there is no `adLIF-N512-s9*` directory under
-`<icons-archive>/runs/`; therefore trained-model G3a, G3b, and
-G3c remain **PENDING-TRAINED**. The archive has trained LIF/SiLIF/CSiLIF runs,
-but substituting another neuron type would not be valid evidence for adLIF.
+Trained adLIF G3a, G3b, and G3c are **FAIL**: the requested seed-9 checkpoint
+and the required higher-accuracy seed-15 fallback both trip the immutable
+`1e6` state-magnitude guard during deterministic preflight. No fixed-point
+format is selected and no trained inference is run after that refusal.
+
+Seed 15 is the headline trained result because its training `test_acc` is
+`93.6316287878788%`, versus seed 9's `85.4403409090909%`, yet it still
+diverges. This shows that seed 9's low task accuracy is not the reason for the
+gate failure. Seed 17 (`92.02572601010102%`) was also checked as a
+corroborating diagnostic and is rejected by the same guard.
 
 The later `icons/SPEC-GATEFIX.md` positive-class review is also implemented.
 Every spike comparison now reports per-layer precision, recall, F1, Jaccard,
@@ -25,7 +31,7 @@ and record Git SHA `a967b02`. AUTORANGE did not overwrite or relabel them. A
 post-change one-sample fixed run reproduced exact plug-in/reference agreement
 (`256,000/256,000` hidden decisions and `1/1` argmax); its temporary report was
 used only as a regression check because it is not a substitute for the
-100-sample historical random run or the missing trained run.
+100-sample historical random run or a trained run that passes preflight.
 
 ## AUTORANGE implementation and validation
 
@@ -214,8 +220,9 @@ The first two figures establish G3a. The latter figures do not meet G3b and
 are not treated as evidence against the format: this seeded, untrained network
 is dynamically unstable.
 
-Trained-model G3a is **PENDING-TRAINED** because no matching adLIF checkpoint
-exists in the archive. Its exact command is included below with G3b/G3c.
+Trained-model G3a is **FAIL** because every available trained adLIF checkpoint
+is rejected by the instability guard before plug-in/reference comparison. The
+exact requested commands and guard events are recorded below with G3b/G3c.
 
 ## Seeded random-init instability — finding
 
@@ -273,22 +280,35 @@ stabilized checkpoint with both hidden-layer `a` tensors set to zero passed
 the same preflight (layer maxima `5.612993593949524` and
 `1.9771764278411865`).
 
-## G3b — PENDING-TRAINED
+## G3b trained model — FAIL: instability guard
 
 The non-negotiable threshold remains fixed-vs-double hidden-spike agreement
-`>= 99.5%`. It was not loosened. The random-init G3a diagnostic above reached
-only `96.1949375%` because exploding double state is clipped by any finite
-fixed representation. `fixed_sweep.py` now records the threshold and observed
-endpoint in its JSON and exits nonzero when the generous endpoint is below
-`99.5%` or either layer's Jaccard is below `0.99`; a one-sample guard test
-rejected `96.412109375%` agreement with layer Jaccards `0.8223324213` and
-`0.6211525254`, as expected.
+`>= 99.5%`, with per-layer Jaccard `>= 0.99`; neither threshold was
+loosened. The trained command exits nonzero during checkpoint preflight, before
+the generous endpoint can be evaluated. Therefore trained agreement, per-layer
+precision/recall/Jaccard, readout agreement, formats, and saturation counts are
+not measured. Reporting zeros for any of them would incorrectly imply that the
+gate ran.
 
-## G3c — PENDING-TRAINED
+The random-init G3a diagnostic above reached only `96.1949375%` because
+exploding double state is clipped by any finite fixed representation.
+`fixed_sweep.py` records the unchanged threshold and observed endpoint whenever
+preflight succeeds; a one-sample guard test rejected `96.412109375%`
+agreement with layer Jaccards `0.8223324213` and `0.6211525254`, as expected.
 
-The full-test state-bit and parameter-bit monotonicity sweep remains pending
-the same trained checkpoint. The earlier 30-sample random-init sweep is only a
-historical instability diagnostic and is not a G3c result.
+## G3c trained model — FAIL: instability guard
+
+The full-test state-bit and parameter-bit monotonicity sweep cannot start on
+either seed 9 or seed 15 because both checkpoints fail preflight. Every sweep
+cell is consequently not measured:
+
+| Sweep | Widths | Per-layer Jaccard | Readout agreement | Saturations |
+|---|---|---|---|---|
+| state | 8, 12, 16, 24, 32 | not measured | not measured | not measured |
+| parameter | 6, 8, 12, 16, 24 | not measured | not measured | not measured |
+
+The earlier 30-sample random-init sweep is only a historical instability
+diagnostic and is not a trained G3c result.
 
 The monotonicity gate now uses each layer's Jaccard and readout argmax
 agreement, not aggregate hidden agreement. A `0.001` absolute fraction
@@ -368,18 +388,15 @@ Observed: `1 passed in 32.47s` (under the two-minute limit).
   state tensors to zero. Any training-run `test_acc` using random state is not
   the same inference contract and is reported separately.
 
-## Exact trained adLIF commands for G3a/G3b/G3c
+## Trained adLIF commands and observed failures
 
-The glob below matches the actual CARC naming convention and selects the newest
-matching checkpoint. It currently matches nothing, which is why all trained
-adLIF gates are pending. The sibling `run.json` is required and is checked
-before the model checkpoint is loaded.
+The sibling `run.json` is required and was checked before each model load. The
+requested seed-9 commands were run first, followed by the same commands on seed
+15 because seed 9 was unusable. All commands were CPU-only and used
+`--format auto`; no thresholds or guard bounds were changed.
 
 ```bash
-checkpoint=$(ls -1t \
-  <icons-archive>/runs/adLIF-N512-s9*/checkpoints/best_model.pth \
-  | head -n 1)
-test -n "$checkpoint"
+checkpoint=<icons-archive>/runs/adLIF-N512-s9/checkpoints/best_model.pth
 
 # Trained G3a: plug-in versus independently computed fixed reference.
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
@@ -396,9 +413,25 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   --report icons/adlif/results/fixed_sweep_trained_report.json
 ```
 
-The trained sweep report records `best_valid_epoch` from `run.json`, the
-checkpoint path, all measured maxima and chosen formats, full-test float64
-zero-init accuracy beside training `test_acc`, and its initialization-contract
-delta. Do not mark G3b or G3c complete unless the command passes the unchanged
-`>=99.5%` hidden-agreement and per-layer Jaccard `>=0.99` G3b thresholds plus
-all Jaccard/argmax monotonicity assertions.
+The seed-15 rerun substituted only this checkpoint path:
+
+```text
+<icons-archive>/runs/adLIF-N512-s15/checkpoints/best_model.pth
+```
+
+Checkpoint provenance and guard events:
+
+| Seed | Epoch | SHA-256 | `run.json` test accuracy | First guard event on test samples 0–29 |
+|---:|---:|---|---:|---|
+| 9 | 9 | `d6327fcf96a1047795f4d020e787d90cff567d82b3b05720aedc2914cde31c0e` | 85.4403409090909% | layer 0 neuron 0; `a=-1.0`, `b=1.1014304161071777`; max `|u|=1.5434738619008406e17`, max `|w|=7.286577919712666e17` |
+| 15 | 55 | `22b2381023e7714c0da7492834719356ba90ac78bdf8f859db2e86454bd89d18` | 93.6316287878788% | layer 0 neuron 6; `a=-1.0`, `b=0.0`; max `|u|=4.0647881854371993e37`, max `|w|=9.493694541126643e37` |
+| 17 (corroborating) | 81 | `2eed553f68fd7c76866676e732c2041ce6684f5277bd1c5196a5066b2552880e` | 92.02572601010102% | layer 0 neuron 0; `a=-1.0`, `b=2.0`; max `|u|=3.1051098216929725e36`, max `|w|=7.131088553276746e36` |
+
+Each event exceeded the unchanged bound of `1e6` with finite values. G3a and
+the G3b/G3c sweep commands both exited at the same deterministic preflight.
+Consequently the trained zero-init full-test accuracy comparison is also not
+measured: inference was correctly refused before it could be compared with the
+`run.json` test accuracy. Auto-format measured maxima/chosen formats,
+saturations, per-layer precision/recall/Jaccard, and readout agreement are all
+not available for the same reason. The checkpoint itself, rather than fixed
+precision, is the blocker.
