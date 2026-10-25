@@ -1,0 +1,591 @@
+{
+  "drop_reset_mutation": {
+    "caught": true,
+    "layer0_mismatches": 28742,
+    "samples": 4,
+    "spike_metrics": {
+      "agreement": 0.94386328125,
+      "agreement_percent": 94.38632812499999,
+      "f1": 0.23260532920382335,
+      "false_negatives": 0,
+      "false_positives": 28742,
+      "jaccard": 0.131609160674361,
+      "matches": 483258,
+      "observed_firing_rate": 0.06464453125,
+      "observed_spikes": 33098,
+      "precision": 0.131609160674361,
+      "recall": 1.0,
+      "reference_firing_rate": 0.0085078125,
+      "reference_spikes": 4356,
+      "silent_baseline_agreement": 0.9914921875,
+      "total": 512000,
+      "true_negatives": 478902,
+      "true_positives": 4356
+    }
+  },
+  "gate_pass": true,
+  "model_source": "fixed-seed random init; BN calibrated on 256 SHD train samples",
+  "qualification": "Direct compiled-soma ABI test; not a substitute for SANA-FE mapping, graded-synapse, scheduling, or DVS regression gates.",
+  "runs": [
+    {
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "combined_spike_metrics": {
+        "agreement": 1.0,
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "observed_firing_rate": 0.00416296875,
+        "observed_spikes": 106572,
+        "precision": 1.0,
+        "recall": 1.0,
+        "reference_firing_rate": 0.00416296875,
+        "reference_spikes": 106572,
+        "silent_baseline_agreement": 0.99583703125,
+        "total": 25600000,
+        "true_negatives": 25493428,
+        "true_positives": 106572
+      },
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        12800000,
+        12800000
+      ],
+      "layer_spike_metrics": [
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 12800000,
+          "observed_firing_rate": 0.006408984375,
+          "observed_spikes": 82035,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.006408984375,
+          "reference_spikes": 82035,
+          "silent_baseline_agreement": 0.993591015625,
+          "total": 12800000,
+          "true_negatives": 12717965,
+          "true_positives": 82035
+        },
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 12800000,
+          "observed_firing_rate": 0.001916953125,
+          "observed_spikes": 24537,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.001916953125,
+          "reference_spikes": 24537,
+          "silent_baseline_agreement": 0.998083046875,
+          "total": 12800000,
+          "true_negatives": 12775463,
+          "true_positives": 24537
+        }
+      ],
+      "layer_totals": [
+        12800000,
+        12800000
+      ],
+      "mode": "double",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 100,
+      "start": 0
+    },
+    {
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "combined_spike_metrics": {
+        "agreement": 1.0,
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "observed_firing_rate": 0.004168515625,
+        "observed_spikes": 106714,
+        "precision": 1.0,
+        "recall": 1.0,
+        "reference_firing_rate": 0.004168515625,
+        "reference_spikes": 106714,
+        "silent_baseline_agreement": 0.995831484375,
+        "total": 25600000,
+        "true_negatives": 25493286,
+        "true_positives": 106714
+      },
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        12800000,
+        12800000
+      ],
+      "layer_spike_metrics": [
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 12800000,
+          "observed_firing_rate": 0.00644671875,
+          "observed_spikes": 82518,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.00644671875,
+          "reference_spikes": 82518,
+          "silent_baseline_agreement": 0.99355328125,
+          "total": 12800000,
+          "true_negatives": 12717482,
+          "true_positives": 82518
+        },
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 12800000,
+          "observed_firing_rate": 0.0018903125,
+          "observed_spikes": 24196,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.0018903125,
+          "reference_spikes": 24196,
+          "silent_baseline_agreement": 0.9981096875,
+          "total": 12800000,
+          "true_negatives": 12775804,
+          "true_positives": 24196
+        }
+      ],
+      "layer_totals": [
+        12800000,
+        12800000
+      ],
+      "mode": "double",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 100,
+      "start": 100
+    },
+    {
+      "argmax_matches": 100,
+      "argmax_total": 100,
+      "combined_spike_metrics": {
+        "agreement": 1.0,
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 25600000,
+        "observed_firing_rate": 0.00416296875,
+        "observed_spikes": 106572,
+        "precision": 1.0,
+        "recall": 1.0,
+        "reference_firing_rate": 0.00416296875,
+        "reference_spikes": 106572,
+        "silent_baseline_agreement": 0.99583703125,
+        "total": 25600000,
+        "true_negatives": 25493428,
+        "true_positives": 106572
+      },
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        12800000,
+        12800000
+      ],
+      "layer_spike_metrics": [
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 12800000,
+          "observed_firing_rate": 0.006408984375,
+          "observed_spikes": 82035,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.006408984375,
+          "reference_spikes": 82035,
+          "silent_baseline_agreement": 0.993591015625,
+          "total": 12800000,
+          "true_negatives": 12717965,
+          "true_positives": 82035
+        },
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 12800000,
+          "observed_firing_rate": 0.001916953125,
+          "observed_spikes": 24537,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.001916953125,
+          "reference_spikes": 24537,
+          "silent_baseline_agreement": 0.998083046875,
+          "total": 12800000,
+          "true_negatives": 12775463,
+          "true_positives": 24537
+        }
+      ],
+      "layer_totals": [
+        12800000,
+        12800000
+      ],
+      "mode": "fixed",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 100,
+      "start": 0
+    },
+    {
+      "argmax_matches": 30,
+      "argmax_total": 30,
+      "combined_spike_metrics": {
+        "agreement": 1.0,
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 7680000,
+        "observed_firing_rate": 0.0037688802083333333,
+        "observed_spikes": 28945,
+        "precision": 1.0,
+        "recall": 1.0,
+        "reference_firing_rate": 0.0037688802083333333,
+        "reference_spikes": 28945,
+        "silent_baseline_agreement": 0.9962311197916667,
+        "total": 7680000,
+        "true_negatives": 7651055,
+        "true_positives": 28945
+      },
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 23,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.9999998807907104,
+            "minimum": -1.0,
+            "quantum": 1.1920928955078125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.999999523162842,
+            "minimum": -4.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 3,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.875,
+            "minimum": -16.0,
+            "quantum": 0.125,
+            "sign_bits": 1,
+            "total_bits": 8
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 8
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        3840000,
+        3840000
+      ],
+      "layer_spike_metrics": [
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 3840000,
+          "observed_firing_rate": 0.005856510416666667,
+          "observed_spikes": 22489,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.005856510416666667,
+          "reference_spikes": 22489,
+          "silent_baseline_agreement": 0.9941434895833333,
+          "total": 3840000,
+          "true_negatives": 3817511,
+          "true_positives": 22489
+        },
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 3840000,
+          "observed_firing_rate": 0.00168125,
+          "observed_spikes": 6456,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.00168125,
+          "reference_spikes": 6456,
+          "silent_baseline_agreement": 0.99831875,
+          "total": 3840000,
+          "true_negatives": 3833544,
+          "true_positives": 6456
+        }
+      ],
+      "layer_totals": [
+        3840000,
+        3840000
+      ],
+      "mode": "fixed",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 30,
+      "start": 0
+    },
+    {
+      "argmax_matches": 30,
+      "argmax_total": 30,
+      "combined_spike_metrics": {
+        "agreement": 1.0,
+        "agreement_percent": 100.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "jaccard": 1.0,
+        "matches": 7680000,
+        "observed_firing_rate": 0.004136979166666666,
+        "observed_spikes": 31772,
+        "precision": 1.0,
+        "recall": 1.0,
+        "reference_firing_rate": 0.004136979166666666,
+        "reference_spikes": 31772,
+        "silent_baseline_agreement": 0.9958630208333333,
+        "total": 7680000,
+        "true_negatives": 7648228,
+        "true_positives": 31772
+      },
+      "fixed_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 5,
+            "integer_magnitude_bits": 0,
+            "maximum": 0.96875,
+            "minimum": -1.0,
+            "quantum": 0.03125,
+            "sign_bits": 1,
+            "total_bits": 6
+          },
+          "bias": {
+            "fractional_bits": 3,
+            "integer_magnitude_bits": 2,
+            "maximum": 3.875,
+            "minimum": -4.0,
+            "quantum": 0.125,
+            "sign_bits": 1,
+            "total_bits": 6
+          },
+          "state": {
+            "fractional_bits": 27,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.99999999254942,
+            "minimum": -16.0,
+            "quantum": 7.450580596923828e-09,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 6,
+        "state_bits": 32
+      },
+      "gate_pass": true,
+      "layer_matches": [
+        3840000,
+        3840000
+      ],
+      "layer_spike_metrics": [
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 3840000,
+          "observed_firing_rate": 0.00631328125,
+          "observed_spikes": 24243,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.00631328125,
+          "reference_spikes": 24243,
+          "silent_baseline_agreement": 0.99368671875,
+          "total": 3840000,
+          "true_negatives": 3815757,
+          "true_positives": 24243
+        },
+        {
+          "agreement": 1.0,
+          "agreement_percent": 100.0,
+          "f1": 1.0,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "jaccard": 1.0,
+          "matches": 3840000,
+          "observed_firing_rate": 0.0019606770833333334,
+          "observed_spikes": 7529,
+          "precision": 1.0,
+          "recall": 1.0,
+          "reference_firing_rate": 0.0019606770833333334,
+          "reference_spikes": 7529,
+          "silent_baseline_agreement": 0.9980393229166666,
+          "total": 3840000,
+          "true_negatives": 3832471,
+          "true_positives": 7529
+        }
+      ],
+      "layer_totals": [
+        3840000,
+        3840000
+      ],
+      "mode": "fixed",
+      "plugin_saturations": [
+        0.0,
+        0.0
+      ],
+      "samples": 30,
+      "start": 0
+    }
+  ]
+}
