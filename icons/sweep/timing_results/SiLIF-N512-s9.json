@@ -1,0 +1,565 @@
+{
+  "architecture": {
+    "path": "./icons/sweep/timing_results/SiLIF-N512-s9.arch.yaml",
+    "sha256": "41aa21fcdadd1584c8b58c5b4472d1ac85e7040f3806658bf46429309548b61f"
+  },
+  "checkpoint": {
+    "path": "<icons-archive>/runs/SiLIF-N512-s9/checkpoints/best_model.pth",
+    "run_json": "<icons-archive>/runs/SiLIF-N512-s9/run.json",
+    "sha256": "3e5ae518a76788487c1f0464297427ffef6627ddade222ea7e9fa121a9149e32"
+  },
+  "collapsed": false,
+  "command": "timing preflight from icons/sweep/run_sweep.py",
+  "cores_used": {
+    "cores": [
+      {
+        "binding_limit": "count",
+        "id": 0,
+        "layer": "input",
+        "mapped_neurons": 140,
+        "mapped_soma_counts": {
+          "sweep_input": 140
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 140,
+        "name": "sweep_core[0]"
+      },
+      {
+        "binding_limit": "count",
+        "id": 1,
+        "layer": "hidden0",
+        "mapped_neurons": 512,
+        "mapped_soma_counts": {
+          "sweep_soma": 512
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 629248,
+        "name": "sweep_core[1]"
+      },
+      {
+        "binding_limit": "memory",
+        "id": 2,
+        "layer": "hidden1",
+        "mapped_neurons": 374,
+        "mapped_soma_counts": {
+          "sweep_soma": 374
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 1572670,
+        "name": "sweep_core[2]"
+      },
+      {
+        "binding_limit": "memory",
+        "id": 3,
+        "layer": "hidden1",
+        "mapped_neurons": 138,
+        "mapped_soma_counts": {
+          "sweep_soma": 138
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 580290,
+        "name": "sweep_core[3]"
+      }
+    ],
+    "per_layer": {
+      "hidden0": 1,
+      "hidden1": 2,
+      "input": 1
+    },
+    "total": 4
+  },
+  "cost_model": {
+    "count_cap": {
+      "source": "SPEC-SWEEP",
+      "value": 1024
+    },
+    "energy_access_neuron": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 99,
+      "value": "51.2e-12"
+    },
+    "energy_access_per_bit": {
+      "derivation": "stock_access / neuron_bits",
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 400,
+      "value": 4.697247706422019e-13
+    },
+    "energy_east_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 67,
+      "value": "3.0e-12"
+    },
+    "energy_message_in": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 82,
+      "value": "0.0e-12"
+    },
+    "energy_message_out": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 139,
+      "value": "111.0e-12"
+    },
+    "energy_north_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 65,
+      "value": "4.2e-12"
+    },
+    "energy_process_spike": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 127,
+      "value": "35.5e-12"
+    },
+    "energy_south_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 69,
+      "value": "4.2e-12"
+    },
+    "energy_spike_out": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 103,
+      "value": "69.3e-12"
+    },
+    "energy_update_neuron": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 101,
+      "value": "21.6e-12"
+    },
+    "energy_update_per_op": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 401,
+      "value": 2.16e-11
+    },
+    "energy_west_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 71,
+      "value": "3.0e-12"
+    },
+    "latency_access_neuron": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 100,
+      "value": "6.0e-9"
+    },
+    "latency_east_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 68,
+      "value": "4.1e-9"
+    },
+    "latency_message_in": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 83,
+      "value": "16.0e-9"
+    },
+    "latency_message_out": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 140,
+      "value": "5.1e-9"
+    },
+    "latency_north_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 66,
+      "value": "6.5e-9"
+    },
+    "latency_process_spike": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 128,
+      "value": "3.8e-9"
+    },
+    "latency_south_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 70,
+      "value": "6.5e-9"
+    },
+    "latency_spike_out": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 104,
+      "value": "30.0e-9"
+    },
+    "latency_sync": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 61,
+      "value": "{{1: 0.6e-6, 2: 1.0e-6, 4: 1.4e-6, 29: 1.8e-6}}"
+    },
+    "latency_update_neuron": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 102,
+      "value": "3.7e-9"
+    },
+    "latency_west_hop": {
+      "file": "./icons/silif/export_snn.py",
+      "line": 72,
+      "value": "4.1e-9"
+    },
+    "memory_bits": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 217,
+      "value": 1572864
+    },
+    "n_update_ops": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 409,
+      "value": 1
+    },
+    "neuron_bits": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 172,
+      "value": 109
+    },
+    "weight_bits": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 218,
+      "note": "mapped_capacity call immediately following budget",
+      "value": 8
+    }
+  },
+  "energy": {
+    "per_inference_j": {
+      "dendrite": 0.0,
+      "network": 9.433889999999997e-07,
+      "soma": 1.8970041599999835e-05,
+      "synapse": 0.00012379673600000185,
+      "total": 0.00014371016660000123
+    },
+    "total_j": {
+      "dendrite": 0.0,
+      "network": 9.433889999999997e-07,
+      "soma": 1.8970041599999835e-05,
+      "synapse": 0.00012379673600000185,
+      "total": 0.00014371016660000123
+    }
+  },
+  "fixed_reference_agreement": {
+    "argmax_fraction": 1.0,
+    "argmax_matches": 1,
+    "layers": [
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 126312,
+        "true_positive": 1688
+      },
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 126552,
+        "true_positive": 1448
+      }
+    ]
+  },
+  "float64_reference_agreement": {
+    "argmax_fraction": 1.0,
+    "argmax_matches": 1,
+    "layers": [
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 126312,
+        "true_positive": 1688
+      },
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 126552,
+        "true_positive": 1448
+      }
+    ],
+    "spike_jaccard": 1.0
+  },
+  "git_sha": "a0971fd263ee471f8b015d791a39351e01eb1f77",
+  "precision": {
+    "a_int_bits": 2,
+    "b_int_bits": 2,
+    "bias_int_bits": 2,
+    "decay_int_bits": 1,
+    "drive_int_bits": 8,
+    "formats": {
+      "a": {
+        "fractional_bits": 21,
+        "integer_magnitude_bits": 2,
+        "maximum": 3.999999523162842,
+        "minimum": -4.0,
+        "quantum": 4.76837158203125e-07,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "b": {
+        "fractional_bits": 21,
+        "integer_magnitude_bits": 2,
+        "maximum": 3.999999523162842,
+        "minimum": -4.0,
+        "quantum": 4.76837158203125e-07,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "bias": {
+        "fractional_bits": 21,
+        "integer_magnitude_bits": 2,
+        "maximum": 3.999999523162842,
+        "minimum": -4.0,
+        "quantum": 4.76837158203125e-07,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "decay": {
+        "fractional_bits": 22,
+        "integer_magnitude_bits": 1,
+        "maximum": 1.999999761581421,
+        "minimum": -2.0,
+        "quantum": 2.384185791015625e-07,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "drive": {
+        "fractional_bits": 23,
+        "integer_magnitude_bits": 8,
+        "maximum": 255.9999998807907,
+        "minimum": -256.0,
+        "quantum": 1.1920928955078125e-07,
+        "sign_bits": 1,
+        "total_bits": 32
+      },
+      "state": {
+        "fractional_bits": 24,
+        "integer_magnitude_bits": 7,
+        "maximum": 127.99999994039536,
+        "minimum": -128.0,
+        "quantum": 5.960464477539063e-08,
+        "sign_bits": 1,
+        "total_bits": 32
+      }
+    },
+    "overflow": "refuse",
+    "param_bits": 24,
+    "selection": {
+      "batch_size": 16,
+      "dataset": "<silif-repo>/data/SHD/shd_train.h5",
+      "measured_dynamic_detail_max_abs": {
+        "layer0_drive": 96.39987874302902,
+        "layer0_input_plus_bias": 96.67550066905693,
+        "layer0_summed_input": 96.45955925668017,
+        "layer0_u": 39.438550338197224,
+        "layer0_w": 21.29621641841441,
+        "layer1_drive": 33.522213002507655,
+        "layer1_input_plus_bias": 33.85148352572651,
+        "layer1_summed_input": 34.11152355791473,
+        "layer1_u": 9.403686364971392,
+        "layer1_w": 14.333158237524845
+      },
+      "measured_max_abs": {
+        "bias": 1.458056354852774,
+        "decay": 0.9948686817612634,
+        "drive": 96.67550066905693,
+        "gain": 2.0,
+        "state": 39.438550338197224
+      },
+      "method": "ceil(log2(max_abs)) + 1 magnitude headroom bit, plus sign",
+      "sample_count": 64,
+      "sample_start": 0,
+      "selected_formats": {
+        "bias": {
+          "fractional_bits": 21,
+          "integer_magnitude_bits": 2,
+          "maximum": 3.999999523162842,
+          "minimum": -4.0,
+          "quantum": 4.76837158203125e-07,
+          "sign_bits": 1,
+          "total_bits": 24
+        },
+        "decay": {
+          "fractional_bits": 22,
+          "integer_magnitude_bits": 1,
+          "maximum": 1.999999761581421,
+          "minimum": -2.0,
+          "quantum": 2.384185791015625e-07,
+          "sign_bits": 1,
+          "total_bits": 24
+        },
+        "drive": {
+          "fractional_bits": 23,
+          "integer_magnitude_bits": 8,
+          "maximum": 255.9999998807907,
+          "minimum": -256.0,
+          "quantum": 1.1920928955078125e-07,
+          "sign_bits": 1,
+          "total_bits": 32
+        },
+        "gain": {
+          "fractional_bits": 21,
+          "integer_magnitude_bits": 2,
+          "maximum": 3.999999523162842,
+          "minimum": -4.0,
+          "quantum": 4.76837158203125e-07,
+          "sign_bits": 1,
+          "total_bits": 24
+        },
+        "state": {
+          "fractional_bits": 24,
+          "integer_magnitude_bits": 7,
+          "maximum": 127.99999994039536,
+          "minimum": -128.0,
+          "quantum": 5.960464477539063e-08,
+          "sign_bits": 1,
+          "total_bits": 32
+        }
+      },
+      "selected_integer_magnitude_bits": {
+        "bias": 2,
+        "decay": 1,
+        "drive": 8,
+        "gain": 2,
+        "state": 7
+      },
+      "sequential_synaptic_accumulation": true
+    },
+    "state_bits": 32,
+    "state_int_bits": 7
+  },
+  "run_name": "SiLIF-N512-s9",
+  "sample_set": {
+    "count": 1,
+    "id": "timing-sample-0",
+    "sample_ids": [
+      0
+    ]
+  },
+  "samples": [
+    {
+      "fixed_argmax": 10,
+      "float64_argmax": 10,
+      "id": 0,
+      "label": 10,
+      "sanafe_argmax": 10
+    }
+  ],
+  "sanafe_accuracy": {
+    "correct": 1,
+    "fraction": 1.0,
+    "total": 1
+  },
+  "saturation_event_counts": {
+    "by_operation": {
+      "layer0_a_saturations": 0,
+      "layer0_a_values": 512,
+      "layer0_alpha_saturations": 0,
+      "layer0_alpha_values": 512,
+      "layer0_b_saturations": 0,
+      "layer0_b_values": 512,
+      "layer0_beta_saturations": 0,
+      "layer0_beta_values": 512,
+      "layer0_bias_saturations": 0,
+      "layer0_bias_to_drive_operations": 512,
+      "layer0_bias_to_drive_saturations": 0,
+      "layer0_bias_values": 512,
+      "layer0_drive_operations": 128000,
+      "layer0_drive_saturations": 0,
+      "layer0_input_bias_operations": 128000,
+      "layer0_input_bias_saturations": 0,
+      "layer0_input_saturations": 0,
+      "layer0_input_values": 128000,
+      "layer0_reset_operations": 128000,
+      "layer0_reset_saturations": 0,
+      "layer0_u_accumulate_operations": 128000,
+      "layer0_u_accumulate_saturations": 0,
+      "layer0_u_alpha_operations": 128000,
+      "layer0_u_alpha_saturations": 0,
+      "layer0_u_drive_operations": 128000,
+      "layer0_u_drive_saturations": 0,
+      "layer0_w_a_operations": 128000,
+      "layer0_w_a_saturations": 0,
+      "layer0_w_accumulate_a_operations": 128000,
+      "layer0_w_accumulate_a_saturations": 0,
+      "layer0_w_accumulate_b_operations": 128000,
+      "layer0_w_accumulate_b_saturations": 0,
+      "layer0_w_beta_operations": 128000,
+      "layer0_w_beta_saturations": 0,
+      "layer0_w_spike_operations": 128000,
+      "layer0_w_spike_saturations": 0,
+      "layer0_w_to_drive_operations": 128000,
+      "layer0_w_to_drive_saturations": 0,
+      "layer1_a_saturations": 0,
+      "layer1_a_values": 512,
+      "layer1_alpha_saturations": 0,
+      "layer1_alpha_values": 512,
+      "layer1_b_saturations": 0,
+      "layer1_b_values": 512,
+      "layer1_beta_saturations": 0,
+      "layer1_beta_values": 512,
+      "layer1_bias_saturations": 0,
+      "layer1_bias_to_drive_operations": 512,
+      "layer1_bias_to_drive_saturations": 0,
+      "layer1_bias_values": 512,
+      "layer1_drive_operations": 128000,
+      "layer1_drive_saturations": 0,
+      "layer1_input_bias_operations": 128000,
+      "layer1_input_bias_saturations": 0,
+      "layer1_input_saturations": 0,
+      "layer1_input_values": 128000,
+      "layer1_reset_operations": 128000,
+      "layer1_reset_saturations": 0,
+      "layer1_u_accumulate_operations": 128000,
+      "layer1_u_accumulate_saturations": 0,
+      "layer1_u_alpha_operations": 128000,
+      "layer1_u_alpha_saturations": 0,
+      "layer1_u_drive_operations": 128000,
+      "layer1_u_drive_saturations": 0,
+      "layer1_w_a_operations": 128000,
+      "layer1_w_a_saturations": 0,
+      "layer1_w_accumulate_a_operations": 128000,
+      "layer1_w_accumulate_a_saturations": 0,
+      "layer1_w_accumulate_b_operations": 128000,
+      "layer1_w_accumulate_b_saturations": 0,
+      "layer1_w_beta_operations": 128000,
+      "layer1_w_beta_saturations": 0,
+      "layer1_w_spike_operations": 128000,
+      "layer1_w_spike_saturations": 0,
+      "layer1_w_to_drive_operations": 128000,
+      "layer1_w_to_drive_saturations": 0
+    },
+    "source": "independent fixed reference",
+    "total": 0
+  },
+  "schema_version": 1,
+  "seed": 9,
+  "simulated_latency": {
+    "per_inference_s": 0.010645461741538558,
+    "total_s": 0.010645461741538558
+  },
+  "spikes_per_inference": {
+    "layers": [
+      1688.0,
+      1448.0
+    ],
+    "total": 3136.0
+  },
+  "status": "ok",
+  "tag": "",
+  "time_steps_per_inference": 252,
+  "timings_seconds": {
+    "network_build_and_map": 0.630007599000237,
+    "reference": 0.3021683580009267,
+    "sanafe": 0.6001776269986294,
+    "wall": 13.453551817990956
+  },
+  "training_test_acc": 0.9193892045454546,
+  "type": "SiLIF",
+  "width": 512
+}

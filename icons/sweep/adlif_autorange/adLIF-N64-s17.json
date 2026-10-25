@@ -1,0 +1,39 @@
+{
+  "auto_range": {
+    "bound": 1000000.0,
+    "calibration_samples": 64,
+    "integer_magnitude_bits": {
+      "bias": 6,
+      "coupling_params": 1,
+      "decay_params": 1,
+      "gain_params": 2,
+      "input_drive": 11,
+      "state": 15
+    },
+    "layers": [
+      {
+        "additional_calibration_divergent_excluded": 0,
+        "full_test_divergent_excluded": 23,
+        "included_non_divergent_neurons": 41,
+        "layer": 0
+      },
+      {
+        "additional_calibration_divergent_excluded": 0,
+        "full_test_divergent_excluded": 20,
+        "included_non_divergent_neurons": 44,
+        "layer": 1
+      }
+    ],
+    "measured_max_abs": {
+      "bias": 30.610515689152507,
+      "coupling_params": 1.0,
+      "decay_params": 0.991701292638876,
+      "gain_params": 2.0,
+      "input_drive": 1004.651372583315,
+      "state": 15976.010228286243
+    },
+    "strategy": "DIVERGENCE full-test 1e6 census"
+  },
+  "checkpoint": "<icons-archive>/runs/adLIF-N64-s17/checkpoints/best_model.pth",
+  "checkpoint_sha256": "6cf8d58ce8859600c9fd2ec37f37c1f76de585bd2cab822a01e7564f517429c4"
+}

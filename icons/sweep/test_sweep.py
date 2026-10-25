@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from icons.sweep import run_sweep
+from icons.sweep.run_sweep import RunSpec
+from icons.sweep.summarize import headline_table, summarize
+
+
+def _fake_archive(root: Path) -> Path:
+    archive = root / "runs"
+    for name in run_sweep._expected_names():
+        matched_type = next(
+            kind for kind, pattern in run_sweep.RUN_PATTERNS.items()
+            if pattern.fullmatch(name)
+        )
+        match = run_sweep.RUN_PATTERNS[matched_type].fullmatch(name)
+        assert match
+        width, seed = map(int, match.groups())
+        directory = archive / name
+        checkpoint = directory / "checkpoints" / "best_model.pth"
+        checkpoint.parent.mkdir(parents=True)
+        checkpoint.write_bytes(name.encode())
+        digest = hashlib.sha256(name.encode()).hexdigest()
+        (directory / "run.json").write_text(
+            json.dumps(
+                {
+                    "status": "ok", "model": matched_type,
+                    "nb_hiddens": width, "seed": seed, "test_acc": 0.5,
+                    "tag": "-lr0.01-d0.25" if matched_type == "LIF" else "",
+                    "checkpoint_sha256": digest,
+                }
+            )
+        )
+        (directory / "collapse.json").write_text(json.dumps({"collapsed": False}))
+    return archive
+
+
+def _fake_identity(path: Path) -> tuple[str, int]:
+    name = path.parent.parent.name
+    kind = next(
+        kind for kind, pattern in run_sweep.RUN_PATTERNS.items()
+        if pattern.fullmatch(name)
+    )
+    match = run_sweep.RUN_PATTERNS[kind].fullmatch(name)
+    assert match
+    return kind, int(match.group(1))
+
+
+def test_discovery_refuses_missing_not_ok_and_type_mismatch(tmp_path, monkeypatch):
+    archive = _fake_archive(tmp_path)
+    monkeypatch.setattr(run_sweep, "checkpoint_identity", _fake_identity)
+    missing = archive / run_sweep._expected_names()[0]
+    moved = tmp_path / "held"
+    missing.rename(moved)
+    with pytest.raises(FileNotFoundError, match="missing 1 required"):
+        run_sweep.discover_runs(archive)
+    moved.rename(missing)
+
+    run_path = missing / "run.json"
+    run = json.loads(run_path.read_text())
+    run["status"] = "failed"
+    run_path.write_text(json.dumps(run))
+    with pytest.raises(ValueError, match="status"):
+        run_sweep.discover_runs(archive)
+    run["status"] = "ok"
+    run["model"] = "LIF"
+    run_path.write_text(json.dumps(run))
+    with pytest.raises(ValueError, match="directory says"):
+        run_sweep.discover_runs(archive)
+
+
+def test_checkpoint_sha_mismatch_is_refused(tmp_path, monkeypatch):
+    archive = _fake_archive(tmp_path)
+    monkeypatch.setattr(run_sweep, "checkpoint_identity", _fake_identity)
+    target = archive / run_sweep._expected_names()[0] / "checkpoints" / "best_model.pth"
+    target.write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="sha256 mismatch"):
+        run_sweep.discover_runs(archive)
+
+
+def test_arch_neuron_bits_are_read_from_mutable_p3_source(tmp_path):
+    source = tmp_path / "p3.cpp"
+    text = run_sweep.P3_SOURCE.read_text()
+    source.write_text(text.replace('{"LIF", 49}', '{"LIF", 50}', 1))
+    path = tmp_path / "arch.yaml"
+    precision = {
+        "state_bits": 32, "param_bits": 24, "state_int_bits": 10,
+        "alpha_int_bits": 1, "bias_int_bits": 4,
+    }
+    constants = run_sweep.write_architecture(
+        path, "LIF", precision, p3_source=source
+    )
+    assert constants["neuron_bits"]["LIF"] == 50
+    assert "neuron_bits: 50" in path.read_text()
+    assert "neuron_bits: 49" not in path.read_text()
+
+
+def _spec(tmp_path: Path, *, collapsed: bool = False, seed: int = 9) -> RunSpec:
+    checkpoint = tmp_path / f"checkpoint-{seed}.pth"
+    checkpoint.write_bytes(b"checkpoint")
+    return RunSpec(
+        name=f"LIF-N64-s{seed}-lr0.01-d0.25", model_type="LIF", width=64,
+        seed=seed, tag="-lr0.01-d0.25", directory=tmp_path,
+        checkpoint=checkpoint, run_json=tmp_path / "run.json",
+        collapse_json=tmp_path / "collapse.json",
+        checkpoint_sha256=hashlib.sha256(b"checkpoint").hexdigest(),
+        training_test_acc=0.5, collapsed=collapsed,
+    )
+
+
+def test_failed_run_writes_json_and_summarizer_counts_it(tmp_path, monkeypatch):
+    spec = _spec(tmp_path)
+    monkeypatch.setattr(run_sweep, "_make_model", lambda _run: (_ for _ in ()).throw(RuntimeError("boom")))
+    output = tmp_path / "results" / f"{spec.name}.json"
+    result = run_sweep.run_one(
+        spec, {"id": "two", "sample_ids": [0, 1]}, output
+    )
+    assert result["status"] == "failed"
+    assert json.loads(output.read_text())["error"]["message"] == "boom"
+    report = summarize(tmp_path / "results", tmp_path / "RESULTS.md")
+    assert report["failed_jsons"] == 1
+    assert "counted 1 failed JSON" in (tmp_path / "RESULTS.md").read_text()
+
+
+def _headline_row(seed: int, value: float, collapsed: bool) -> dict:
+    return {
+        "status": "ok", "type": "LIF", "width": 64, "seed": seed,
+        "collapsed": collapsed, "cores_used": {"total": value, "cores": []},
+        "energy": {"per_inference_j": {"total": value}},
+        "spikes_per_inference": {"total": value},
+        "simulated_latency": {"per_inference_s": value},
+        "sanafe_accuracy": {"fraction": value},
+        "float64_reference_agreement": {"argmax_fraction": value},
+    }
+
+
+def test_summarize_excludes_collapsed_from_mean_but_reports_count():
+    table = headline_table(
+        [_headline_row(9, 1.0, False), _headline_row(15, 3.0, False),
+         _headline_row(17, 100.0, True)]
+    )
+    row = next(item for item in table if item["type"] == "LIF" and item["width"] == 64)
+    assert row["n"] == 2
+    assert row["collapsed"] == 1
+    assert row["cores"].startswith("2 ")
+
+
+def test_tiny_real_sanafe_end_to_end(tmp_path):
+    archive = run_sweep.DEFAULT_ARCHIVE
+    runs = run_sweep.discover_runs(archive)
+    spec = next(
+        run for run in runs
+        if run.model_type == "LIF" and run.width == 64 and run.seed == 9
+    )
+    output = tmp_path / f"{spec.name}.json"
+    result = run_sweep.run_one(
+        spec, {"id": "tiny-real-0-1", "sample_ids": [0, 1]}, output,
+        command="pytest tiny real end-to-end",
+    )
+    assert result["status"] == "ok", result.get("error")
+    for field in (
+        "run_name", "type", "width", "seed", "tag", "collapsed", "checkpoint",
+        "training_test_acc", "precision", "sample_set", "cores_used", "cost_model",
+        "energy", "time_steps_per_inference", "simulated_latency",
+        "spikes_per_inference", "sanafe_accuracy", "float64_reference_agreement",
+        "git_sha", "architecture", "timings_seconds", "command",
+    ):
+        assert field in result
+    assert result["sample_set"]["count"] == 2
+    assert result["architecture"]["sha256"] == run_sweep.sha256_file(
+        Path(result["architecture"]["path"])
+    )

@@ -1,0 +1,48 @@
+{
+  "budget_hours": 8.0,
+  "estimated_full_headline_hours": 37.92278919259203,
+  "estimated_full_validation_hours": 6.320464865432005,
+  "measurements": {
+    "CSiLIF": {
+      "result": "./icons/sweep/timing_results/CSiLIF-N512-s9.json",
+      "run_name": "CSiLIF-N512-s9",
+      "sample_id": 0,
+      "sanafe_wall_seconds": 1.8069316350010922,
+      "total_wall_seconds": 3.5506400229933206
+    },
+    "LIF": {
+      "result": "./icons/sweep/timing_results/LIF-N512-s9-lr0.01-d0.25.json",
+      "run_name": "LIF-N512-s9-lr0.01-d0.25",
+      "sample_id": 0,
+      "sanafe_wall_seconds": 0.6601287980010966,
+      "total_wall_seconds": 13.900231078005163
+    },
+    "SiLIF": {
+      "result": "./icons/sweep/timing_results/SiLIF-N512-s9.json",
+      "run_name": "SiLIF-N512-s9",
+      "sample_id": 0,
+      "sanafe_wall_seconds": 0.6001776269986294,
+      "total_wall_seconds": 13.453551817990956
+    },
+    "adLIF": {
+      "result": "./icons/sweep/timing_results/adLIF-N512-s9.json",
+      "run_name": "adLIF-N512-s9",
+      "sample_id": 0,
+      "sanafe_wall_seconds": 1.9578665149892913,
+      "total_wall_seconds": 6.54720148499473
+    }
+  },
+  "mode": "stratified_subset_plus_full_seed9_n512_n64_validation",
+  "reason": "estimated 48-run full test exceeds budget; subset size uses the remaining budget after the mandated full validation runs",
+  "selected_per_class": 5,
+  "validation_runs": [
+    "CSiLIF-N512-s9",
+    "CSiLIF-N64-s9",
+    "SiLIF-N512-s9",
+    "SiLIF-N64-s9",
+    "adLIF-N512-s9",
+    "adLIF-N64-s9",
+    "LIF-N512-s9-lr0.01-d0.25",
+    "LIF-N64-s9-lr0.01-d0.25"
+  ]
+}

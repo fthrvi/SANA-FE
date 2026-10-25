@@ -1,0 +1,487 @@
+{
+  "architecture": {
+    "path": "./icons/sweep/timing_results/LIF-N512-s9-lr0.01-d0.25.arch.yaml",
+    "sha256": "91af62bf7e42676f5668cabbf06dfdd4905d5315c1e97e739d1e1482f5e4bc3e"
+  },
+  "checkpoint": {
+    "path": "<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth",
+    "run_json": "<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/run.json",
+    "sha256": "c66ad306071c792c7c28281a6ce9a8c38c8150fbf5a0125f9846ce20f25ac463"
+  },
+  "collapsed": false,
+  "command": "timing preflight from icons/sweep/run_sweep.py",
+  "cores_used": {
+    "cores": [
+      {
+        "binding_limit": "count",
+        "id": 0,
+        "layer": "input",
+        "mapped_neurons": 140,
+        "mapped_soma_counts": {
+          "sweep_input": 140
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 140,
+        "name": "sweep_core[0]"
+      },
+      {
+        "binding_limit": "count",
+        "id": 1,
+        "layer": "hidden0",
+        "mapped_neurons": 512,
+        "mapped_soma_counts": {
+          "sweep_soma": 512
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 598528,
+        "name": "sweep_core[1]"
+      },
+      {
+        "binding_limit": "memory",
+        "id": 2,
+        "layer": "hidden1",
+        "mapped_neurons": 379,
+        "mapped_soma_counts": {
+          "sweep_soma": 379
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 1570955,
+        "name": "sweep_core[2]"
+      },
+      {
+        "binding_limit": "memory",
+        "id": 3,
+        "layer": "hidden1",
+        "mapped_neurons": 133,
+        "mapped_soma_counts": {
+          "sweep_soma": 133
+        },
+        "max_neurons_supported": 1024,
+        "memory_bits": 1572864,
+        "memory_bits_used": 551285,
+        "name": "sweep_core[3]"
+      }
+    ],
+    "per_layer": {
+      "hidden0": 1,
+      "hidden1": 2,
+      "input": 1
+    },
+    "total": 4
+  },
+  "cost_model": {
+    "count_cap": {
+      "source": "SPEC-SWEEP",
+      "value": 1024
+    },
+    "energy_access_neuron": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 92,
+      "value": "51.2e-12"
+    },
+    "energy_access_per_bit": {
+      "derivation": "stock_access / neuron_bits",
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 400,
+      "value": 1.0448979591836735e-12
+    },
+    "energy_east_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 62,
+      "value": "3.0e-12"
+    },
+    "energy_message_in": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 77,
+      "value": "0.0"
+    },
+    "energy_message_out": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 132,
+      "value": "111.0e-12"
+    },
+    "energy_north_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 60,
+      "value": "4.2e-12"
+    },
+    "energy_process_spike": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 120,
+      "value": "35.5e-12"
+    },
+    "energy_south_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 64,
+      "value": "4.2e-12"
+    },
+    "energy_spike_out": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 96,
+      "value": "69.3e-12"
+    },
+    "energy_update_neuron": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 94,
+      "value": "21.6e-12"
+    },
+    "energy_update_per_op": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 401,
+      "value": 2.16e-11
+    },
+    "energy_west_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 66,
+      "value": "3.0e-12"
+    },
+    "latency_access_neuron": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 93,
+      "value": "6.0e-9"
+    },
+    "latency_east_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 63,
+      "value": "4.1e-9"
+    },
+    "latency_message_in": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 78,
+      "value": "16.0e-9"
+    },
+    "latency_message_out": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 133,
+      "value": "5.1e-9"
+    },
+    "latency_north_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 61,
+      "value": "6.5e-9"
+    },
+    "latency_process_spike": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 121,
+      "value": "3.8e-9"
+    },
+    "latency_south_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 65,
+      "value": "6.5e-9"
+    },
+    "latency_spike_out": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 97,
+      "value": "30.0e-9"
+    },
+    "latency_sync": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 56,
+      "value": "{{1: 0.6e-6, 2: 1.0e-6, 4: 1.4e-6, 29: 1.8e-6}}"
+    },
+    "latency_update_neuron": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 95,
+      "value": "3.7e-9"
+    },
+    "latency_west_hop": {
+      "file": "./icons/lif/export_snn.py",
+      "line": 67,
+      "value": "4.1e-9"
+    },
+    "memory_bits": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 217,
+      "value": 1572864
+    },
+    "n_update_ops": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 409,
+      "value": 1
+    },
+    "neuron_bits": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 170,
+      "value": 49
+    },
+    "weight_bits": {
+      "file": "./tests/unit/test_memory_aware_core.cpp",
+      "line": 218,
+      "note": "mapped_capacity call immediately following budget",
+      "value": 8
+    }
+  },
+  "energy": {
+    "per_inference_j": {
+      "dendrite": 0.0,
+      "network": 1.131867e-06,
+      "soma": 1.9058676299999838e-05,
+      "synapse": 0.00013922816000000056,
+      "total": 0.00015941870330000085
+    },
+    "total_j": {
+      "dendrite": 0.0,
+      "network": 1.131867e-06,
+      "soma": 1.9058676299999838e-05,
+      "synapse": 0.00013922816000000056,
+      "total": 0.00015941870330000085
+    }
+  },
+  "fixed_reference_agreement": {
+    "argmax_fraction": 1.0,
+    "argmax_matches": 1,
+    "layers": [
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 125471,
+        "true_positive": 2529
+      },
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 126122,
+        "true_positive": 1878
+      }
+    ]
+  },
+  "float64_reference_agreement": {
+    "argmax_fraction": 1.0,
+    "argmax_matches": 1,
+    "layers": [
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 125471,
+        "true_positive": 2529
+      },
+      {
+        "agreement": 1.0,
+        "false_negative": 0,
+        "false_positive": 0,
+        "jaccard": 1.0,
+        "matches": 128000,
+        "total": 128000,
+        "true_negative": 126122,
+        "true_positive": 1878
+      }
+    ],
+    "spike_jaccard": 1.0
+  },
+  "git_sha": "a0971fd263ee471f8b015d791a39351e01eb1f77",
+  "precision": {
+    "alpha_int_bits": 1,
+    "bias_int_bits": 4,
+    "formats": {
+      "alpha": {
+        "fractional_bits": 22,
+        "integer_magnitude_bits": 1,
+        "maximum": 1.999999761581421,
+        "minimum": -2.0,
+        "quantum": 2.384185791015625e-07,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "bias": {
+        "fractional_bits": 19,
+        "integer_magnitude_bits": 4,
+        "maximum": 15.999998092651367,
+        "minimum": -16.0,
+        "quantum": 1.9073486328125e-06,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "state": {
+        "fractional_bits": 21,
+        "integer_magnitude_bits": 10,
+        "maximum": 1023.9999995231628,
+        "minimum": -1024.0,
+        "quantum": 4.76837158203125e-07,
+        "sign_bits": 1,
+        "total_bits": 32
+      }
+    },
+    "overflow": "refuse",
+    "param_bits": 24,
+    "selection": {
+      "calibration_batch_size": 16,
+      "calibration_dataset": "<silif-repo>/data/SHD/shd_train.h5",
+      "calibration_sample_count": 64,
+      "calibration_sample_start": 0,
+      "calibration_split": "SHD TRAIN",
+      "chosen_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 19,
+            "integer_magnitude_bits": 4,
+            "maximum": 15.999998092651367,
+            "minimum": -16.0,
+            "quantum": 1.9073486328125e-06,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 10,
+            "maximum": 1023.9999995231628,
+            "minimum": -1024.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "chosen_integer_magnitude_bits": {
+        "bias": 4,
+        "decay_parameters": 1,
+        "drive": 10,
+        "gain_parameters": null,
+        "state": 10,
+        "summed_input": 10
+      },
+      "gain_parameters_status": "not applicable to LIF",
+      "measured_max_abs": {
+        "bias": 5.48318287530655,
+        "decay_parameters": 0.9607894391523232,
+        "drive": 256.6228245764345,
+        "gain_parameters": null,
+        "state": 79.43069442692078,
+        "summed_input": 255.9796286167433
+      },
+      "rule": "ceil(log2(max_abs)) + 1 magnitude headroom bit; one additional sign bit",
+      "shared_format_classes": {
+        "bias": [
+          "bias"
+        ],
+        "decay_parameters": [
+          "decay_parameters"
+        ],
+        "gain_parameters": [],
+        "state": [
+          "state",
+          "summed_input",
+          "drive"
+        ]
+      },
+      "strategy": "auto"
+    },
+    "state_bits": 32,
+    "state_int_bits": 10
+  },
+  "run_name": "LIF-N512-s9-lr0.01-d0.25",
+  "sample_set": {
+    "count": 1,
+    "id": "timing-sample-0",
+    "sample_ids": [
+      0
+    ]
+  },
+  "samples": [
+    {
+      "fixed_argmax": 10,
+      "float64_argmax": 10,
+      "id": 0,
+      "label": 10,
+      "sanafe_argmax": 10
+    }
+  ],
+  "sanafe_accuracy": {
+    "correct": 1,
+    "fraction": 1.0,
+    "total": 1
+  },
+  "saturation_event_counts": {
+    "by_operation": {
+      "layer0_alpha_saturations": 0,
+      "layer0_alpha_values": 512,
+      "layer0_bias_saturations": 0,
+      "layer0_bias_to_state_operations": 512,
+      "layer0_bias_to_state_saturations": 0,
+      "layer0_bias_values": 512,
+      "layer0_drive_operations": 128000,
+      "layer0_drive_saturations": 0,
+      "layer0_injected_operations": 128000,
+      "layer0_injected_saturations": 0,
+      "layer0_input_saturations": 0,
+      "layer0_input_values": 128000,
+      "layer0_leak_operations": 128000,
+      "layer0_leak_saturations": 0,
+      "layer0_potential_operations": 128000,
+      "layer0_potential_saturations": 0,
+      "layer0_reset_operations": 128000,
+      "layer0_reset_saturations": 0,
+      "layer1_alpha_saturations": 0,
+      "layer1_alpha_values": 512,
+      "layer1_bias_saturations": 0,
+      "layer1_bias_to_state_operations": 512,
+      "layer1_bias_to_state_saturations": 0,
+      "layer1_bias_values": 512,
+      "layer1_drive_operations": 128000,
+      "layer1_drive_saturations": 0,
+      "layer1_injected_operations": 128000,
+      "layer1_injected_saturations": 0,
+      "layer1_input_saturations": 0,
+      "layer1_input_values": 128000,
+      "layer1_leak_operations": 128000,
+      "layer1_leak_saturations": 0,
+      "layer1_potential_operations": 128000,
+      "layer1_potential_saturations": 0,
+      "layer1_reset_operations": 128000,
+      "layer1_reset_saturations": 0
+    },
+    "source": "independent fixed reference",
+    "total": 0
+  },
+  "schema_version": 1,
+  "seed": 9,
+  "simulated_latency": {
+    "per_inference_s": 0.011420974100000078,
+    "total_s": 0.011420974100000078
+  },
+  "spikes_per_inference": {
+    "layers": [
+      2529.0,
+      1878.0
+    ],
+    "total": 4407.0
+  },
+  "status": "ok",
+  "tag": "-lr0.01-d0.25",
+  "time_steps_per_inference": 252,
+  "timings_seconds": {
+    "network_build_and_map": 0.6504239719943143,
+    "reference": 0.25868756900308654,
+    "sanafe": 0.6601287980010966,
+    "wall": 13.900231078005163
+  },
+  "training_test_acc": 0.8923216540404041,
+  "type": "LIF",
+  "width": 512
+}
