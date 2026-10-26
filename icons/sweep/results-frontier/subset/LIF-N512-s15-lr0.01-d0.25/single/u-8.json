@@ -1,0 +1,268 @@
+{
+  "checkpoint": {
+    "path": "<icons-archive>/runs/LIF-N512-s15-lr0.01-d0.25/checkpoints/best_model.pth",
+    "run_json": "<icons-archive>/runs/LIF-N512-s15-lr0.01-d0.25/run.json",
+    "sha256": "3ffdcba7bbb81c24a9ac13cf08dd1fcaa56660c544d15de81110189141ce7e77"
+  },
+  "collapsed": false,
+  "command": "SPEC-FRONTIER B4 single-field subset search",
+  "error": {
+    "message": "integer magnitude bits must be in [0, width - 1]",
+    "type": "ValueError"
+  },
+  "field_bits": {
+    "u": 8
+  },
+  "git_sha": "211d476c82a4f3a9b31aedf71cb3241550679d09",
+  "memory_bits": 1572864,
+  "memory_mode": "unified",
+  "precision": {
+    "alpha_int_bits": 1,
+    "bias_int_bits": 5,
+    "field_bits_overrides": {
+      "u": 8
+    },
+    "field_precision": {
+      "fields": {
+        "alpha": 12,
+        "bias": 12,
+        "u": 8
+      },
+      "fixed_overhead": {
+        "spike": 1
+      },
+      "neuron_bits": 33,
+      "overrides": {
+        "u": 8
+      },
+      "p3_storage_model": "24-bit state, 12-bit parameter, 1-bit spike"
+    },
+    "formats": {
+      "alpha": {
+        "fractional_bits": 22,
+        "integer_magnitude_bits": 1,
+        "maximum": 1.999999761581421,
+        "minimum": -2.0,
+        "quantum": 2.384185791015625e-07,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "bias": {
+        "fractional_bits": 18,
+        "integer_magnitude_bits": 5,
+        "maximum": 31.999996185302734,
+        "minimum": -32.0,
+        "quantum": 3.814697265625e-06,
+        "sign_bits": 1,
+        "total_bits": 24
+      },
+      "state": {
+        "fractional_bits": 21,
+        "integer_magnitude_bits": 10,
+        "maximum": 1023.9999995231628,
+        "minimum": -1024.0,
+        "quantum": 4.76837158203125e-07,
+        "sign_bits": 1,
+        "total_bits": 32
+      }
+    },
+    "overflow": "refuse",
+    "param_bits": 24,
+    "selection": {
+      "calibration_batch_size": 16,
+      "calibration_dataset": "<silif-repo>/data/SHD/shd_train.h5",
+      "calibration_sample_count": 64,
+      "calibration_sample_start": 0,
+      "calibration_split": "SHD TRAIN",
+      "chosen_config": {
+        "formats": {
+          "alpha": {
+            "fractional_bits": 22,
+            "integer_magnitude_bits": 1,
+            "maximum": 1.999999761581421,
+            "minimum": -2.0,
+            "quantum": 2.384185791015625e-07,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "bias": {
+            "fractional_bits": 18,
+            "integer_magnitude_bits": 5,
+            "maximum": 31.999996185302734,
+            "minimum": -32.0,
+            "quantum": 3.814697265625e-06,
+            "sign_bits": 1,
+            "total_bits": 24
+          },
+          "state": {
+            "fractional_bits": 21,
+            "integer_magnitude_bits": 10,
+            "maximum": 1023.9999995231628,
+            "minimum": -1024.0,
+            "quantum": 4.76837158203125e-07,
+            "sign_bits": 1,
+            "total_bits": 32
+          }
+        },
+        "param_bits": 24,
+        "state_bits": 32
+      },
+      "chosen_integer_magnitude_bits": {
+        "bias": 5,
+        "decay_parameters": 1,
+        "drive": 10,
+        "gain_parameters": null,
+        "state": 10,
+        "summed_input": 10
+      },
+      "gain_parameters_status": "not applicable to LIF",
+      "measured_max_abs": {
+        "bias": 8.396087688189066,
+        "decay_parameters": 0.9607894391523232,
+        "drive": 314.52013887195335,
+        "gain_parameters": null,
+        "state": 92.94882461941357,
+        "summed_input": 314.38812560315677
+      },
+      "rule": "ceil(log2(max_abs)) + 1 magnitude headroom bit; one additional sign bit",
+      "shared_format_classes": {
+        "bias": [
+          "bias"
+        ],
+        "decay_parameters": [
+          "decay_parameters"
+        ],
+        "gain_parameters": [],
+        "state": [
+          "state",
+          "summed_input",
+          "drive"
+        ]
+      },
+      "strategy": "auto"
+    },
+    "state_bits": 32,
+    "state_int_bits": 10
+  },
+  "run_name": "LIF-N512-s15-lr0.01-d0.25",
+  "sample_set": {
+    "count": 100,
+    "id": "shd-test-stratified-5-per-class-seed-20261024",
+    "sample_ids": [
+      18,
+      47,
+      71,
+      75,
+      78,
+      97,
+      123,
+      136,
+      148,
+      152,
+      156,
+      159,
+      172,
+      173,
+      210,
+      268,
+      269,
+      338,
+      340,
+      355,
+      360,
+      377,
+      381,
+      417,
+      429,
+      446,
+      456,
+      460,
+      462,
+      479,
+      497,
+      521,
+      616,
+      646,
+      651,
+      697,
+      748,
+      761,
+      784,
+      829,
+      843,
+      859,
+      909,
+      922,
+      924,
+      996,
+      1031,
+      1033,
+      1049,
+      1070,
+      1091,
+      1109,
+      1155,
+      1191,
+      1196,
+      1198,
+      1222,
+      1264,
+      1332,
+      1337,
+      1345,
+      1347,
+      1355,
+      1360,
+      1366,
+      1435,
+      1494,
+      1498,
+      1524,
+      1534,
+      1549,
+      1552,
+      1573,
+      1635,
+      1650,
+      1654,
+      1683,
+      1742,
+      1770,
+      1814,
+      1903,
+      1935,
+      1937,
+      1953,
+      1981,
+      2004,
+      2006,
+      2055,
+      2067,
+      2105,
+      2132,
+      2143,
+      2150,
+      2155,
+      2162,
+      2195,
+      2199,
+      2221,
+      2222,
+      2248
+    ]
+  },
+  "scale_factors": {
+    "access": 1.0,
+    "network": 1.0,
+    "synapse": 1.0,
+    "update": 1.0
+  },
+  "schema_version": 1,
+  "seed": 15,
+  "split_calibration": null,
+  "status": "failed",
+  "tag": "-lr0.01-d0.25",
+  "training_test_acc": 0.8890467171717172,
+  "type": "LIF",
+  "width": 512
+}

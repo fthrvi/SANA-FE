@@ -1,0 +1,371 @@
+{
+  "collapsed": false,
+  "final_fields": {
+    "alpha_imag": 14,
+    "alpha_real": 12,
+    "b": 8,
+    "bias": 10,
+    "u_imag": 16,
+    "u_real": 16
+  },
+  "full_headline_accuracy": 0.9474381625441696,
+  "full_headline_path": "./icons/sweep/results-frontier/full/CSiLIF-N128-s9--headline.json",
+  "full_minimum_accuracy": 0.946113074204947,
+  "full_minimum_path": "./icons/sweep/results-frontier/full/CSiLIF-N128-s9--minimum.json",
+  "full_tolerance_pass": true,
+  "headline_subset_accuracy": 0.94,
+  "joint_steps": [
+    {
+      "accuracy": 0.92,
+      "fields": {
+        "alpha_imag": 12,
+        "alpha_real": 12,
+        "b": 8,
+        "bias": 10,
+        "u_imag": 16,
+        "u_real": 16
+      },
+      "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/joint-0.json",
+      "status": "ok",
+      "step": 0
+    },
+    {
+      "accuracy": 0.93,
+      "fields": {
+        "alpha_imag": 14,
+        "alpha_real": 12,
+        "b": 8,
+        "bias": 10,
+        "u_imag": 16,
+        "u_real": 16
+      },
+      "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/joint-1.json",
+      "raised_field": "alpha_imag",
+      "status": "ok",
+      "step": 1
+    }
+  ],
+  "run_name": "CSiLIF-N128-s9",
+  "seed": 9,
+  "single_field_margins": {
+    "alpha_imag": 1.1102230246251565e-16,
+    "alpha_real": 1.1102230246251565e-16,
+    "b": 1.1102230246251565e-16,
+    "bias": 0.010000000000000009,
+    "u_imag": 1.1102230246251565e-16,
+    "u_real": 1.1102230246251565e-16
+  },
+  "single_field_minima": {
+    "alpha_imag": 12,
+    "alpha_real": 12,
+    "b": 8,
+    "bias": 10,
+    "u_imag": 16,
+    "u_real": 16
+  },
+  "single_field_trials": {
+    "alpha_imag": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.9,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.9,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_imag-6.json",
+        "status": "ok"
+      }
+    ],
+    "alpha_real": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.91,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.91,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.51,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/alpha_real-6.json",
+        "status": "ok"
+      }
+    ],
+    "b": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/b-6.json",
+        "status": "ok"
+      }
+    ],
+    "bias": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.91,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.91,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/bias-6.json",
+        "status": "ok"
+      }
+    ],
+    "u_imag": [
+      {
+        "accuracy": 0.94,
+        "bits": 32,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-32.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.9,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.73,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.08,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.07,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_imag-8.json",
+        "status": "ok"
+      }
+    ],
+    "u_real": [
+      {
+        "accuracy": 0.94,
+        "bits": 32,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-32.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.89,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.89,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.55,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.05,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/CSiLIF-N128-s9/single/u_real-8.json",
+        "status": "ok"
+      }
+    ]
+  },
+  "threshold": 0.9299999999999999,
+  "type": "CSiLIF",
+  "width": 128
+}

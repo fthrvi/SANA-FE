@@ -1,0 +1,9 @@
+state_bits,param_bits,status,accuracy,energy_per_inference_j,spikes_per_inference,result
+12,8,ok,0.2,0.0005917316009981163,34257.84,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s12-p8.json
+12,24,ok,0.11,0.0005751370612361047,32964.29,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s12-p24.json
+16,8,ok,0.14,0.0005930553187321172,34336.93,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s16-p8.json
+16,24,ok,0.17,0.0005881603025581133,33710.69,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s16-p24.json
+24,8,ok,0.87,0.0006668407033401678,36437.99,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s24-p8.json
+24,24,ok,0.87,0.0006497672049501553,35273.57,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s24-p24.json
+32,8,ok,0.91,0.0006630551610231649,36124.34,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s32-p8.json
+32,24,ok,0.94,0.000651226126120156,35345.65,icons/sweep/results-bits-extra/bit_sweep/adLIF-N512-s15--s32-p24.json

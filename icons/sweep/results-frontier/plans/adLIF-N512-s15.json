@@ -1,0 +1,426 @@
+{
+  "collapsed": false,
+  "final_fields": {
+    "a": 6,
+    "alpha": 12,
+    "b": 6,
+    "beta": 10,
+    "bias": 10,
+    "u": 32,
+    "w": 32
+  },
+  "full_headline_accuracy": 0.9390459363957597,
+  "full_headline_path": "./icons/sweep/results-frontier/full/adLIF-N512-s15--headline.json",
+  "full_minimum_accuracy": 0.9381625441696113,
+  "full_minimum_path": "./icons/sweep/results-frontier/full/adLIF-N512-s15--minimum.json",
+  "full_tolerance_pass": true,
+  "headline_subset_accuracy": 0.94,
+  "joint_steps": [
+    {
+      "accuracy": 0.92,
+      "fields": {
+        "a": 6,
+        "alpha": 10,
+        "b": 6,
+        "beta": 10,
+        "bias": 10,
+        "u": 32,
+        "w": 32
+      },
+      "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/joint-0.json",
+      "status": "ok",
+      "step": 0
+    },
+    {
+      "accuracy": 0.93,
+      "fields": {
+        "a": 6,
+        "alpha": 12,
+        "b": 6,
+        "beta": 10,
+        "bias": 10,
+        "u": 32,
+        "w": 32
+      },
+      "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/joint-1.json",
+      "raised_field": "alpha",
+      "status": "ok",
+      "step": 1
+    }
+  ],
+  "run_name": "adLIF-N512-s15",
+  "seed": 15,
+  "single_field_margins": {
+    "a": 0.010000000000000009,
+    "alpha": 1.1102230246251565e-16,
+    "b": 0.010000000000000009,
+    "beta": 1.1102230246251565e-16,
+    "bias": 1.1102230246251565e-16,
+    "u": 0.010000000000000009,
+    "w": 0.010000000000000009
+  },
+  "single_field_minima": {
+    "a": 6,
+    "alpha": 10,
+    "b": 6,
+    "beta": 10,
+    "bias": 10,
+    "u": 32,
+    "w": 32
+  },
+  "single_field_trials": {
+    "a": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/a-6.json",
+        "status": "ok"
+      }
+    ],
+    "alpha": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.72,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/alpha-6.json",
+        "status": "ok"
+      }
+    ],
+    "b": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/b-6.json",
+        "status": "ok"
+      }
+    ],
+    "beta": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.87,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.86,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/beta-6.json",
+        "status": "ok"
+      }
+    ],
+    "bias": [
+      {
+        "accuracy": 0.94,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.94,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.93,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.92,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": null,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/bias-6.json",
+        "status": "failed"
+      }
+    ],
+    "u": [
+      {
+        "accuracy": 0.94,
+        "bits": 32,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-32.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": null,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-20.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-16.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-14.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-12.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-10.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/u-8.json",
+        "status": "failed"
+      }
+    ],
+    "w": [
+      {
+        "accuracy": 0.94,
+        "bits": 32,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-32.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.91,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": null,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-20.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-16.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-14.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-12.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-10.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/adLIF-N512-s15/single/w-8.json",
+        "status": "failed"
+      }
+    ]
+  },
+  "threshold": 0.9299999999999999,
+  "type": "adLIF",
+  "width": 512
+}

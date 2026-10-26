@@ -381,6 +381,12 @@ public:
                 {"alpha_int_bits", "Alpha magnitude bits (sign excluded)."},
                 {"gain_int_bits", "Gain magnitude bits (sign excluded)."},
                 {"bias_int_bits", "Bias magnitude bits (sign excluded)."},
+                {"u_real_bits", "Real-state width override."},
+                {"u_imag_bits", "Imaginary-state width override."},
+                {"alpha_real_bits", "Real-decay width override."},
+                {"alpha_imag_bits", "Imaginary-decay width override."},
+                {"b_bits", "Input-gain width override."},
+                {"bias_bits", "Folded-bias width override."},
         });
     }
 
@@ -398,22 +404,34 @@ public:
         }
         else if (attribute_name == "state_bits")
         {
-            state_format.configure_width(static_cast<int>(param));
+            if (!real_bits_overridden_)
+                real_state_format.configure_width(static_cast<int>(param));
+            if (!imag_bits_overridden_)
+                imag_state_format.configure_width(static_cast<int>(param));
         }
         else if (attribute_name == "param_bits")
         {
             const int bits = static_cast<int>(param);
-            alpha_format.configure_width(bits);
-            gain_format.configure_width(bits);
-            bias_format.configure_width(bits);
+            if (!alpha_real_bits_overridden_)
+                alpha_real_format.configure_width(bits);
+            if (!alpha_imag_bits_overridden_)
+                alpha_imag_format.configure_width(bits);
+            if (!gain_bits_overridden_) gain_format.configure_width(bits);
+            if (!bias_bits_overridden_) bias_format.configure_width(bits);
         }
         else if (attribute_name == "state_int_bits")
         {
-            state_format.configure(state_format.bits, static_cast<int>(param));
+            real_state_format.configure(
+                    real_state_format.bits, static_cast<int>(param));
+            imag_state_format.configure(
+                    imag_state_format.bits, static_cast<int>(param));
         }
         else if (attribute_name == "alpha_int_bits")
         {
-            alpha_format.configure(alpha_format.bits, static_cast<int>(param));
+            alpha_real_format.configure(
+                    alpha_real_format.bits, static_cast<int>(param));
+            alpha_imag_format.configure(
+                    alpha_imag_format.bits, static_cast<int>(param));
         }
         else if (attribute_name == "gain_int_bits")
         {
@@ -422,6 +440,36 @@ public:
         else if (attribute_name == "bias_int_bits")
         {
             bias_format.configure(bias_format.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "u_real_bits")
+        {
+            real_state_format.configure_width(static_cast<int>(param));
+            real_bits_overridden_ = true;
+        }
+        else if (attribute_name == "u_imag_bits")
+        {
+            imag_state_format.configure_width(static_cast<int>(param));
+            imag_bits_overridden_ = true;
+        }
+        else if (attribute_name == "alpha_real_bits")
+        {
+            alpha_real_format.configure_width(static_cast<int>(param));
+            alpha_real_bits_overridden_ = true;
+        }
+        else if (attribute_name == "alpha_imag_bits")
+        {
+            alpha_imag_format.configure_width(static_cast<int>(param));
+            alpha_imag_bits_overridden_ = true;
+        }
+        else if (attribute_name == "b_bits")
+        {
+            gain_format.configure_width(static_cast<int>(param));
+            gain_bits_overridden_ = true;
+        }
+        else if (attribute_name == "bias_bits")
+        {
+            bias_format.configure_width(static_cast<int>(param));
+            bias_bits_overridden_ = true;
         }
     }
 
@@ -500,7 +548,7 @@ public:
         ensure_neuron(neuron_address);
         const Neuron &neuron = neurons.at(neuron_address);
         return arithmetic == "fixed" ?
-                state_format.dequantize(neuron.u_real_fixed) : neuron.u_real;
+                real_state_format.dequantize(neuron.u_real_fixed) : neuron.u_real;
     }
 
 private:
@@ -524,14 +572,23 @@ private:
     };
 
     std::string arithmetic{"double"};
-    FixedFormat state_format;
-    FixedFormat alpha_format{16, 0, 15, 1LL << 15, -(1LL << 15),
+    FixedFormat real_state_format;
+    FixedFormat imag_state_format;
+    FixedFormat alpha_real_format{16, 0, 15, 1LL << 15, -(1LL << 15),
+            (1LL << 15) - 1LL};
+    FixedFormat alpha_imag_format{16, 0, 15, 1LL << 15, -(1LL << 15),
             (1LL << 15) - 1LL};
     FixedFormat gain_format{16, 1, 14, 1LL << 14, -(1LL << 15),
             (1LL << 15) - 1LL};
     FixedFormat bias_format{16, 2, 13, 1LL << 13, -(1LL << 15),
             (1LL << 15) - 1LL};
     std::vector<Neuron> neurons;
+    bool real_bits_overridden_{false};
+    bool imag_bits_overridden_{false};
+    bool alpha_real_bits_overridden_{false};
+    bool alpha_imag_bits_overridden_{false};
+    bool gain_bits_overridden_{false};
+    bool bias_bits_overridden_{false};
 
     void ensure_neuron(const size_t neuron_address)
     {
@@ -543,8 +600,8 @@ private:
 
     void quantize_parameters(Neuron &neuron) const
     {
-        neuron.alpha_real_fixed = alpha_format.quantize(neuron.alpha_real);
-        neuron.alpha_imag_fixed = alpha_format.quantize(neuron.alpha_imag);
+        neuron.alpha_real_fixed = alpha_real_format.quantize(neuron.alpha_real);
+        neuron.alpha_imag_fixed = alpha_imag_format.quantize(neuron.alpha_imag);
         neuron.b_fixed = gain_format.quantize(neuron.b);
         neuron.bias_fixed = bias_format.quantize(neuron.bias);
     }
@@ -564,52 +621,64 @@ private:
         return neuron.spike;
     }
 
-    int64_t multiply_param_state(const int64_t parameter,
-            const int64_t state, const FixedFormat &format) const
+    int64_t multiply_formats(const int64_t parameter,
+            const int64_t state, const FixedFormat &parameter_format,
+            const FixedFormat &state_format,
+            const FixedFormat &target_format) const
     {
         const int64_t product = parameter * state;
-        return state_format.saturate(round_divide_away_from_zero(
-                product, format.scale));
+        const int shift = parameter_format.fractional_bits +
+                state_format.fractional_bits - target_format.fractional_bits;
+        const int64_t converted = shift >= 0 ?
+                round_divide_away_from_zero(product, 1LL << shift) :
+                product * (1LL << -shift);
+        return target_format.saturate(converted);
     }
 
-    int64_t parameter_to_state(
-            const int64_t parameter, const FixedFormat &format) const
+    int64_t convert_format(const int64_t value, const FixedFormat &source,
+            const FixedFormat &target) const
     {
-        const int64_t numerator = parameter * state_format.scale;
-        return state_format.saturate(round_divide_away_from_zero(
-                numerator, format.scale));
+        const int shift = source.fractional_bits - target.fractional_bits;
+        const int64_t converted = shift >= 0 ?
+                round_divide_away_from_zero(value, 1LL << shift) :
+                value * (1LL << -shift);
+        return target.saturate(converted);
     }
 
     bool update_fixed(Neuron &neuron, const double input) const
     {
-        const int64_t reset = state_format.saturate(
+        const int64_t reset = real_state_format.saturate(
                 neuron.u_real_fixed -
-                (neuron.spike ? state_format.scale / 2LL : 0LL));
-        const int64_t input_fixed = state_format.quantize(input);
+                (neuron.spike ? real_state_format.scale / 2LL : 0LL));
+        const int64_t input_fixed = real_state_format.quantize(input);
         const int64_t bias_fixed =
-                parameter_to_state(neuron.bias_fixed, bias_format);
-        const int64_t drive = state_format.saturate(
+                convert_format(neuron.bias_fixed, bias_format, real_state_format);
+        const int64_t drive = real_state_format.saturate(
                 input_fixed + bias_fixed);
 
-        const int64_t real_a = multiply_param_state(
-                neuron.alpha_real_fixed, reset, alpha_format);
-        const int64_t real_b = multiply_param_state(
-                neuron.alpha_imag_fixed, neuron.u_imag_fixed, alpha_format);
+        const int64_t real_a = multiply_formats(neuron.alpha_real_fixed, reset,
+                alpha_real_format, real_state_format, real_state_format);
+        const int64_t real_b = multiply_formats(neuron.alpha_imag_fixed,
+                neuron.u_imag_fixed, alpha_imag_format, imag_state_format,
+                real_state_format);
         const int64_t real_input =
-                multiply_param_state(neuron.b_fixed, drive, gain_format);
-        const int64_t next_real = state_format.saturate(
-                state_format.saturate(real_a - real_b) + real_input);
+                multiply_formats(neuron.b_fixed, drive, gain_format,
+                        real_state_format, real_state_format);
+        const int64_t next_real = real_state_format.saturate(
+                real_state_format.saturate(real_a - real_b) + real_input);
 
-        const int64_t imag_a = multiply_param_state(
-                neuron.alpha_imag_fixed, reset, alpha_format);
-        const int64_t imag_b = multiply_param_state(
-                neuron.alpha_real_fixed, neuron.u_imag_fixed, alpha_format);
+        const int64_t imag_a = multiply_formats(neuron.alpha_imag_fixed,
+                reset, alpha_imag_format, real_state_format,
+                imag_state_format);
+        const int64_t imag_b = multiply_formats(neuron.alpha_real_fixed,
+                neuron.u_imag_fixed, alpha_real_format, imag_state_format,
+                imag_state_format);
         const int64_t next_imag =
-                state_format.saturate(imag_a + imag_b);
+                imag_state_format.saturate(imag_a + imag_b);
 
         neuron.u_real_fixed = next_real;
         neuron.u_imag_fixed = next_imag;
-        neuron.spike = next_real * 2LL > state_format.scale;
+        neuron.spike = next_real * 2LL > real_state_format.scale;
         return neuron.spike;
     }
 };

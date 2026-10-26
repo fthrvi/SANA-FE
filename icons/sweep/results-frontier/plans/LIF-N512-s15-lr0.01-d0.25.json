@@ -1,0 +1,194 @@
+{
+  "collapsed": false,
+  "final_fields": {
+    "alpha": 10,
+    "bias": 8,
+    "u": 16
+  },
+  "full_headline_accuracy": 0.8939929328621908,
+  "full_headline_path": "./icons/sweep/results-frontier/full/LIF-N512-s15-lr0.01-d0.25--headline.json",
+  "full_minimum_accuracy": 0.8913427561837456,
+  "full_minimum_path": "./icons/sweep/results-frontier/full/LIF-N512-s15-lr0.01-d0.25--minimum.json",
+  "full_tolerance_pass": true,
+  "headline_subset_accuracy": 0.88,
+  "joint_steps": [
+    {
+      "accuracy": 0.88,
+      "fields": {
+        "alpha": 10,
+        "bias": 8,
+        "u": 16
+      },
+      "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/joint-0.json",
+      "status": "ok",
+      "step": 0
+    }
+  ],
+  "run_name": "LIF-N512-s15-lr0.01-d0.25",
+  "seed": 15,
+  "single_field_margins": {
+    "alpha": 0.0,
+    "bias": 0.010000000000000009,
+    "u": 0.0
+  },
+  "single_field_minima": {
+    "alpha": 10,
+    "bias": 8,
+    "u": 16
+  },
+  "single_field_trials": {
+    "alpha": [
+      {
+        "accuracy": 0.88,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.87,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.83,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.69,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/alpha-6.json",
+        "status": "ok"
+      }
+    ],
+    "bias": [
+      {
+        "accuracy": 0.88,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.87,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-10.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-8.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.83,
+        "bits": 6,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/bias-6.json",
+        "status": "ok"
+      }
+    ],
+    "u": [
+      {
+        "accuracy": 0.88,
+        "bits": 32,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-32.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.88,
+        "bits": 24,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-24.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.87,
+        "bits": 20,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-20.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.87,
+        "bits": 16,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-16.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.82,
+        "bits": 14,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-14.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": 0.31,
+        "bits": 12,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-12.json",
+        "status": "ok"
+      },
+      {
+        "accuracy": null,
+        "bits": 10,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-10.json",
+        "status": "failed"
+      },
+      {
+        "accuracy": null,
+        "bits": 8,
+        "path": "./icons/sweep/results-frontier/subset/LIF-N512-s15-lr0.01-d0.25/single/u-8.json",
+        "status": "failed"
+      }
+    ]
+  },
+  "threshold": 0.87,
+  "type": "LIF",
+  "width": 512
+}

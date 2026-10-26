@@ -139,12 +139,15 @@ class FixedPointConfig:
     state_int_bits: int = DEFAULT_STATE_INT_BITS
     alpha_int_bits: int = DEFAULT_ALPHA_INT_BITS
     bias_int_bits: int = DEFAULT_BIAS_INT_BITS
+    u_bits: int | None = None
+    alpha_bits: int | None = None
+    bias_bits: int | None = None
 
     def formats(self) -> dict[str, FixedFormat]:
         return {
-            "state": FixedFormat(self.state_bits, self.state_int_bits),
-            "alpha": FixedFormat(self.param_bits, self.alpha_int_bits),
-            "bias": FixedFormat(self.param_bits, self.bias_int_bits),
+            "state": FixedFormat(self.u_bits or self.state_bits, self.state_int_bits),
+            "alpha": FixedFormat(self.alpha_bits or self.param_bits, self.alpha_int_bits),
+            "bias": FixedFormat(self.bias_bits or self.param_bits, self.bias_int_bits),
         }
 
     def as_dict(self) -> dict[str, object]:

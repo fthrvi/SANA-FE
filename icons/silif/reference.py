@@ -109,14 +109,23 @@ class FixedPointConfig:
     b_int_bits: int = DEFAULT_B_INT_BITS
     bias_int_bits: int = DEFAULT_BIAS_INT_BITS
     drive_int_bits: int = DEFAULT_DRIVE_INT_BITS
+    u_bits: int | None = None
+    w_bits: int | None = None
+    alpha_bits: int | None = None
+    beta_bits: int | None = None
+    a_bits: int | None = None
+    b_bits: int | None = None
+    bias_bits: int | None = None
 
     def formats(self) -> dict[str, FixedFormat]:
         return {
-            "state": FixedFormat(self.state_bits, self.state_int_bits),
-            "decay": FixedFormat(self.param_bits, self.decay_int_bits),
-            "a": FixedFormat(self.param_bits, self.a_int_bits),
-            "b": FixedFormat(self.param_bits, self.b_int_bits),
-            "bias": FixedFormat(self.param_bits, self.bias_int_bits),
+            "u": FixedFormat(self.u_bits or self.state_bits, self.state_int_bits),
+            "w": FixedFormat(self.w_bits or self.state_bits, self.state_int_bits),
+            "alpha": FixedFormat(self.alpha_bits or self.param_bits, self.decay_int_bits),
+            "beta": FixedFormat(self.beta_bits or self.param_bits, self.decay_int_bits),
+            "a": FixedFormat(self.a_bits or self.param_bits, self.a_int_bits),
+            "b": FixedFormat(self.b_bits or self.param_bits, self.b_int_bits),
+            "bias": FixedFormat(self.bias_bits or self.param_bits, self.bias_int_bits),
             "drive": FixedFormat(self.state_bits, self.drive_int_bits),
         }
 
@@ -436,8 +445,8 @@ class SiLIFReference:
         )
         formats = config.formats()
         class_formats = {
-            "state": formats["state"].as_dict(),
-            "decay": formats["decay"].as_dict(),
+            "state": formats["u"].as_dict(),
+            "decay": formats["alpha"].as_dict(),
             "gain": formats["a"].as_dict(),
             "bias": formats["bias"].as_dict(),
             "drive": formats["drive"].as_dict(),
@@ -633,8 +642,10 @@ class SiLIFReference:
         mutation: str | None,
     ) -> torch.Tensor:
         formats = config.formats()
-        state_format = formats["state"]
-        decay_format = formats["decay"]
+        u_format = formats["u"]
+        w_format = formats["w"]
+        alpha_format = formats["alpha"]
+        beta_format = formats["beta"]
         a_format = formats["a"]
         b_format = formats["b"]
         bias_format = formats["bias"]
@@ -643,8 +654,8 @@ class SiLIFReference:
         folded = layer["folded"]
         assert isinstance(folded, FoldedLayer)
         current = self._linear(x, folded.weight, sequential)
-        alpha = self._quantize(layer["alpha"], decay_format, stats, f"{prefix}_alpha")
-        beta = self._quantize(layer["beta"], decay_format, stats, f"{prefix}_beta")
+        alpha = self._quantize(layer["alpha"], alpha_format, stats, f"{prefix}_alpha")
+        beta = self._quantize(layer["beta"], beta_format, stats, f"{prefix}_beta")
         a = self._quantize(layer["a"], a_format, stats, f"{prefix}_a")
         b = self._quantize(layer["b"], b_format, stats, f"{prefix}_b")
         bias = self._quantize(folded.bias, bias_format, stats, f"{prefix}_bias")
@@ -656,32 +667,32 @@ class SiLIFReference:
         spike = torch.zeros_like(u, dtype=torch.bool)
         spikes = []
         for timestep in range(x.shape[1]):
-            w_beta = self._multiply(beta, w, decay_format, state_format, stats, f"{prefix}_w_beta")
-            w_a = self._multiply(a, u, a_format, state_format, stats, f"{prefix}_w_a")
-            w_spike = self._parameter_to_state(
-                b, b_format, state_format, stats, f"{prefix}_w_spike"
+            w_beta = self._multiply_to_format(beta, w, beta_format, w_format, w_format, stats, f"{prefix}_w_beta")
+            w_a = self._multiply_to_format(a, u, a_format, u_format, w_format, stats, f"{prefix}_w_a")
+            w_spike = self._convert_format(
+                b, b_format, w_format, stats, f"{prefix}_w_spike"
             ) * spike.to(torch.int64)
             w = self._saturate(
-                self._saturate(w_beta + w_a, state_format, stats, f"{prefix}_w_accumulate_a")
+                self._saturate(w_beta + w_a, w_format, stats, f"{prefix}_w_accumulate_a")
                 + w_spike,
-                state_format,
+                w_format,
                 stats,
                 f"{prefix}_w_accumulate_b",
             )
             reset = u if mutation == "drop_reset" else self._saturate(
-                u - spike.to(torch.int64) * state_format.scale,
-                state_format,
+                u - spike.to(torch.int64) * u_format.scale,
+                u_format,
                 stats,
                 f"{prefix}_reset",
             )
-            u_alpha = self._multiply(
-                alpha, reset, decay_format, state_format, stats, f"{prefix}_u_alpha"
+            u_alpha = self._multiply_to_format(
+                alpha, reset, alpha_format, u_format, u_format, stats, f"{prefix}_u_alpha"
             )
             input_fixed = self._quantize(
                 current[:, timestep, :], drive_format, stats, f"{prefix}_input"
             )
             w_drive = self._convert_format(
-                w, state_format, drive_format, stats, f"{prefix}_w_to_drive"
+                w, w_format, drive_format, stats, f"{prefix}_w_to_drive"
             )
             drive = self._saturate(
                 self._saturate(
@@ -695,20 +706,20 @@ class SiLIFReference:
                 stats,
                 f"{prefix}_drive",
             )
-            one_minus_alpha = decay_format.scale - alpha
+            one_minus_alpha = alpha_format.scale - alpha
             u_drive = self._multiply_to_format(
                 one_minus_alpha,
                 drive,
-                decay_format,
+                alpha_format,
                 drive_format,
-                state_format,
+                u_format,
                 stats,
                 f"{prefix}_u_drive",
             )
             u = self._saturate(
-                u_alpha + u_drive, state_format, stats, f"{prefix}_u_accumulate"
+                u_alpha + u_drive, u_format, stats, f"{prefix}_u_accumulate"
             )
-            spike = u > state_format.scale
+            spike = u > u_format.scale
             spikes.append(spike.to(torch.float64))
         return torch.stack(spikes, dim=1)
 

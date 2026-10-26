@@ -173,6 +173,29 @@ struct FixedFormat
         return static_cast<int64_t>(std::llround(scaled));
     }
 
+    int64_t convert_from(const int64_t value, const FixedFormat &source,
+            uint64_t *counter = nullptr) const
+    {
+        const int shift = source.fractional_bits - fractional_bits;
+        const int64_t converted = shift >= 0 ?
+                round_divide_away_from_zero(value, 1LL << shift) :
+                value * (1LL << -shift);
+        return saturate(converted, counter);
+    }
+
+    int64_t multiply_from(const int64_t left, const int64_t right,
+            const FixedFormat &left_format, const FixedFormat &right_format,
+            uint64_t *counter = nullptr) const
+    {
+        const int shift = left_format.fractional_bits +
+                right_format.fractional_bits - fractional_bits;
+        const int64_t product = left * right;
+        const int64_t converted = shift >= 0 ?
+                round_divide_away_from_zero(product, 1LL << shift) :
+                product * (1LL << -shift);
+        return saturate(converted, counter);
+    }
+
     double dequantize(const int64_t value) const
     {
         return static_cast<double>(value) / static_cast<double>(scale);
@@ -385,6 +408,13 @@ public:
                 {"coupling_int_bits", "Coupling-a magnitude bits."},
                 {"gain_int_bits", "Gain-b magnitude bits."},
                 {"bias_int_bits", "Bias magnitude bits."},
+                {"u_bits", "Membrane-state width override."},
+                {"w_bits", "Adaptation-state width override."},
+                {"alpha_bits", "Membrane-decay width override."},
+                {"beta_bits", "Adaptation-decay width override."},
+                {"a_bits", "Coupling-a width override."},
+                {"b_bits", "Gain-b width override."},
+                {"bias_bits", "Folded-bias width override."},
                 {"mutation_drop_reset", "Test-only reset-term mutation."},
         });
     }
@@ -404,21 +434,23 @@ public:
         else if (attribute_name == "state_bits")
         {
             const int bits = static_cast<int>(param);
-            state_format_.configure_width(bits);
+            if (!u_bits_overridden_) u_format_.configure_width(bits);
+            if (!w_bits_overridden_) w_format_.configure_width(bits);
             drive_format_.configure_width(bits);
         }
         else if (attribute_name == "param_bits")
         {
             const int bits = static_cast<int>(param);
-            decay_format_.configure_width(bits);
-            coupling_format_.configure_width(bits);
-            gain_format_.configure_width(bits);
-            bias_format_.configure_width(bits);
+            if (!alpha_bits_overridden_) alpha_format_.configure_width(bits);
+            if (!beta_bits_overridden_) beta_format_.configure_width(bits);
+            if (!a_bits_overridden_) coupling_format_.configure_width(bits);
+            if (!b_bits_overridden_) gain_format_.configure_width(bits);
+            if (!bias_bits_overridden_) bias_format_.configure_width(bits);
         }
         else if (attribute_name == "state_int_bits")
         {
-            state_format_.configure(
-                    state_format_.bits, static_cast<int>(param));
+            u_format_.configure(u_format_.bits, static_cast<int>(param));
+            w_format_.configure(w_format_.bits, static_cast<int>(param));
         }
         else if (attribute_name == "drive_int_bits")
         {
@@ -427,8 +459,10 @@ public:
         }
         else if (attribute_name == "decay_int_bits")
         {
-            decay_format_.configure(
-                    decay_format_.bits, static_cast<int>(param));
+            alpha_format_.configure(
+                    alpha_format_.bits, static_cast<int>(param));
+            beta_format_.configure(
+                    beta_format_.bits, static_cast<int>(param));
         }
         else if (attribute_name == "coupling_int_bits")
         {
@@ -442,6 +476,41 @@ public:
         else if (attribute_name == "bias_int_bits")
         {
             bias_format_.configure(bias_format_.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "u_bits")
+        {
+            u_format_.configure_width(static_cast<int>(param));
+            u_bits_overridden_ = true;
+        }
+        else if (attribute_name == "w_bits")
+        {
+            w_format_.configure_width(static_cast<int>(param));
+            w_bits_overridden_ = true;
+        }
+        else if (attribute_name == "alpha_bits")
+        {
+            alpha_format_.configure_width(static_cast<int>(param));
+            alpha_bits_overridden_ = true;
+        }
+        else if (attribute_name == "beta_bits")
+        {
+            beta_format_.configure_width(static_cast<int>(param));
+            beta_bits_overridden_ = true;
+        }
+        else if (attribute_name == "a_bits")
+        {
+            coupling_format_.configure_width(static_cast<int>(param));
+            a_bits_overridden_ = true;
+        }
+        else if (attribute_name == "b_bits")
+        {
+            gain_format_.configure_width(static_cast<int>(param));
+            b_bits_overridden_ = true;
+        }
+        else if (attribute_name == "bias_bits")
+        {
+            bias_format_.configure_width(static_cast<int>(param));
+            bias_bits_overridden_ = true;
         }
         else if (attribute_name == "mutation_drop_reset")
         {
@@ -522,7 +591,7 @@ public:
         ensure_neuron(neuron_address);
         const Neuron &neuron = neurons_.at(neuron_address);
         return arithmetic_ == "fixed" ?
-                state_format_.dequantize(neuron.u_fixed) : neuron.u;
+                u_format_.dequantize(neuron.u_fixed) : neuron.u;
     }
 
 private:
@@ -549,11 +618,15 @@ private:
     };
 
     std::string arithmetic_{"double"};
-    FixedFormat state_format_{32, 8, 23, 1LL << 23,
+    FixedFormat u_format_{32, 8, 23, 1LL << 23,
+            -(1LL << 31), (1LL << 31) - 1LL};
+    FixedFormat w_format_{32, 8, 23, 1LL << 23,
             -(1LL << 31), (1LL << 31) - 1LL};
     FixedFormat drive_format_{32, 8, 23, 1LL << 23,
             -(1LL << 31), (1LL << 31) - 1LL};
-    FixedFormat decay_format_{24, 0, 23, 1LL << 23,
+    FixedFormat alpha_format_{24, 0, 23, 1LL << 23,
+            -(1LL << 23), (1LL << 23) - 1LL};
+    FixedFormat beta_format_{24, 0, 23, 1LL << 23,
             -(1LL << 23), (1LL << 23) - 1LL};
     FixedFormat coupling_format_{24, 1, 22, 1LL << 22,
             -(1LL << 23), (1LL << 23) - 1LL};
@@ -563,6 +636,13 @@ private:
             -(1LL << 23), (1LL << 23) - 1LL};
     std::vector<Neuron> neurons_;
     bool mutation_drop_reset_{false};
+    bool u_bits_overridden_{false};
+    bool w_bits_overridden_{false};
+    bool alpha_bits_overridden_{false};
+    bool beta_bits_overridden_{false};
+    bool a_bits_overridden_{false};
+    bool b_bits_overridden_{false};
+    bool bias_bits_overridden_{false};
 
     void ensure_neuron(const size_t neuron_address)
     {
@@ -582,9 +662,9 @@ private:
 
     void quantize_parameters(Neuron &neuron)
     {
-        neuron.alpha_fixed = decay_format_.quantize(
+        neuron.alpha_fixed = alpha_format_.quantize(
                 neuron.alpha, &neuron.saturation_count);
-        neuron.beta_fixed = decay_format_.quantize(
+        neuron.beta_fixed = beta_format_.quantize(
                 neuron.beta, &neuron.saturation_count);
         neuron.a_fixed = coupling_format_.quantize(
                 neuron.a, &neuron.saturation_count);
@@ -608,62 +688,48 @@ private:
         return neuron.spike;
     }
 
-    int64_t multiply_param_state(const int64_t parameter,
-            const int64_t state, const FixedFormat &format,
-            uint64_t &counter) const
-    {
-        return state_format_.saturate(round_divide_away_from_zero(
-                parameter * state, format.scale), &counter);
-    }
-
-    int64_t convert_format(const int64_t value,
-            const FixedFormat &source, const FixedFormat &target,
-            uint64_t &counter) const
-    {
-        return target.saturate(round_divide_away_from_zero(
-                value * target.scale, source.scale), &counter);
-    }
-
     bool update_fixed(Neuron &neuron, const double input) const
     {
         uint64_t &counter = neuron.saturation_count;
         const int64_t reset = mutation_drop_reset_ || !neuron.spike ?
-                0LL : state_format_.scale;
+                0LL : u_format_.scale;
         const int64_t input_fixed =
                 drive_format_.quantize(input, &counter);
-        const int64_t bias_drive = convert_format(
-                neuron.bias_fixed, bias_format_, drive_format_, counter);
+        const int64_t bias_drive = drive_format_.convert_from(
+                neuron.bias_fixed, bias_format_, &counter);
         const int64_t drive = drive_format_.saturate(
                 input_fixed + bias_drive, &counter);
-        const int64_t drive_state = convert_format(
-                drive, drive_format_, state_format_, counter);
+        const int64_t drive_u = u_format_.convert_from(
+                drive, drive_format_, &counter);
 
-        const int64_t w_beta = multiply_param_state(
-                neuron.beta_fixed, neuron.w_fixed, decay_format_, counter);
-        const int64_t w_a = multiply_param_state(
-                neuron.a_fixed, neuron.u_fixed, coupling_format_, counter);
-        const int64_t w_b = multiply_param_state(
-                neuron.b_fixed, reset, gain_format_, counter);
-        const int64_t next_w = state_format_.saturate(
-                state_format_.saturate(w_beta + w_a, &counter) + w_b,
+        const int64_t w_beta = w_format_.multiply_from(neuron.beta_fixed,
+                neuron.w_fixed, beta_format_, w_format_, &counter);
+        const int64_t w_a = w_format_.multiply_from(neuron.a_fixed,
+                neuron.u_fixed, coupling_format_, u_format_, &counter);
+        const int64_t w_b = w_format_.multiply_from(neuron.b_fixed,
+                reset, gain_format_, u_format_, &counter);
+        const int64_t next_w = w_format_.saturate(
+                w_format_.saturate(w_beta + w_a, &counter) + w_b,
                 &counter);
 
-        const int64_t u_reset = state_format_.saturate(
+        const int64_t u_reset = u_format_.saturate(
                 neuron.u_fixed - reset, &counter);
-        const int64_t drive_minus_w = state_format_.saturate(
-                drive_state - next_w, &counter);
-        const int64_t u_decay = multiply_param_state(
-                neuron.alpha_fixed, u_reset, decay_format_, counter);
+        const int64_t w_u = u_format_.convert_from(
+                next_w, w_format_, &counter);
+        const int64_t drive_minus_w = u_format_.saturate(
+                drive_u - w_u, &counter);
+        const int64_t u_decay = u_format_.multiply_from(neuron.alpha_fixed,
+                u_reset, alpha_format_, u_format_, &counter);
         const int64_t one_minus_alpha =
-                decay_format_.scale - neuron.alpha_fixed;
-        const int64_t u_drive = multiply_param_state(
-                one_minus_alpha, drive_minus_w, decay_format_, counter);
-        const int64_t next_u = state_format_.saturate(
+                alpha_format_.scale - neuron.alpha_fixed;
+        const int64_t u_drive = u_format_.multiply_from(one_minus_alpha,
+                drive_minus_w, alpha_format_, u_format_, &counter);
+        const int64_t next_u = u_format_.saturate(
                 u_decay + u_drive, &counter);
 
         neuron.w_fixed = next_w;
         neuron.u_fixed = next_u;
-        neuron.spike = next_u > state_format_.scale;
+        neuron.spike = next_u > u_format_.scale;
         return neuron.spike;
     }
 };

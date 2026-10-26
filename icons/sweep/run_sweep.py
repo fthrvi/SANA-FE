@@ -42,6 +42,55 @@ N_CLASSES = 20
 COUNT_CAP = 1024
 WEIGHT_BITS = 8
 CORE_COUNT = 8
+UNIFIED_MEMORY_KIB = 192
+
+# P3's pinned widths are a compact persistent-storage model: 24 bits for each
+# dynamic state, 12 bits for each per-neuron parameter (including folded BN
+# bias), and one spike bit.  The finished sweep's arithmetic headline is
+# intentionally wider (state=32, parameter=24), so the two notions must not be
+# silently conflated.  With no --field-bits override we keep the reviewed P3
+# constants and the old architecture byte-for-byte.  Once a field is
+# overridden, its named arithmetic width also becomes its storage charge.
+FIELD_LAYOUT = {
+    "LIF": {
+        "u": ("state", 24),
+        "alpha": ("param", 12),
+        "bias": ("param", 12),
+    },
+    "adLIF": {
+        "u": ("state", 24),
+        "w": ("state", 24),
+        "alpha": ("param", 12),
+        "beta": ("param", 12),
+        "a": ("param", 12),
+        "b": ("param", 12),
+        "bias": ("param", 12),
+    },
+    "SiLIF": {
+        "u": ("state", 24),
+        "w": ("state", 24),
+        "alpha": ("param", 12),
+        "beta": ("param", 12),
+        "a": ("param", 12),
+        "b": ("param", 12),
+        "bias": ("param", 12),
+    },
+    "CSiLIF": {
+        "u_real": ("state", 24),
+        "u_imag": ("state", 24),
+        "alpha_real": ("param", 12),
+        "alpha_imag": ("param", 12),
+        "b": ("param", 12),
+        "bias": ("param", 12),
+    },
+}
+FIELD_FIXED_OVERHEAD = {kind: {"spike": 1} for kind in FIELD_LAYOUT}
+DEFAULT_SCALES = {
+    "access": 1.0,
+    "update": 1.0,
+    "synapse": 1.0,
+    "network": 1.0,
+}
 
 TYPE_ORDER = ("LIF", "adLIF", "SiLIF", "CSiLIF")
 WIDTHS = (512, 256, 128, 64)
@@ -100,6 +149,80 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def _parse_assignments(
+    value: str | None,
+    *,
+    allowed: Iterable[str] | None = None,
+    cast: Any = int,
+    option: str,
+) -> dict[str, Any]:
+    """Parse ``name=value`` comma lists with strict duplicate/name checks."""
+    if value is None or not value.strip():
+        return {}
+    allowed_set = set(allowed) if allowed is not None else None
+    result: dict[str, Any] = {}
+    for item in value.split(","):
+        if "=" not in item:
+            raise ValueError(f"{option}: expected name=value, got {item!r}")
+        name, raw = (part.strip() for part in item.split("=", 1))
+        if not name or name in result:
+            raise ValueError(f"{option}: missing or duplicate name {name!r}")
+        if allowed_set is not None and name not in allowed_set:
+            raise ValueError(
+                f"{option}: unknown name {name!r}; expected one of "
+                f"{sorted(allowed_set)}"
+            )
+        try:
+            parsed = cast(raw)
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{option}: invalid value {raw!r} for {name}") from error
+        result[name] = parsed
+    return result
+
+
+def parse_scale_factors(value: str | None) -> dict[str, float]:
+    result = dict(DEFAULT_SCALES)
+    result.update(
+        _parse_assignments(
+            value, allowed=DEFAULT_SCALES, cast=float, option="--scale"
+        )
+    )
+    for name, factor in result.items():
+        if not math.isfinite(factor) or factor < 0.0:
+            raise ValueError(f"--scale: {name} must be finite and non-negative")
+    return result
+
+
+def parse_field_bits(model_type: str, value: str | None) -> dict[str, int]:
+    result = _parse_assignments(
+        value, allowed=FIELD_LAYOUT[model_type], cast=int, option="--field-bits"
+    )
+    for name, bits in result.items():
+        if not 2 <= bits <= 32:
+            raise ValueError(f"--field-bits: {name} width must be in [2, 32]")
+    return result
+
+
+def field_precision(
+    model_type: str,
+    overrides: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """Return P3 persistent field widths and their exact derived charge."""
+    overrides = overrides or {}
+    fields = {
+        name: int(overrides.get(name, default))
+        for name, (_kind, default) in FIELD_LAYOUT[model_type].items()
+    }
+    overhead = dict(FIELD_FIXED_OVERHEAD[model_type])
+    return {
+        "fields": fields,
+        "fixed_overhead": overhead,
+        "neuron_bits": sum(fields.values()) + sum(overhead.values()),
+        "overrides": dict(overrides),
+        "p3_storage_model": "24-bit state, 12-bit parameter, 1-bit spike",
+    }
 
 
 def _load_state(path: Path) -> dict[str, torch.Tensor]:
@@ -252,27 +375,34 @@ def read_p3_constants(
     *,
     memory_mode: str = "unified",
     split_calibration: int | None = None,
+    field_bits: dict[str, int] | None = None,
+    model_type: str | None = None,
+    core_memory_bits: int | None = None,
+    split_budget_bits: int | None = None,
+    scales: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Read P3 widths/budget/energy from their authoritative C++ test source."""
     if memory_mode not in {"unified", "split"}:
         raise ValueError(f"unsupported memory mode: {memory_mode!r}")
-    if memory_mode == "split" and split_calibration is None:
+    if memory_mode == "split" and split_calibration is None and split_budget_bits is None:
         raise ValueError("--split-calibration is required with --memory-mode split")
+    if field_bits and model_type is None:
+        raise ValueError("model_type is required with field_bits")
     source = Path(source)
     lines = source.read_text(encoding="utf-8").splitlines()
     widths: dict[str, int] = {}
     width_lines: dict[str, int] = {}
     source_names = {"CSiLIF": "C-SiLIF"}
-    for model_type in TYPE_ORDER:
-        source_name = source_names.get(model_type, model_type)
+    for kind in TYPE_ORDER:
+        source_name = source_names.get(kind, kind)
         value, line = _source_value(
             lines,
             rf'\{{"{re.escape(source_name)}",\s*(\d+)\}}',
             int,
-            f"{model_type} neuron width",
+            f"{kind} neuron width",
         )
-        widths[model_type] = value
-        width_lines[model_type] = line
+        widths[kind] = value
+        width_lines[kind] = line
     kib, unified_budget_line = _source_value(
         lines,
         r"(\d+)UL\s*\*\s*1024UL\s*\*\s*8UL",
@@ -300,19 +430,35 @@ def read_p3_constants(
             f"available values are {split_calibrations}"
         )
     if memory_mode == "split":
-        assert split_calibration is not None
-        memory_bits = split_calibration * split_multiplier
-        memory_provenance = {
-            "file": str(source.resolve()),
-            "line": split_budget_line,
-            "calibration_line": calibration_line,
-            "derivation": f"{split_calibration} * {split_multiplier}",
-        }
+        if split_budget_bits is not None:
+            memory_bits = int(split_budget_bits)
+            memory_provenance = {
+                "source": "--split-budget-bits",
+                "default_file": str(source.resolve()),
+                "default_line": split_budget_line,
+            }
+        else:
+            assert split_calibration is not None
+            memory_bits = split_calibration * split_multiplier
+            memory_provenance = {
+                "file": str(source.resolve()),
+                "line": split_budget_line,
+                "calibration_line": calibration_line,
+                "derivation": f"{split_calibration} * {split_multiplier}",
+            }
     else:
-        memory_bits = kib * 1024 * 8
-        memory_provenance = {
-            "file": str(source.resolve()), "line": unified_budget_line
-        }
+        if core_memory_bits is not None:
+            memory_bits = int(core_memory_bits)
+            memory_provenance = {
+                "source": "--core-memory-bits",
+                "default_file": str(source.resolve()),
+                "default_line": unified_budget_line,
+            }
+        else:
+            memory_bits = kib * 1024 * 8
+            memory_provenance = {
+                "file": str(source.resolve()), "line": unified_budget_line
+            }
     access, access_line = _source_value(
         lines, r"stock_access\s*=\s*([0-9.eE+-]+)", float, "stock access energy"
     )
@@ -325,6 +471,16 @@ def read_p3_constants(
         for index, line in enumerate(lines, start=1)
         if '{"n_update_ops", int_attribute(1)}' in line
     )
+    precision_by_type = {
+        kind: field_precision(kind, field_bits if kind == model_type else None)
+        for kind in TYPE_ORDER
+    }
+    if field_bits:
+        assert model_type is not None
+        widths[model_type] = precision_by_type[model_type]["neuron_bits"]
+    factors = dict(DEFAULT_SCALES)
+    if scales:
+        factors.update(scales)
     return {
         "source": str(source.resolve()),
         "neuron_bits": widths,
@@ -334,10 +490,18 @@ def read_p3_constants(
         "memory_bits": memory_bits,
         "weight_bits": WEIGHT_BITS,
         "count_cap": COUNT_CAP,
+        "field_precision": precision_by_type,
         "energy_access_per_bit": {
-            kind: access / bits for kind, bits in widths.items()
+            kind: (access / int(_source_value(
+                lines,
+                rf'\{{"{re.escape(source_names.get(kind, kind))}",\s*(\d+)\}}',
+                int,
+                f"{kind} neuron width",
+            )[0])) * factors["access"]
+            for kind in TYPE_ORDER
         },
-        "energy_update_per_op": update,
+        "energy_update_per_op": update * factors["update"],
+        "scale_factors": factors,
         "n_update_ops": update_ops,
         "provenance": {
             "neuron_bits": {
@@ -425,6 +589,7 @@ def _cost_provenance(constants: dict[str, Any], model_type: str) -> dict[str, An
                 "value": constants["neuron_bits"][model_type],
                 **constants["provenance"]["neuron_bits"][model_type],
             },
+            "field_precision": constants["field_precision"][model_type],
             "weight_bits": {
                 "value": constants["weight_bits"],
                 **constants["provenance"]["weight_bits"],
@@ -442,7 +607,19 @@ def _cost_provenance(constants: dict[str, Any], model_type: str) -> dict[str, An
                 "value": constants["n_update_ops"],
                 **constants["provenance"]["n_update_ops"],
             },
+            "scale_factors": dict(constants["scale_factors"]),
         }
+    )
+    for key in (
+        "energy_north_hop", "energy_east_hop", "energy_south_hop",
+        "energy_west_hop", "energy_message_in", "energy_message_out",
+    ):
+        result[key]["scaled_value"] = (
+            float(result[key]["value"]) * constants["scale_factors"]["network"]
+        )
+    result["energy_process_spike"]["scaled_value"] = (
+        float(result["energy_process_spike"]["value"])
+        * constants["scale_factors"]["synapse"]
     )
     return result
 
@@ -476,6 +653,8 @@ def _format_attributes(model_type: str, precision: dict[str, Any]) -> str:
     rows = []
     for key in mapping[model_type]:
         rows.append(f"                {key}: {int(precision[key])}")
+    for key, bits in precision.get("field_bits_overrides", {}).items():
+        rows.append(f"                {key}_bits: {int(bits)}")
     return "\n".join(rows)
 
 
@@ -488,12 +667,21 @@ def write_architecture(
     core_count: int = CORE_COUNT,
     memory_mode: str = "unified",
     split_calibration: int | None = None,
+    field_bits: dict[str, int] | None = None,
+    scales: dict[str, float] | None = None,
+    core_memory_bits: int | None = None,
+    split_budget_bits: int | None = None,
 ) -> dict[str, Any]:
     """Write the common memory-aware architecture and return its constants."""
     constants = read_p3_constants(
         p3_source,
         memory_mode=memory_mode,
         split_calibration=split_calibration,
+        field_bits=field_bits,
+        model_type=model_type,
+        core_memory_bits=core_memory_bits,
+        split_budget_bits=split_budget_bits,
+        scales=scales,
     )
     plugin_file, soma_model, input_model, synapse_model = PLUGIN_INFO[model_type]
     plugin = (ROOT / "build" / "plugins" / plugin_file).resolve()
@@ -502,6 +690,14 @@ def write_architecture(
     neuron_bits = constants["neuron_bits"][model_type]
     access_per_bit = constants["energy_access_per_bit"][model_type]
     update_per_op = constants["energy_update_per_op"]
+    factors = constants["scale_factors"]
+    def scaled_text(value: str, factor: float) -> str:
+        return value if factor == 1.0 else f"{float(value) * factor:.17g}"
+    north_energy = scaled_text("4.2e-12", factors["network"])
+    east_energy = scaled_text("3.0e-12", factors["network"])
+    message_in_energy = scaled_text("0.0e-12", factors["network"])
+    message_out_energy = scaled_text("111.0e-12", factors["network"])
+    synapse_energy = scaled_text("35.5e-12", factors["synapse"])
     format_rows = _format_attributes(model_type, precision)
     text = f"""# Generated by icons/sweep/run_sweep.py; do not hand-edit.
 architecture:
@@ -516,13 +712,13 @@ architecture:
   tile:
     - name: sweep_tile[0]
       attributes:
-        energy_north_hop: 4.2e-12
+        energy_north_hop: {north_energy}
         latency_north_hop: 6.5e-9
-        energy_east_hop: 3.0e-12
+        energy_east_hop: {east_energy}
         latency_east_hop: 4.1e-9
-        energy_south_hop: 4.2e-12
+        energy_south_hop: {north_energy}
         latency_south_hop: 6.5e-9
-        energy_west_hop: 3.0e-12
+        energy_west_hop: {east_energy}
         latency_west_hop: 4.1e-9
       core:
         - name: sweep_core[0..{core_count - 1}]
@@ -535,7 +731,7 @@ architecture:
           axon_in:
             - name: loihi_in
               attributes:
-                energy_message_in: 0.0e-12
+                energy_message_in: {message_in_energy}
                 latency_message_in: 16.0e-9
           soma:
             - name: sweep_soma
@@ -581,7 +777,7 @@ architecture:
                 model: {synapse_model}
                 graded: true
                 weight_bits: {WEIGHT_BITS}
-                energy_process_spike: 35.5e-12
+                energy_process_spike: {synapse_energy}
                 latency_process_spike: 3.8e-9
             - name: sweep_synapse
               attributes:
@@ -589,12 +785,12 @@ architecture:
                 model: {synapse_model}
                 graded: false
                 weight_bits: {WEIGHT_BITS}
-                energy_process_spike: 35.5e-12
+                energy_process_spike: {synapse_energy}
                 latency_process_spike: 3.8e-9
           axon_out:
             - name: loihi_out
               attributes:
-                energy_message_out: 111.0e-12
+                energy_message_out: {message_out_energy}
                 latency_message_out: 5.1e-9
 """
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -920,6 +1116,10 @@ def _fixed_config(module, model_type: str, precision: dict[str, Any]):
         ),
     }[model_type]
     kwargs.update({key: precision[key] for key in fields})
+    kwargs.update({
+        f"{key}_bits": value
+        for key, value in precision.get("field_bits_overrides", {}).items()
+    })
     return module.FixedPointConfig(**kwargs)
 
 
@@ -1156,6 +1356,8 @@ def _base_output(
     memory_mode: str = "unified",
     memory_bits: int | None = None,
     split_calibration: int | None = None,
+    field_bits: dict[str, int] | None = None,
+    scales: dict[str, float] | None = None,
 ):
     return {
         "schema_version": 1,
@@ -1175,6 +1377,8 @@ def _base_output(
         "memory_mode": memory_mode,
         "memory_bits": memory_bits,
         "split_calibration": split_calibration,
+        "field_bits": dict(field_bits or {}),
+        "scale_factors": dict(scales or DEFAULT_SCALES),
         "sample_set": {
             "id": sample_set["id"],
             "count": len(sample_set["sample_ids"]),
@@ -1197,6 +1401,8 @@ def failed_output(
     memory_mode: str = "unified",
     memory_bits: int | None = None,
     split_calibration: int | None = None,
+    field_bits: dict[str, int] | None = None,
+    scales: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     payload = _base_output(
         run,
@@ -1206,6 +1412,8 @@ def failed_output(
         memory_mode=memory_mode,
         memory_bits=memory_bits,
         split_calibration=split_calibration,
+        field_bits=field_bits,
+        scales=scales,
     )
     payload.update(
         status=status,
@@ -1227,6 +1435,10 @@ def run_one(
     command: str = "",
     memory_mode: str = "unified",
     split_calibration: int | None = None,
+    field_bits: dict[str, int] | None = None,
+    scales: dict[str, float] | None = None,
+    core_memory_bits: int | None = None,
+    split_budget_bits: int | None = None,
 ) -> dict[str, Any]:
     """Execute one checkpoint/precision point and atomically write its JSON."""
     started = time.perf_counter()
@@ -1237,6 +1449,11 @@ def run_one(
             p3_source,
             memory_mode=memory_mode,
             split_calibration=split_calibration,
+            field_bits=field_bits,
+            model_type=run.model_type,
+            core_memory_bits=core_memory_bits,
+            split_budget_bits=split_budget_bits,
+            scales=scales,
         )
         memory_bits = requested_constants["memory_bits"]
         sys.path.insert(0, str(ROOT / "build"))
@@ -1250,7 +1467,15 @@ def run_one(
             module, model, run.model_type, state_bits, param_bits, dataset, run
         )
         precision["overflow"] = "saturate" if run.model_type == "adLIF" else "refuse"
+        precision["field_bits_overrides"] = dict(field_bits or {})
+        precision["field_precision"] = requested_constants["field_precision"][run.model_type]
         arch_path = output.with_suffix(".arch.yaml")
+        neuron_bits = requested_constants["neuron_bits"][run.model_type]
+        cap0 = _layer_capacity(requested_constants, neuron_bits, N_INPUTS)
+        cap1 = _layer_capacity(requested_constants, neuron_bits, run.width)
+        if cap0 < 1 or cap1 < 1:
+            raise ValueError("core memory budget cannot fit one hidden neuron")
+        required_cores = 1 + math.ceil(run.width / cap0) + math.ceil(run.width / cap1)
         constants = write_architecture(
             arch_path,
             run.model_type,
@@ -1258,6 +1483,11 @@ def run_one(
             p3_source=p3_source,
             memory_mode=memory_mode,
             split_calibration=split_calibration,
+            field_bits=field_bits,
+            scales=scales,
+            core_memory_bits=core_memory_bits,
+            split_budget_bits=split_budget_bits,
+            core_count=max(CORE_COUNT, required_cores),
         )
         arch_sha = sha256_file(arch_path)
         first, _ = dataset.sample(sample_set["sample_ids"][0])
@@ -1333,6 +1563,8 @@ def run_one(
             memory_mode=memory_mode,
             memory_bits=memory_bits,
             split_calibration=split_calibration,
+            field_bits=field_bits,
+            scales=constants["scale_factors"],
         )
         payload.update(
             status="ok",
@@ -1385,6 +1617,7 @@ def run_one(
             output, run, error, precision=precision, sample_set=sample_set,
             command=command, status=status, memory_mode=memory_mode,
             memory_bits=memory_bits, split_calibration=split_calibration,
+            field_bits=field_bits, scales=scales,
         )
 
 
@@ -1397,10 +1630,17 @@ def _load_sample_set(path: Path) -> dict[str, Any]:
 
 def _run_selected(args, runs: list[RunSpec]) -> int:
     sample_set = _load_sample_set(args.sample_ids)
+    scales = parse_scale_factors(args.scale)
     memory_constants = read_p3_constants(
         args.p3_source,
         memory_mode=args.memory_mode,
         split_calibration=args.split_calibration,
+        core_memory_bits=(
+            int(round(args.core_memory_kib * 1024 * 8))
+            if args.core_memory_kib is not None else None
+        ),
+        split_budget_bits=args.split_budget_bits,
+        scales=scales,
     )
     selected = [run for run in runs if args.name is None or run.name in args.name]
     if args.seed9_only:
@@ -1424,6 +1664,7 @@ def _run_selected(args, runs: list[RunSpec]) -> int:
 
     def worker(task: tuple[RunSpec, int, int, Path]) -> tuple[Path, dict[str, Any]]:
         run, state, param, output = task
+        parse_field_bits(run.model_type, args.field_bits)
         worker_env = os.environ.copy()
         worker_env.update(
             CUDA_VISIBLE_DEVICES="", HIP_VISIBLE_DEVICES="", ROCR_VISIBLE_DEVICES="",
@@ -1437,6 +1678,14 @@ def _run_selected(args, runs: list[RunSpec]) -> int:
         ]
         if args.split_calibration is not None:
             child.extend(["--split-calibration", str(args.split_calibration)])
+        if args.field_bits:
+            child.extend(["--field-bits", args.field_bits])
+        if args.scale:
+            child.extend(["--scale", args.scale])
+        if args.core_memory_kib is not None:
+            child.extend(["--core-memory-kib", str(args.core_memory_kib)])
+        if args.split_budget_bits is not None:
+            child.extend(["--split-budget-bits", str(args.split_budget_bits)])
         child.extend([
             "single",
             "--sample-ids", str(args.sample_ids), "--name", run.name,
@@ -1459,6 +1708,8 @@ def _run_selected(args, runs: list[RunSpec]) -> int:
                 memory_mode=args.memory_mode,
                 memory_bits=memory_constants["memory_bits"],
                 split_calibration=args.split_calibration,
+                field_bits=parse_field_bits(run.model_type, args.field_bits),
+                scales=scales,
             )
         return output, json.loads(output.read_text(encoding="utf-8"))
 
@@ -1586,6 +1837,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--memory-mode", choices=("unified", "split"), default="unified"
     )
     parser.add_argument("--split-calibration", type=int, choices=(49, 64))
+    parser.add_argument(
+        "--field-bits",
+        help="comma-separated per-neuron field widths, e.g. u=16,w=12",
+    )
+    parser.add_argument(
+        "--scale",
+        help="comma-separated cost factors: access,update,synapse,network",
+    )
+    parser.add_argument("--core-memory-kib", type=float)
+    parser.add_argument("--split-budget-bits", type=int)
     sub = parser.add_subparsers(dest="action", required=True)
 
     discover = sub.add_parser("discover")
@@ -1627,9 +1888,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.memory_mode == "split" and args.split_calibration is None:
-        parser.error("--split-calibration is required with --memory-mode split")
+        if args.split_budget_bits is None:
+            parser.error(
+                "--split-calibration or --split-budget-bits is required with "
+                "--memory-mode split"
+            )
     if args.memory_mode == "unified" and args.split_calibration is not None:
         parser.error("--split-calibration is only valid with --memory-mode split")
+    if args.memory_mode == "unified" and args.split_budget_bits is not None:
+        parser.error("--split-budget-bits is only valid with --memory-mode split")
+    if args.memory_mode == "split" and args.core_memory_kib is not None:
+        parser.error("--core-memory-kib is only valid with --memory-mode unified")
+    if args.core_memory_kib is not None and args.core_memory_kib <= 0:
+        parser.error("--core-memory-kib must be positive")
+    if args.split_budget_bits is not None and args.split_budget_bits <= 0:
+        parser.error("--split-budget-bits must be positive")
+    try:
+        parse_scale_factors(args.scale)
+    except ValueError as error:
+        parser.error(str(error))
     return args
 
 
@@ -1651,6 +1928,13 @@ def main() -> None:
             p3_source=args.p3_source, command=args.command,
             memory_mode=args.memory_mode,
             split_calibration=args.split_calibration,
+            field_bits=parse_field_bits(run.model_type, args.field_bits),
+            scales=parse_scale_factors(args.scale),
+            core_memory_bits=(
+                int(round(args.core_memory_kib * 1024 * 8))
+                if args.core_memory_kib is not None else None
+            ),
+            split_budget_bits=args.split_budget_bits,
         )
         raise SystemExit(1 if result["status"] == "failed" else 0)
     module = _import_reference("CSiLIF", 512)

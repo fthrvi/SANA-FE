@@ -224,6 +224,13 @@ class FixedPointConfig:
     coupling_int_bits: int = DEFAULT_COUPLING_INT_BITS
     gain_int_bits: int = DEFAULT_GAIN_INT_BITS
     bias_int_bits: int = DEFAULT_BIAS_INT_BITS
+    u_bits: int | None = None
+    w_bits: int | None = None
+    alpha_bits: int | None = None
+    beta_bits: int | None = None
+    a_bits: int | None = None
+    b_bits: int | None = None
+    bias_bits: int | None = None
 
     def __post_init__(self) -> None:
         if self.drive_int_bits is None:
@@ -231,12 +238,14 @@ class FixedPointConfig:
 
     def formats(self) -> dict[str, FixedFormat]:
         return {
-            "state": FixedFormat(self.state_bits, self.state_int_bits),
+            "u": FixedFormat(self.u_bits or self.state_bits, self.state_int_bits),
+            "w": FixedFormat(self.w_bits or self.state_bits, self.state_int_bits),
             "drive": FixedFormat(self.state_bits, self.drive_int_bits),
-            "decay": FixedFormat(self.param_bits, self.decay_int_bits),
-            "coupling": FixedFormat(self.param_bits, self.coupling_int_bits),
-            "gain": FixedFormat(self.param_bits, self.gain_int_bits),
-            "bias": FixedFormat(self.param_bits, self.bias_int_bits),
+            "alpha": FixedFormat(self.alpha_bits or self.param_bits, self.decay_int_bits),
+            "beta": FixedFormat(self.beta_bits or self.param_bits, self.decay_int_bits),
+            "coupling": FixedFormat(self.a_bits or self.param_bits, self.coupling_int_bits),
+            "gain": FixedFormat(self.b_bits or self.param_bits, self.gain_int_bits),
+            "bias": FixedFormat(self.bias_bits or self.param_bits, self.bias_int_bits),
         }
 
     def as_dict(self) -> dict[str, object]:
@@ -876,9 +885,11 @@ class AdLIFReference:
         layer_index: int,
     ) -> torch.Tensor:
         formats = config.formats()
-        state_fmt = formats["state"]
+        u_fmt = formats["u"]
+        w_fmt = formats["w"]
         drive_fmt = formats["drive"]
-        decay_fmt = formats["decay"]
+        alpha_fmt = formats["alpha"]
+        beta_fmt = formats["beta"]
         coupling_fmt = formats["coupling"]
         gain_fmt = formats["gain"]
         bias_fmt = formats["bias"]
@@ -886,8 +897,8 @@ class AdLIFReference:
         folded = layer["folded"]
         assert isinstance(folded, FoldedLayer)
         current = self._linear(x, folded.weight, sequential)
-        alpha = self._quantize(layer["alpha"], decay_fmt, stats, f"{prefix}_alpha")
-        beta = self._quantize(layer["beta"], decay_fmt, stats, f"{prefix}_beta")
+        alpha = self._quantize(layer["alpha"], alpha_fmt, stats, f"{prefix}_alpha")
+        beta = self._quantize(layer["beta"], beta_fmt, stats, f"{prefix}_beta")
         coupling = self._quantize(layer["a"], coupling_fmt, stats, f"{prefix}_a")
         gain = self._quantize(layer["b"], gain_fmt, stats, f"{prefix}_b")
         bias = self._quantize(folded.bias, bias_fmt, stats, f"{prefix}_bias")
@@ -898,61 +909,62 @@ class AdLIFReference:
             f"{prefix}_bias_to_drive",
         )
 
-        def multiply(parameter, state, fmt, key):
-            return self._saturate(
-                self._round_divide(parameter * state, fmt.scale),
-                state_fmt,
-                stats,
-                key,
-            )
+        def convert(value, source, target, key):
+            shift = source.fractional_bits - target.fractional_bits
+            converted = self._round_divide(value, 1 << shift) if shift >= 0 else value * (1 << -shift)
+            return self._saturate(converted, target, stats, key)
+
+        def multiply(left, right, left_fmt, right_fmt, target, key):
+            shift = left_fmt.fractional_bits + right_fmt.fractional_bits - target.fractional_bits
+            product = left * right
+            converted = self._round_divide(product, 1 << shift) if shift >= 0 else product * (1 << -shift)
+            return self._saturate(converted, target, stats, key)
 
         u = torch.zeros((x.shape[0], folded.weight.shape[0]), dtype=torch.int64)
         w = torch.zeros_like(u)
         spike = torch.zeros_like(u, dtype=torch.bool)
         spikes = []
         for timestep in range(x.shape[1]):
-            reset = spike.to(torch.int64) * state_fmt.scale
+            reset = spike.to(torch.int64) * u_fmt.scale
             input_fixed = self._quantize(
                 current[:, timestep, :], drive_fmt, stats, f"{prefix}_input"
             )
             drive = self._saturate(
                 input_fixed + bias_drive, drive_fmt, stats, f"{prefix}_drive"
             )
-            drive_state = self._saturate(
-                self._round_divide(drive * state_fmt.scale, drive_fmt.scale),
-                state_fmt,
-                stats,
-                f"{prefix}_drive_to_state",
-            )
-            w_beta = multiply(beta, w, decay_fmt, f"{prefix}_w_beta")
-            w_a = multiply(coupling, u, coupling_fmt, f"{prefix}_w_a")
-            w_b = multiply(gain, reset, gain_fmt, f"{prefix}_w_b")
+            drive_u = convert(drive, drive_fmt, u_fmt, f"{prefix}_drive_to_state")
+            w_beta = multiply(beta, w, beta_fmt, w_fmt, w_fmt, f"{prefix}_w_beta")
+            w_a = multiply(coupling, u, coupling_fmt, u_fmt, w_fmt, f"{prefix}_w_a")
+            w_b = multiply(gain, reset, gain_fmt, u_fmt, w_fmt, f"{prefix}_w_b")
             w = self._saturate(
                 self._saturate(
-                    w_beta + w_a, state_fmt, stats, f"{prefix}_w_accumulate_a"
+                    w_beta + w_a, w_fmt, stats, f"{prefix}_w_accumulate_a"
                 )
                 + w_b,
-                state_fmt,
+                w_fmt,
                 stats,
                 f"{prefix}_w_accumulate_b",
             )
             u_reset = self._saturate(
-                u - reset, state_fmt, stats, f"{prefix}_u_reset"
+                u - reset, u_fmt, stats, f"{prefix}_u_reset"
             )
+            w_u = convert(w, w_fmt, u_fmt, f"{prefix}_w_to_u")
             drive_minus_w = self._saturate(
-                drive_state - w, state_fmt, stats, f"{prefix}_drive_minus_w"
+                drive_u - w_u, u_fmt, stats, f"{prefix}_drive_minus_w"
             )
-            u_decay = multiply(alpha, u_reset, decay_fmt, f"{prefix}_u_decay")
+            u_decay = multiply(alpha, u_reset, alpha_fmt, u_fmt, u_fmt, f"{prefix}_u_decay")
             u_drive = multiply(
-                decay_fmt.scale - alpha,
+                alpha_fmt.scale - alpha,
                 drive_minus_w,
-                decay_fmt,
+                alpha_fmt,
+                u_fmt,
+                u_fmt,
                 f"{prefix}_u_drive",
             )
             u = self._saturate(
-                u_decay + u_drive, state_fmt, stats, f"{prefix}_u_accumulate"
+                u_decay + u_drive, u_fmt, stats, f"{prefix}_u_accumulate"
             )
-            spike = u > state_fmt.scale
+            spike = u > u_fmt.scale
             spikes.append(spike.to(torch.float64))
         return torch.stack(spikes, dim=1)
 

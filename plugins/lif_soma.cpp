@@ -380,6 +380,9 @@ public:
                 {"state_int_bits", "State magnitude bits, excluding sign."},
                 {"alpha_int_bits", "Alpha magnitude bits, excluding sign."},
                 {"bias_int_bits", "Bias magnitude bits, excluding sign."},
+                {"u_bits", "Per-neuron membrane-state width override."},
+                {"alpha_bits", "Per-neuron decay-parameter width override."},
+                {"bias_bits", "Per-neuron folded-bias width override."},
                 {"drop_reset", "Test-only equation mutation."},
         });
     }
@@ -398,13 +401,16 @@ public:
         }
         else if (attribute_name == "state_bits")
         {
-            state_format_.configure_width(static_cast<int>(param));
+            if (!u_bits_overridden_)
+            {
+                state_format_.configure_width(static_cast<int>(param));
+            }
         }
         else if (attribute_name == "param_bits")
         {
             const int bits = static_cast<int>(param);
-            alpha_format_.configure_width(bits);
-            bias_format_.configure_width(bits);
+            if (!alpha_bits_overridden_) alpha_format_.configure_width(bits);
+            if (!bias_bits_overridden_) bias_format_.configure_width(bits);
         }
         else if (attribute_name == "state_int_bits")
         {
@@ -420,6 +426,21 @@ public:
         {
             bias_format_.configure(
                     bias_format_.bits, static_cast<int>(param));
+        }
+        else if (attribute_name == "u_bits")
+        {
+            state_format_.configure_width(static_cast<int>(param));
+            u_bits_overridden_ = true;
+        }
+        else if (attribute_name == "alpha_bits")
+        {
+            alpha_format_.configure_width(static_cast<int>(param));
+            alpha_bits_overridden_ = true;
+        }
+        else if (attribute_name == "bias_bits")
+        {
+            bias_format_.configure_width(static_cast<int>(param));
+            bias_bits_overridden_ = true;
         }
         else if (attribute_name == "drop_reset")
         {
@@ -552,6 +573,9 @@ private:
     FixedFormat bias_format_{24, 2, 21, 1LL << 21, -(1LL << 23),
             (1LL << 23) - 1LL};
     bool drop_reset_{false};
+    bool u_bits_overridden_{false};
+    bool alpha_bits_overridden_{false};
+    bool bias_bits_overridden_{false};
     std::vector<Neuron> neurons_;
 
     void ensure_neuron(const size_t neuron_address)

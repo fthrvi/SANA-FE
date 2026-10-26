@@ -1,0 +1,14 @@
+{
+  "full_tolerance_failures": 9,
+  "runs": 24,
+  "status": "completed_with_full_tolerance_failures",
+  "timing_estimate": {
+    "conservative_note": "N128 charged at measured N512 seconds/sample",
+    "decision": "run N512 and N128",
+    "full_headline_and_minimum_hours": 8.07929388953465,
+    "measurement": "finished 100-sample end-to-end wall time per sample",
+    "subset_single_field_hours": 8.636870414324877,
+    "total_before_joint_repairs_hours": 16.716164303859525
+  },
+  "wall_seconds": 33405.408804331004
+}

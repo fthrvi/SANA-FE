@@ -137,6 +137,91 @@ def test_split_mode_requires_calibration():
         run_sweep.parse_args(["--memory-mode", "split", "discover"])
 
 
+def test_headline_field_decomposition_reproduces_p3_constants():
+    constants = run_sweep.read_p3_constants()
+    for model_type, expected in constants["neuron_bits"].items():
+        derived = run_sweep.field_precision(model_type)
+        assert derived["neuron_bits"] == expected
+        assert derived["fixed_overhead"] == {"spike": 1}
+
+
+def test_field_override_changes_neuron_bits_and_capacity_exactly(tmp_path):
+    precision = {
+        "state_bits": 32, "param_bits": 24, "state_int_bits": 10,
+        "alpha_int_bits": 1, "bias_int_bits": 5,
+        "field_bits_overrides": {"u": 16},
+    }
+    path = tmp_path / "field.yaml"
+    constants = run_sweep.write_architecture(
+        path, "LIF", precision, field_bits={"u": 16},
+        memory_mode="split", split_budget_bits=4096,
+    )
+    assert constants["neuron_bits"]["LIF"] == 41
+    assert constants["field_precision"]["LIF"]["fields"] == {
+        "u": 16, "alpha": 12, "bias": 12,
+    }
+    assert run_sweep._layer_capacity(constants, 41, 140) == 4096 // 41
+    text = path.read_text()
+    assert "u_bits: 16" in text
+    assert "neuron_bits: 41" in text
+
+
+@pytest.mark.parametrize(
+    ("name", "needle", "unchanged"),
+    [
+        ("access", "energy_access_per_bit:", "energy_update_per_op:"),
+        ("update", "energy_update_per_op:", "energy_access_per_bit:"),
+        ("synapse", "energy_process_spike:", "energy_north_hop:"),
+        ("network", "energy_north_hop:", "energy_process_spike:"),
+    ],
+)
+def test_each_cost_scale_changes_only_its_component(
+    tmp_path, name, needle, unchanged
+):
+    precision = {
+        "state_bits": 32, "param_bits": 24, "state_int_bits": 10,
+        "alpha_int_bits": 1, "bias_int_bits": 5,
+    }
+    baseline = tmp_path / "baseline.yaml"
+    scaled = tmp_path / f"{name}.yaml"
+    run_sweep.write_architecture(baseline, "LIF", precision)
+    factors = dict(run_sweep.DEFAULT_SCALES)
+    factors[name] = 2.0
+    constants = run_sweep.write_architecture(
+        scaled, "LIF", precision, scales=factors
+    )
+    base_lines = baseline.read_text().splitlines()
+    scaled_lines = scaled.read_text().splitlines()
+    changed = [
+        (left.strip(), right.strip())
+        for left, right in zip(base_lines, scaled_lines) if left != right
+    ]
+    assert any(needle in left for left, _right in changed)
+    assert not any(unchanged in left for left, _right in changed)
+    assert constants["scale_factors"][name] == 2.0
+
+
+def test_core_memory_override_changes_only_analytic_binding():
+    default = run_sweep.read_p3_constants()
+    small = run_sweep.read_p3_constants(core_memory_bits=24 * 1024 * 8)
+    default_capacity = run_sweep._layer_capacity(default, 49, 700)
+    small_capacity = run_sweep._layer_capacity(small, 49, 700)
+    assert default_capacity == 278
+    assert small_capacity == (24 * 1024 * 8) // (49 + 700 * 8)
+    assert small_capacity < default_capacity
+    assert small["neuron_bits"] == default["neuron_bits"]
+
+
+def test_split_budget_override_changes_exact_capacity():
+    budget = 49 * 256
+    constants = run_sweep.read_p3_constants(
+        memory_mode="split", split_budget_bits=budget
+    )
+    assert constants["memory_bits"] == budget
+    assert run_sweep._layer_capacity(constants, 49, 700) == 256
+    assert constants["neuron_bits"] == run_sweep.read_p3_constants()["neuron_bits"]
+
+
 def _spec(tmp_path: Path, *, collapsed: bool = False, seed: int = 9) -> RunSpec:
     checkpoint = tmp_path / f"checkpoint-{seed}.pth"
     checkpoint.write_bytes(b"checkpoint")

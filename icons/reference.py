@@ -248,13 +248,21 @@ class FixedPointConfig:
     alpha_int_bits: int = DEFAULT_ALPHA_INT_BITS
     gain_int_bits: int = DEFAULT_GAIN_INT_BITS
     bias_int_bits: int = DEFAULT_BIAS_INT_BITS
+    u_real_bits: int | None = None
+    u_imag_bits: int | None = None
+    alpha_real_bits: int | None = None
+    alpha_imag_bits: int | None = None
+    b_bits: int | None = None
+    bias_bits: int | None = None
 
     def formats(self) -> dict[str, "FixedFormat"]:
         return {
-            "state": FixedFormat(self.state_bits, self.state_int_bits),
-            "alpha": FixedFormat(self.param_bits, self.alpha_int_bits),
-            "gain": FixedFormat(self.param_bits, self.gain_int_bits),
-            "bias": FixedFormat(self.param_bits, self.bias_int_bits),
+            "u_real": FixedFormat(self.u_real_bits or self.state_bits, self.state_int_bits),
+            "u_imag": FixedFormat(self.u_imag_bits or self.state_bits, self.state_int_bits),
+            "alpha_real": FixedFormat(self.alpha_real_bits or self.param_bits, self.alpha_int_bits),
+            "alpha_imag": FixedFormat(self.alpha_imag_bits or self.param_bits, self.alpha_int_bits),
+            "gain": FixedFormat(self.b_bits or self.param_bits, self.gain_int_bits),
+            "bias": FixedFormat(self.bias_bits or self.param_bits, self.bias_int_bits),
         }
 
     def as_dict(self) -> dict[str, object]:
@@ -482,8 +490,10 @@ class CSiLIFReference:
         layer_index: int = 0,
     ) -> torch.Tensor:
         formats = config.formats()
-        state_format = formats["state"]
-        alpha_format = formats["alpha"]
+        real_format = formats["u_real"]
+        imag_format = formats["u_imag"]
+        alpha_real_format = formats["alpha_real"]
+        alpha_imag_format = formats["alpha_imag"]
         gain_format = formats["gain"]
         bias_format = formats["bias"]
         prefix = f"layer{layer_index}"
@@ -491,21 +501,27 @@ class CSiLIFReference:
         assert isinstance(folded, FoldedLayer)
         current = self._linear(x, folded.weight, sequential)
         alpha_real = self._quantize(
-            layer["alpha_real"], alpha_format, stats, f"{prefix}_alpha_real"
+            layer["alpha_real"], alpha_real_format, stats, f"{prefix}_alpha_real"
         )
         alpha_imag = self._quantize(
-            layer["alpha_imag"], alpha_format, stats, f"{prefix}_alpha_imag"
+            layer["alpha_imag"], alpha_imag_format, stats, f"{prefix}_alpha_imag"
         )
         b = self._quantize(layer["b"], gain_format, stats, f"{prefix}_gain")
         bias = self._quantize(
             folded.bias, bias_format, stats, f"{prefix}_bias"
         )
-        bias_state = self._saturate(
-            self._round_divide(bias * state_format.scale, bias_format.scale),
-            state_format,
-            stats,
-            f"{prefix}_bias_to_state",
-        )
+        def convert(value, source, target, key):
+            shift = source.fractional_bits - target.fractional_bits
+            converted = self._round_divide(value, 1 << shift) if shift >= 0 else value * (1 << -shift)
+            return self._saturate(converted, target, stats, key)
+
+        def multiply(left, right, left_fmt, right_fmt, target, key):
+            shift = left_fmt.fractional_bits + right_fmt.fractional_bits - target.fractional_bits
+            product = left * right
+            converted = self._round_divide(product, 1 << shift) if shift >= 0 else product * (1 << -shift)
+            return self._saturate(converted, target, stats, key)
+
+        bias_state = convert(bias, bias_format, real_format, f"{prefix}_bias_to_state")
 
         u_real = torch.zeros((x.shape[0], folded.weight.shape[0]), dtype=torch.int64)
         u_imag = torch.zeros_like(u_real)
@@ -513,70 +529,45 @@ class CSiLIFReference:
         spikes = []
         for timestep in range(x.shape[1]):
             reset = self._saturate(
-                u_real - spike.to(torch.int64) * (state_format.scale // 2),
-                state_format,
+                u_real - spike.to(torch.int64) * (real_format.scale // 2),
+                real_format,
                 stats,
                 f"{prefix}_reset",
             )
             input_fixed = self._quantize(
                 current[:, timestep, :],
-                state_format,
+                real_format,
                 stats,
                 f"{prefix}_input",
             )
             drive = self._saturate(
-                input_fixed + bias_state, state_format, stats, f"{prefix}_drive"
+                input_fixed + bias_state, real_format, stats, f"{prefix}_drive"
             )
-            real_a = self._saturate(
-                self._round_divide(alpha_real * reset, alpha_format.scale),
-                state_format,
-                stats,
-                f"{prefix}_real_alpha",
-            )
-            real_b = self._saturate(
-                self._round_divide(alpha_imag * u_imag, alpha_format.scale),
-                state_format,
-                stats,
-                f"{prefix}_real_cross",
-            )
-            real_input = self._saturate(
-                self._round_divide(b * drive, gain_format.scale),
-                state_format,
-                stats,
-                f"{prefix}_real_input",
-            )
+            real_a = multiply(alpha_real, reset, alpha_real_format, real_format, real_format, f"{prefix}_real_alpha")
+            real_b = multiply(alpha_imag, u_imag, alpha_imag_format, imag_format, real_format, f"{prefix}_real_cross")
+            real_input = multiply(b, drive, gain_format, real_format, real_format, f"{prefix}_real_input")
             next_real = self._saturate(
                 self._saturate(
                     real_a - real_b,
-                    state_format,
+                    real_format,
                     stats,
                     f"{prefix}_real_accumulate_alpha",
                 )
                 + real_input,
-                state_format,
+                real_format,
                 stats,
                 f"{prefix}_real_accumulate_input",
             )
-            imag_a = self._saturate(
-                self._round_divide(alpha_imag * reset, alpha_format.scale),
-                state_format,
-                stats,
-                f"{prefix}_imag_cross",
-            )
-            imag_b = self._saturate(
-                self._round_divide(alpha_real * u_imag, alpha_format.scale),
-                state_format,
-                stats,
-                f"{prefix}_imag_alpha",
-            )
+            imag_a = multiply(alpha_imag, reset, alpha_imag_format, real_format, imag_format, f"{prefix}_imag_cross")
+            imag_b = multiply(alpha_real, u_imag, alpha_real_format, imag_format, imag_format, f"{prefix}_imag_alpha")
             next_imag = self._saturate(
                 imag_a + imag_b,
-                state_format,
+                imag_format,
                 stats,
                 f"{prefix}_imag_accumulate",
             )
             u_real, u_imag = next_real, next_imag
-            spike = (2 * u_real) > state_format.scale
+            spike = (2 * u_real) > real_format.scale
             spikes.append(spike.to(torch.float64))
         return torch.stack(spikes, dim=1)
 
