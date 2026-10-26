@@ -1263,9 +1263,7 @@ def _reference_forward(model, module, model_type: str, x: torch.Tensor, precisio
     if model_type == "CSiLIF":
         fixed = model.forward(
             x, init="zero", arithmetic="fixed", sequential=True, fixed_stats=stats,
-            state_bits=config.state_bits, param_bits=config.param_bits,
-            state_int_bits=config.state_int_bits, alpha_int_bits=config.alpha_int_bits,
-            gain_int_bits=config.gain_int_bits, bias_int_bits=config.bias_int_bits,
+            fixed_config=config,
         )
         double = model.forward(x, init="zero", arithmetic="double", sequential=True)
     elif model_type == "LIF":

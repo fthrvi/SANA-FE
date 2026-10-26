@@ -1,0 +1,82 @@
+{
+  "architecture": "./icons/sweep/results-frontier-repair/csilif-diagnostic/diagnostic.arch.yaml",
+  "cause": "icons/sweep/run_sweep.py _reference_forward constructed the mixed-width FixedPointConfig but passed only global scalar widths to CSiLIFReference.forward",
+  "corrected_argmax": 10,
+  "corrected_reference_plugin_layers": [
+    {
+      "agreement": 1.0,
+      "false_negative": 0,
+      "false_positive": 0,
+      "jaccard": 1.0,
+      "matches": 128000,
+      "total": 128000,
+      "true_negative": 105387,
+      "true_positive": 22613
+    },
+    {
+      "agreement": 1.0,
+      "false_negative": 0,
+      "false_positive": 0,
+      "jaccard": 1.0,
+      "matches": 128000,
+      "total": 128000,
+      "true_negative": 103885,
+      "true_positive": 24115
+    }
+  ],
+  "fields": {
+    "alpha_imag": 8,
+    "alpha_real": 8,
+    "b": 6,
+    "bias": 6,
+    "u_imag": 14,
+    "u_real": 12
+  },
+  "first_corrected_reference_plugin_spike_divergence": null,
+  "first_divergent_configuration_value": {
+    "legacy_reference": 32,
+    "name": "u_real.total_bits",
+    "plugin_and_corrected_reference": 12
+  },
+  "first_legacy_reference_plugin_spike_divergence": {
+    "equal_spike_values_checked_before_divergence": 159,
+    "layer": 0,
+    "neuron": 159,
+    "plugin_spike": false,
+    "reference_spike": true,
+    "timestep_zero_based": 0
+  },
+  "fix": "pass fixed_config through CSiLIFReference.forward and accuracy so per-field overrides reach _fixed_hidden",
+  "legacy_argmax": 10,
+  "legacy_reference_plugin_layers": [
+    {
+      "agreement": 0.9213671875,
+      "false_negative": 5309,
+      "false_positive": 4756,
+      "jaccard": 0.6395315521810758,
+      "matches": 117935,
+      "total": 128000,
+      "true_negative": 100078,
+      "true_positive": 17857
+    },
+    {
+      "agreement": 0.893859375,
+      "false_negative": 7090,
+      "false_positive": 6496,
+      "jaccard": 0.5646210543182182,
+      "matches": 114414,
+      "total": 128000,
+      "true_negative": 96795,
+      "true_positive": 17619
+    }
+  ],
+  "mapped_layers": {
+    "0": "input",
+    "1": "hidden0",
+    "2": "hidden1",
+    "3": "hidden1"
+  },
+  "run_name": "CSiLIF-N512-s9",
+  "sample_id": 0,
+  "status": "ok"
+}

@@ -1,0 +1,216 @@
+{
+  "collapsed": false,
+  "final": {
+    "accuracy": 0.9240282685512368,
+    "fields": {
+      "a": 6,
+      "alpha": 24,
+      "b": 6,
+      "beta": 10,
+      "bias": 8,
+      "u": 32,
+      "w": 32
+    },
+    "full_tolerance_pass": true,
+    "neuron_bits": 119,
+    "raised_field": "all_state_fields",
+    "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/state-at-headline.json",
+    "reused_existing_full_test_json": false,
+    "status": "ok",
+    "step": 7
+  },
+  "final_fields": {
+    "a": 6,
+    "alpha": 24,
+    "b": 6,
+    "beta": 10,
+    "bias": 8,
+    "u": 32,
+    "w": 32
+  },
+  "final_full_accuracy": 0.9240282685512368,
+  "final_neuron_bits": 119,
+  "full_tolerance_pass": true,
+  "headline_full_accuracy": 0.9196113074204947,
+  "headline_full_path": "./icons/sweep/results-frontier/full/adLIF-N512-s17--headline.json",
+  "initial_fields": {
+    "a": 6,
+    "alpha": 10,
+    "b": 6,
+    "beta": 10,
+    "bias": 8,
+    "u": 24,
+    "w": 24
+  },
+  "repair_rule": "state_at_headline",
+  "repair_steps": 7,
+  "run_name": "adLIF-N512-s17",
+  "seed": 17,
+  "single_field_margins": {
+    "a": 0.010000000000000009,
+    "alpha": 0.0,
+    "b": 0.010000000000000009,
+    "beta": 0.020000000000000018,
+    "bias": 0.029999999999999916,
+    "u": 0.020000000000000018,
+    "w": 0.0
+  },
+  "source_plan": "./icons/sweep/results-frontier/plans/adLIF-N512-s17.json",
+  "state_at_headline": {
+    "accuracy": 0.9240282685512368,
+    "fields": {
+      "a": 6,
+      "alpha": 24,
+      "b": 6,
+      "beta": 10,
+      "bias": 8,
+      "u": 32,
+      "w": 32
+    },
+    "full_tolerance_pass": true,
+    "neuron_bits": 119,
+    "raised_field": "all_state_fields",
+    "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/state-at-headline.json",
+    "reused_existing_full_test_json": false,
+    "status": "ok",
+    "step": 7
+  },
+  "steps": [
+    {
+      "accuracy": 0.8979681978798587,
+      "fields": {
+        "a": 6,
+        "alpha": 10,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 24
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 89,
+      "raised_field": null,
+      "result_path": "./icons/sweep/results-frontier/full/adLIF-N512-s17--minimum.json",
+      "reused_existing_full_test_json": true,
+      "status": "ok",
+      "step": 0
+    },
+    {
+      "accuracy": 0.9037102473498233,
+      "fields": {
+        "a": 6,
+        "alpha": 12,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 24
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 91,
+      "raised_field": "alpha",
+      "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/repair-1.json",
+      "reused_existing_full_test_json": false,
+      "status": "ok",
+      "step": 1
+    },
+    {
+      "accuracy": 0.8984098939929329,
+      "fields": {
+        "a": 6,
+        "alpha": 14,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 24
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 93,
+      "raised_field": "alpha",
+      "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/repair-2.json",
+      "reused_existing_full_test_json": false,
+      "status": "ok",
+      "step": 2
+    },
+    {
+      "accuracy": 0.9019434628975265,
+      "fields": {
+        "a": 6,
+        "alpha": 16,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 24
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 95,
+      "raised_field": "alpha",
+      "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/repair-3.json",
+      "reused_existing_full_test_json": false,
+      "status": "ok",
+      "step": 3
+    },
+    {
+      "accuracy": 0.9001766784452296,
+      "fields": {
+        "a": 6,
+        "alpha": 20,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 24
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 99,
+      "raised_field": "alpha",
+      "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/repair-4.json",
+      "reused_existing_full_test_json": true,
+      "status": "ok",
+      "step": 4
+    },
+    {
+      "accuracy": 0.9032685512367491,
+      "fields": {
+        "a": 6,
+        "alpha": 20,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 32
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 107,
+      "raised_field": "w",
+      "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/repair-5.json",
+      "reused_existing_full_test_json": true,
+      "status": "ok",
+      "step": 5
+    },
+    {
+      "accuracy": 0.9032685512367491,
+      "fields": {
+        "a": 6,
+        "alpha": 24,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 32
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 111,
+      "raised_field": "alpha",
+      "result_path": "./icons/sweep/results-frontier-repair/full/adLIF-N512-s17/repair-6.json",
+      "reused_existing_full_test_json": true,
+      "status": "ok",
+      "step": 6
+    }
+  ],
+  "threshold": 0.9096113074204947,
+  "type": "adLIF",
+  "width": 512
+}

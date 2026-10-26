@@ -658,13 +658,14 @@ class CSiLIFReference:
         generator: torch.Generator | None = None,
         sequential: bool = False,
         fixed_stats: dict[str, int] | None = None,
+        fixed_config: FixedPointConfig | None = None,
     ) -> tuple[torch.Tensor, list[torch.Tensor]]:
         if x.dtype != torch.float64 or x.device.type != "cpu":
             x = x.to(device="cpu", dtype=torch.float64)
         if generator is None:
             generator = torch.Generator(device="cpu").manual_seed(9)
         hidden_spikes = []
-        config = FixedPointConfig(
+        config = fixed_config or FixedPointConfig(
             state_bits=state_bits,
             param_bits=param_bits,
             state_int_bits=state_int_bits,
@@ -710,12 +711,7 @@ class CSiLIFReference:
                     arithmetic=arithmetic,
                     generator=generator,
                     fixed_stats=stats,
-                    state_bits=config.state_bits,
-                    param_bits=config.param_bits,
-                    state_int_bits=config.state_int_bits,
-                    alpha_int_bits=config.alpha_int_bits,
-                    gain_int_bits=config.gain_int_bits,
-                    bias_int_bits=config.bias_int_bits,
+                    fixed_config=config,
                 )
                 correct += int((torch.argmax(logits, dim=1) == labels).sum())
         return correct, len(dataset), 100.0 * correct / len(dataset), dict(stats)

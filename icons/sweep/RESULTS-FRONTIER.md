@@ -1,3 +1,5 @@
+> Superseded for final minimum formats by [RESULTS-FRONTIER-REPAIR.md](RESULTS-FRONTIER-REPAIR.md); this file remains the historical frontier record.
+
 # Precision–capacity frontier
 
 All runs were CPU-only with the GPU visibility variables blank, one OpenMP/MKL thread per worker, and at most eight workers. Existing reviewed result directories were read only. The detailed machine-readable tables are `bits-extra.csv`, `sensitivity.csv`, `cores-frontier.csv`, and `frontier.csv` beside this report.

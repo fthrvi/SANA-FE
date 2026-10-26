@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -164,6 +165,97 @@ def test_field_override_changes_neuron_bits_and_capacity_exactly(tmp_path):
     text = path.read_text()
     assert "u_bits: 16" in text
     assert "neuron_bits: 41" in text
+
+
+def test_csilif_reference_forward_preserves_mixed_field_widths():
+    from icons import reference
+
+    calls = []
+
+    class RecordingModel:
+        def forward(self, _x, **kwargs):
+            calls.append(kwargs)
+            return "output", "hidden"
+
+    precision = {
+        "state_bits": 32,
+        "param_bits": 24,
+        "state_int_bits": 8,
+        "alpha_int_bits": 0,
+        "gain_int_bits": 1,
+        "bias_int_bits": 2,
+        "field_bits_overrides": {
+            "u_real": 12,
+            "u_imag": 14,
+            "alpha_real": 8,
+            "alpha_imag": 8,
+            "b": 6,
+            "bias": 6,
+        },
+    }
+    run_sweep._reference_forward(
+        RecordingModel(),
+        SimpleNamespace(FixedPointConfig=reference.FixedPointConfig),
+        "CSiLIF",
+        object(),
+        precision,
+        {},
+    )
+    fixed_config = calls[0]["fixed_config"]
+    assert fixed_config.formats()["u_real"].bits == 12
+    assert fixed_config.formats()["u_imag"].bits == 14
+    assert fixed_config.formats()["alpha_real"].bits == 8
+    assert fixed_config.formats()["alpha_imag"].bits == 8
+    assert fixed_config.formats()["gain"].bits == 6
+    assert fixed_config.formats()["bias"].bits == 6
+
+
+def test_frontier_repair_state_at_headline_changes_only_state_fields():
+    from icons.sweep import frontier_repair
+
+    fields = {
+        "a": 6,
+        "alpha": 24,
+        "b": 6,
+        "beta": 10,
+        "bias": 8,
+        "u": 24,
+        "w": 32,
+    }
+    assert frontier_repair.state_at_headline_fields("adLIF", fields) == {
+        **fields,
+        "u": 32,
+        "w": 32,
+    }
+    assert frontier_repair.MAX_ORDERED_STEPS == 6
+
+
+def test_frontier_repair_adopts_completed_collapsed_json(tmp_path):
+    from icons.sweep import frontier_repair
+
+    plan = {
+        "collapsed": True,
+        "run_name": "collapsed-row",
+        "type": "LIF",
+        "threshold": 0.8,
+        "steps": [{"fields": {"alpha": 8, "bias": 6, "u": 16}}],
+    }
+    result_path = tmp_path / "full" / "collapsed-row" / "repair-1.json"
+    result_path.parent.mkdir(parents=True)
+    result_path.write_text(json.dumps({
+        "status": "ok",
+        "sanafe_accuracy": {"fraction": 0.7},
+        "precision": {
+            "field_bits_overrides": {"alpha": 10, "bias": 6, "u": 16}
+        },
+    }))
+
+    frontier_repair.adopt_completed_collapsed_steps(plan, tmp_path)
+
+    assert len(plan["steps"]) == 2
+    assert plan["steps"][-1]["raised_field"] == "alpha"
+    assert plan["steps"][-1]["reused_existing_full_test_json"] is True
+    assert plan["steps"][-1]["accuracy"] == 0.7
 
 
 @pytest.mark.parametrize(

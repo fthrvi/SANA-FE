@@ -1,0 +1,102 @@
+{
+  "collapsed": false,
+  "final": {
+    "accuracy": 0.8997349823321554,
+    "fields": {
+      "a": 14,
+      "alpha": 6,
+      "b": 6,
+      "beta": 8,
+      "bias": 6,
+      "u": 16,
+      "w": 16
+    },
+    "full_tolerance_pass": true,
+    "neuron_bits": 73,
+    "raised_field": "u",
+    "result_path": "./icons/sweep/results-frontier-repair/full/SiLIF-N128-s9/repair-1.json",
+    "reused_existing_full_test_json": false,
+    "status": "ok",
+    "step": 1
+  },
+  "final_fields": {
+    "a": 14,
+    "alpha": 6,
+    "b": 6,
+    "beta": 8,
+    "bias": 6,
+    "u": 16,
+    "w": 16
+  },
+  "final_full_accuracy": 0.8997349823321554,
+  "final_neuron_bits": 73,
+  "full_tolerance_pass": true,
+  "headline_full_accuracy": 0.907243816254417,
+  "headline_full_path": "./icons/sweep/results-frontier/full/SiLIF-N128-s9--headline.json",
+  "initial_fields": {
+    "a": 14,
+    "alpha": 6,
+    "b": 6,
+    "beta": 8,
+    "bias": 6,
+    "u": 14,
+    "w": 16
+  },
+  "repair_rule": "ordered_raise",
+  "repair_steps": 1,
+  "run_name": "SiLIF-N128-s9",
+  "seed": 9,
+  "single_field_margins": {
+    "a": 0.0,
+    "alpha": 0.020000000000000018,
+    "b": 0.010000000000000009,
+    "beta": 0.0,
+    "bias": 0.010000000000000009,
+    "u": 0.0,
+    "w": 0.010000000000000009
+  },
+  "source_plan": "./icons/sweep/results-frontier/plans/SiLIF-N128-s9.json",
+  "steps": [
+    {
+      "accuracy": 0.8966431095406361,
+      "fields": {
+        "a": 14,
+        "alpha": 6,
+        "b": 6,
+        "beta": 8,
+        "bias": 6,
+        "u": 14,
+        "w": 16
+      },
+      "full_tolerance_pass": false,
+      "neuron_bits": 71,
+      "raised_field": null,
+      "result_path": "./icons/sweep/results-frontier/full/SiLIF-N128-s9--minimum.json",
+      "reused_existing_full_test_json": true,
+      "status": "ok",
+      "step": 0
+    },
+    {
+      "accuracy": 0.8997349823321554,
+      "fields": {
+        "a": 14,
+        "alpha": 6,
+        "b": 6,
+        "beta": 8,
+        "bias": 6,
+        "u": 16,
+        "w": 16
+      },
+      "full_tolerance_pass": true,
+      "neuron_bits": 73,
+      "raised_field": "u",
+      "result_path": "./icons/sweep/results-frontier-repair/full/SiLIF-N128-s9/repair-1.json",
+      "reused_existing_full_test_json": false,
+      "status": "ok",
+      "step": 1
+    }
+  ],
+  "threshold": 0.897243816254417,
+  "type": "SiLIF",
+  "width": 128
+}
