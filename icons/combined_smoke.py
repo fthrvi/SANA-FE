@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -98,7 +99,13 @@ def main() -> None:
     sys.path.insert(0, str(ROOT / "build"))
     import sanafe
 
-    architecture = sanafe.load_arch(str(ARCH_PATH))
+    # The architecture file names plug-ins as @BUILD@/plugins/lib*.so.
+    with tempfile.TemporaryDirectory() as tmp:
+        arch_file = Path(tmp) / ARCH_PATH.name
+        arch_file.write_text(
+            ARCH_PATH.read_text().replace("@BUILD@", str(ROOT / "build"))
+        )
+        architecture = sanafe.load_arch(str(arch_file))
     network, expected_cores = build_network(sanafe, architecture)
     chip = sanafe.SpikingChip(architecture)
     chip.load(network)

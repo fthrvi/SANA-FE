@@ -35,7 +35,7 @@ architecture:
           soma:
             - name: lif_input
               attributes:
-                plugin: ./build/plugins/liblif_soma.so
+                plugin: @BUILD@/plugins/liblif_soma.so
                 model: LIFGradedInput
                 neuron_bits: 1
                 energy_access_neuron: 0.0
@@ -46,7 +46,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: lif_soma
               attributes:
-                plugin: ./build/plugins/liblif_soma.so
+                plugin: @BUILD@/plugins/liblif_soma.so
                 model: LIFSoma
                 neuron_bits: 49
                 arithmetic: double
@@ -59,7 +59,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: silif_input
               attributes:
-                plugin: ./build/plugins/libsilif_soma.so
+                plugin: @BUILD@/plugins/libsilif_soma.so
                 model: GradedInput
                 neuron_bits: 1
                 energy_access_neuron: 0.0
@@ -70,7 +70,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: silif_soma
               attributes:
-                plugin: ./build/plugins/libsilif_soma.so
+                plugin: @BUILD@/plugins/libsilif_soma.so
                 model: SiLIF
                 neuron_bits: 109
                 arithmetic: double
@@ -83,7 +83,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: csilif_input
               attributes:
-                plugin: ./build/plugins/libsilif_family.so
+                plugin: @BUILD@/plugins/libsilif_family.so
                 model: GradedInput
                 neuron_bits: 1
                 energy_access_neuron: 0.0
@@ -94,7 +94,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: csilif_soma
               attributes:
-                plugin: ./build/plugins/libsilif_family.so
+                plugin: @BUILD@/plugins/libsilif_family.so
                 model: CSiLIF
                 neuron_bits: 97
                 arithmetic: double
@@ -107,7 +107,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: adlif_input
               attributes:
-                plugin: ./build/plugins/libadlif_soma.so
+                plugin: @BUILD@/plugins/libadlif_soma.so
                 model: GradedInput
                 neuron_bits: 1
                 energy_access_neuron: 0.0
@@ -118,7 +118,7 @@ architecture:
                 latency_spike_out: 0.0
             - name: adlif_soma
               attributes:
-                plugin: ./build/plugins/libadlif_soma.so
+                plugin: @BUILD@/plugins/libadlif_soma.so
                 model: AdLIF
                 neuron_bits: 109
                 arithmetic: double
@@ -138,7 +138,7 @@ architecture:
           synapse:
             - name: lif_graded_synapse
               attributes:
-                plugin: ./build/plugins/liblif_soma.so
+                plugin: @BUILD@/plugins/liblif_soma.so
                 model: LIFSynapse
                 graded: true
                 weight_bits: 8
@@ -146,7 +146,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: lif_synapse
               attributes:
-                plugin: ./build/plugins/liblif_soma.so
+                plugin: @BUILD@/plugins/liblif_soma.so
                 model: LIFSynapse
                 graded: false
                 weight_bits: 8
@@ -154,7 +154,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: silif_graded_synapse
               attributes:
-                plugin: ./build/plugins/libsilif_soma.so
+                plugin: @BUILD@/plugins/libsilif_soma.so
                 model: CSiLIFSynapse
                 graded: true
                 weight_bits: 8
@@ -162,7 +162,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: silif_synapse
               attributes:
-                plugin: ./build/plugins/libsilif_soma.so
+                plugin: @BUILD@/plugins/libsilif_soma.so
                 model: CSiLIFSynapse
                 graded: false
                 weight_bits: 8
@@ -170,7 +170,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: csilif_graded_synapse
               attributes:
-                plugin: ./build/plugins/libsilif_family.so
+                plugin: @BUILD@/plugins/libsilif_family.so
                 model: CSiLIFSynapse
                 graded: true
                 weight_bits: 8
@@ -178,7 +178,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: csilif_synapse
               attributes:
-                plugin: ./build/plugins/libsilif_family.so
+                plugin: @BUILD@/plugins/libsilif_family.so
                 model: CSiLIFSynapse
                 graded: false
                 weight_bits: 8
@@ -186,7 +186,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: adlif_graded_synapse
               attributes:
-                plugin: ./build/plugins/libadlif_soma.so
+                plugin: @BUILD@/plugins/libadlif_soma.so
                 model: AdLIFSynapse
                 graded: true
                 weight_bits: 8
@@ -194,7 +194,7 @@ architecture:
                 latency_process_spike: 0.0
             - name: adlif_synapse
               attributes:
-                plugin: ./build/plugins/libadlif_soma.so
+                plugin: @BUILD@/plugins/libadlif_soma.so
                 model: AdLIFSynapse
                 graded: false
                 weight_bits: 8
