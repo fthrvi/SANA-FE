@@ -11,7 +11,7 @@ vs float64 double must have Jaccard >= 0.99 in **each** layer.
 
 All executable spike and format gates pass. The trained-model gate is
 **partial** for one external-provenance reason: the checkpoint exists at
-`<archive>/reference-run/best_model.pth`, but its required
+`$CSILIF_RUN_DIR/best_model.pth`, but its required
 sibling `run.json` does not. The deterministic full-test accuracy and original
 readout comparison were run; the training run's own `test_acc` is not reported
 because there is no source file from which to read it. The earlier quoted
@@ -22,10 +22,10 @@ because there is no source file from which to read it. The earlier quoted
 Commands:
 
 ```bash
-python icons/spike_match.py \
+python3 icons/spike_match.py \
   --samples 100 --start 0 --mode double \
   --report icons/results/spike_match_report.json
-python icons/spike_match.py \
+python3 icons/spike_match.py \
   --samples 100 --start 0 --mode fixed --state-bits 32 --param-bits 24 \
   --report icons/results/spike_match_report.json
 ```
@@ -53,7 +53,7 @@ are `17.932135%` and `20.443634%`; all-silent baselines are `82.067865%` and
 ### Width sweep: old agreement beside positive Jaccard
 
 ```bash
-python icons/fixed_sweep.py \
+python3 icons/fixed_sweep.py \
   --batch-size 64 --report icons/results/fixed_sweep_report.json
 ```
 
@@ -90,7 +90,7 @@ architecture attributes without relying on sparse SHD agreement.
 ### Trained-model gate
 
 ```bash
-python icons/reference.py \
+python3 icons/reference.py \
   --trained-gate --batch-size 128 --readout-samples 20 \
   --report icons/results/reference_report.json
 ```
@@ -99,7 +99,7 @@ python icons/reference.py \
 - original `SNN` class readout vs folded reference on the same zero-init hidden
   spikes: max absolute difference `1.4210854715202004e-14`, `20/20` argmax;
 - training `test_acc`: unavailable because
-  `<archive>/reference-run/run.json` is missing.
+  `$CSILIF_RUN_DIR/run.json` is missing.
 
 The reference/hardware path deliberately initializes hidden and readout state
 to zero. The original training/evaluation class calls `torch.rand` for hidden
@@ -195,7 +195,7 @@ Command:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/reference.py \
+python3 icons/reference.py \
   --bn-check --accuracy --original-float32-accuracy --batch-size 128
 ```
 
@@ -226,7 +226,7 @@ Command:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/spike_match.py \
+python3 icons/spike_match.py \
   --samples 100 --mode double \
   --report icons/results/spike_match_report.json
 ```
@@ -246,7 +246,7 @@ Command:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/spike_match.py \
+python3 icons/spike_match.py \
   --samples 100 --mode fixed --state-bits 32 --param-bits 24 \
   --report icons/results/spike_match_report.json
 ```
@@ -268,7 +268,7 @@ Command:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/fixed_sweep.py \
+python3 icons/fixed_sweep.py \
   --batch-size 64 --report icons/results/fixed_sweep_report.json
 ```
 
@@ -320,12 +320,12 @@ Commands:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/spike_match.py \
+python3 icons/spike_match.py \
   --start 2000 --samples 30 --mode fixed \
   --state-bits 8 --state-int-bits 7 --param-bits 24 \
   --report icons/results/spike_match_report.json
 
-python icons/spike_match.py \
+python3 icons/spike_match.py \
   --start 2000 --samples 30 --mode fixed \
   --state-bits 32 --param-bits 6 \
   --report icons/results/spike_match_report.json
@@ -378,7 +378,7 @@ are superseded by G3a–G3c above.
   ```bash
   export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
   export HOME=$(mktemp -d)
-  python icons/export_snn.py \
+  python3 icons/export_snn.py \
     --sample 0 --mode fixed --state-bits 32 --param-bits 24 \
     --arch icons/results/silif_arch.yaml \
     --snn icons/results/silif_snn.yaml

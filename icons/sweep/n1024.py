@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Run and summarize the SPEC-N1024 headline experiment.
+"""Run and summarize the N=1024 headline experiment.
 
-This module deliberately wraps :mod:`run_sweep` instead of widening its
-reviewed 48-checkpoint discovery contract.  Result JSONs are produced by the
-same ``run_one`` function as every existing headline result.
+Wraps :mod:`run_sweep`; results come from the same ``run_one`` as the
+smaller-width sweep.
 """
 
 from __future__ import annotations

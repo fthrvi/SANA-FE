@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render SPEC-FRONTIER result CSVs and its compact Markdown report."""
+"""Render the frontier result CSVs and its compact Markdown report."""
 
 from __future__ import annotations
 

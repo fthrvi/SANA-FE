@@ -15,7 +15,7 @@ diverges. This shows that seed 9's low task accuracy is not the reason for the
 gate failure. Seed 17 (`92.02572601010102%`) was also checked as a
 corroborating diagnostic and is rejected by the same guard.
 
-The later `icons/SPEC-GATEFIX.md` positive-class review is also implemented.
+The positive-class gate review is also implemented.
 Every spike comparison now reports per-layer precision, recall, F1, Jaccard,
 both firing rates, and the all-silent baseline. Exact plug-in gates require
 precision = recall = 1.0; trained G3b additionally requires Jaccard `>= 0.99`
@@ -66,15 +66,15 @@ The commands from `icons/BUILD-OFFLINE.md` completed without downloads:
 ```bash
 cmake -S . -B build \
   -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
-  -DFETCHCONTENT_SOURCE_DIR_RYML=./build/_deps/ryml-src \
-  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=./build/_deps/booksim-src \
-  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<archive>/deps/googletest-src
+  -DFETCHCONTENT_SOURCE_DIR_RYML=<ryml-src> \
+  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=<booksim-src> \
+  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src>
 cmake --build build -j 8
 ```
 
 The first configure selected a Python 3.14 installation without `pybind11`.
 The build cache was initialized once with the existing local Python 3.12
-environment at `./test_venv/bin/python`; the literal
+environment at `<venv>/bin/python`; the literal
 commands above were then rerun and completed. RapidYAML, BookSim2, the
 simulator, the Python module, and every plug-in (including
 `libadlif_soma.so`) built successfully. No external source tree was modified.
@@ -83,7 +83,7 @@ All Python commands below used:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python
+  python3
 ```
 
 ## G0 — PASS: stock DVS regression
@@ -106,7 +106,7 @@ Command:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/reference.py \
+  python3 icons/adlif/reference.py \
   --bn-check --original-check --samples 4
 ```
 
@@ -124,7 +124,7 @@ difference `0.0`, argmax `20/20`.
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/reference.py \
+  python3 icons/adlif/reference.py \
   --readout-check --samples 20
 ```
 
@@ -138,7 +138,7 @@ every removal must change spikes.
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/reference.py \
+  python3 icons/adlif/reference.py \
   --clamp-check
 ```
 
@@ -152,12 +152,12 @@ Commands:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --start 0 --samples 100 --mode double \
   --report icons/adlif/results/spike_match_report.json
 
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --start 100 --samples 100 --mode double \
   --report icons/adlif/results/spike_match_report.json
 ```
@@ -185,7 +185,7 @@ Command:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --start 0 --samples 100 --mode fixed \
   --state-bits 32 --param-bits 24 \
   --report icons/adlif/results/spike_match_report.json
@@ -230,7 +230,7 @@ Command:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/reference.py \
+  python3 icons/adlif/reference.py \
   --state-diagnostics --start 0 --samples 30 \
   --report icons/adlif/results/state_magnitude_report.json
 ```
@@ -321,19 +321,19 @@ Commands:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --start 2000 --samples 30 --mode fixed \
   --state-bits 8 --state-int-bits 7 --param-bits 24 \
   --report icons/adlif/results/spike_match_report.json
 
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --start 2000 --samples 30 --mode fixed \
   --state-bits 32 --param-bits 6 \
   --report icons/adlif/results/spike_match_report.json
 
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --start 0 --samples 30 --mode double \
   --mutation-drop-reset --expect-mismatch \
   --report icons/adlif/results/spike_match_report.json
@@ -396,18 +396,18 @@ requested seed-9 commands were run first, followed by the same commands on seed
 `--format auto`; no thresholds or guard bounds were changed.
 
 ```bash
-checkpoint=<icons-archive>/runs/adLIF-N512-s9/checkpoints/best_model.pth
+checkpoint=$ICONS_RUNS/adLIF-N512-s9/checkpoints/best_model.pth
 
 # Trained G3a: plug-in versus independently computed fixed reference.
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/spike_match.py \
+  python3 icons/adlif/spike_match.py \
   --checkpoint "$checkpoint" --mode fixed --format auto \
   --calibration-samples 64 --start 0 --samples 100 \
   --report icons/adlif/results/spike_match_trained_report.json
 
 # Trained G3b generous endpoint and full-test G3c state/parameter sweeps.
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/fixed_sweep.py \
+  python3 icons/adlif/fixed_sweep.py \
   --checkpoint "$checkpoint" --format auto --calibration-samples 64 \
   --batch-size 64 \
   --report icons/adlif/results/fixed_sweep_trained_report.json
@@ -416,7 +416,7 @@ env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
 The seed-15 rerun substituted only this checkpoint path:
 
 ```text
-<icons-archive>/runs/adLIF-N512-s15/checkpoints/best_model.pth
+$ICONS_RUNS/adLIF-N512-s15/checkpoints/best_model.pth
 ```
 
 Checkpoint provenance and guard events:

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Reproducible memory-aware SANA-FE sweep for trained ICONS checkpoints.
 
-The module intentionally keeps discovery/validation, architecture generation,
-execution, and JSON emission as separate functions.  The small functions are
-also the public test surface used by ``test_sweep.py``.
+Discovery/validation, architecture generation, execution and JSON emission
+are separate functions; ``test_sweep.py`` exercises them directly.
 """
 
 from __future__ import annotations
@@ -46,13 +45,12 @@ WEIGHT_BITS = 8
 CORE_COUNT = 8
 UNIFIED_MEMORY_KIB = 192
 
-# P3's pinned widths are a compact persistent-storage model: 24 bits for each
-# dynamic state, 12 bits for each per-neuron parameter (including folded BN
-# bias), and one spike bit.  The finished sweep's arithmetic headline is
-# intentionally wider (state=32, parameter=24), so the two notions must not be
-# silently conflated.  With no --field-bits override we keep the reviewed P3
-# constants and the old architecture byte-for-byte.  Once a field is
-# overridden, its named arithmetic width also becomes its storage charge.
+# The memory-aware core's pinned widths are a compact storage model: 24 bits
+# per dynamic state, 12 per per-neuron parameter (including folded BN bias),
+# and one spike bit.  The headline arithmetic is wider (state=32,
+# parameter=24), so the two are kept distinct.  Without a --field-bits
+# override the pinned constants are used unchanged; once a field is
+# overridden, its arithmetic width also becomes its storage charge.
 FIELD_LAYOUT = {
     "LIF": {
         "u": ("state", 24),
@@ -539,8 +537,7 @@ def _cost_provenance(constants: dict[str, Any], model_type: str) -> dict[str, An
         if model_type == "CSiLIF"
         else f"icons/{model_type.lower()}/export_snn.py"
     )
-    # All four exporters intentionally carry the same Loihi costs.  Record the
-    # exact defining lines instead of relying on comments or a copied table.
+    # All four exporters carry the same Loihi costs; record the defining lines.
     wanted = {
         "latency_sync": "latency_sync:",
         "energy_north_hop": "energy_north_hop:",

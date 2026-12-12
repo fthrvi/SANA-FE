@@ -245,138 +245,138 @@ Every result JSON contains the complete value/file/line mapping. Example:
     "value": 1024
   },
   "energy_access_neuron": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 87,
     "value": "51.2e-12"
   },
   "energy_access_per_bit": {
     "derivation": "stock_access / neuron_bits",
-    "file": "./tests/unit/test_memory_aware_core.cpp",
+    "file": "tests/unit/test_memory_aware_core.cpp",
     "line": 400,
     "value": 5.278350515463918e-13
   },
   "energy_east_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 57,
     "value": "3.0e-12"
   },
   "energy_message_in": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 72,
     "value": "0.0e-12"
   },
   "energy_message_out": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 127,
     "value": "111.0e-12"
   },
   "energy_north_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 55,
     "value": "4.2e-12"
   },
   "energy_process_spike": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 115,
     "value": "35.5e-12"
   },
   "energy_south_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 59,
     "value": "4.2e-12"
   },
   "energy_spike_out": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 91,
     "value": "69.3e-12"
   },
   "energy_update_neuron": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 89,
     "value": "21.6e-12"
   },
   "energy_update_per_op": {
-    "file": "./tests/unit/test_memory_aware_core.cpp",
+    "file": "tests/unit/test_memory_aware_core.cpp",
     "line": 401,
     "value": 2.16e-11
   },
   "energy_west_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 61,
     "value": "3.0e-12"
   },
   "latency_access_neuron": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 88,
     "value": "6.0e-9"
   },
   "latency_east_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 58,
     "value": "4.1e-9"
   },
   "latency_message_in": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 73,
     "value": "16.0e-9"
   },
   "latency_message_out": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 128,
     "value": "5.1e-9"
   },
   "latency_north_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 56,
     "value": "6.5e-9"
   },
   "latency_process_spike": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 116,
     "value": "3.8e-9"
   },
   "latency_south_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 60,
     "value": "6.5e-9"
   },
   "latency_spike_out": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 92,
     "value": "30.0e-9"
   },
   "latency_sync": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 51,
     "value": "{{1: 0.6e-6, 2: 1.0e-6, 4: 1.4e-6, 29: 1.8e-6}}"
   },
   "latency_update_neuron": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 90,
     "value": "3.7e-9"
   },
   "latency_west_hop": {
-    "file": "./icons/export_snn.py",
+    "file": "icons/export_snn.py",
     "line": 62,
     "value": "4.1e-9"
   },
   "memory_bits": {
-    "file": "./tests/unit/test_memory_aware_core.cpp",
+    "file": "tests/unit/test_memory_aware_core.cpp",
     "line": 217,
     "value": 1572864
   },
   "n_update_ops": {
-    "file": "./tests/unit/test_memory_aware_core.cpp",
+    "file": "tests/unit/test_memory_aware_core.cpp",
     "line": 409,
     "value": 1
   },
   "neuron_bits": {
-    "file": "./tests/unit/test_memory_aware_core.cpp",
+    "file": "tests/unit/test_memory_aware_core.cpp",
     "line": 173,
     "value": 97
   },
   "weight_bits": {
-    "file": "./tests/unit/test_memory_aware_core.cpp",
+    "file": "tests/unit/test_memory_aware_core.cpp",
     "line": 218,
     "note": "mapped_capacity call immediately following budget",
     "value": 8
@@ -390,7 +390,7 @@ The summarizer counted 0 failed JSON(s); failures remain visible and are never d
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=8 \
-  python icons/sweep/run_sweep.py discover
+  python3 icons/sweep/run_sweep.py discover
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 \
   MKL_NUM_THREADS=1 /usr/bin/python3 icons/sweep/run_sweep.py timing --budget-hours 8
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 \

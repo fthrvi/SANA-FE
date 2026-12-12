@@ -189,22 +189,22 @@ only in seed and report name:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/divergence.py \
-  --checkpoint <icons-archive>/runs/adLIF-N512-s9/checkpoints/best_model.pth \
+  python3 icons/adlif/divergence.py \
+  --checkpoint $ICONS_RUNS/adLIF-N512-s9/checkpoints/best_model.pth \
   --overflow saturate --batch-size 128 --calibration-samples 64 \
   --state-bits 16 24 32 --param-bits 24 \
   --report icons/adlif/results/divergence_n512_s9.json
 
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/divergence.py \
-  --checkpoint <icons-archive>/runs/adLIF-N512-s15/checkpoints/best_model.pth \
+  python3 icons/adlif/divergence.py \
+  --checkpoint $ICONS_RUNS/adLIF-N512-s15/checkpoints/best_model.pth \
   --overflow saturate --batch-size 128 --calibration-samples 64 \
   --state-bits 16 24 32 --param-bits 24 \
   --report icons/adlif/results/divergence_n512_s15.json
 
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/divergence.py \
-  --checkpoint <icons-archive>/runs/adLIF-N512-s17/checkpoints/best_model.pth \
+  python3 icons/adlif/divergence.py \
+  --checkpoint $ICONS_RUNS/adLIF-N512-s17/checkpoints/best_model.pth \
   --overflow saturate --batch-size 128 --calibration-samples 64 \
   --state-bits 16 24 32 --param-bits 24 \
   --report icons/adlif/results/divergence_n512_s17.json
@@ -215,16 +215,16 @@ The width census commands were:
 ```bash
 env OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 CUDA_VISIBLE_DEVICES= \
   HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/divergence.py \
-  --checkpoint <icons-archive>/runs/adLIF-N256-s9/checkpoints/best_model.pth \
+  python3 icons/adlif/divergence.py \
+  --checkpoint $ICONS_RUNS/adLIF-N256-s9/checkpoints/best_model.pth \
   --overflow saturate --census-only --batch-size 128 \
   --report icons/adlif/results/divergence_n256_s9.json
 
 for seed in 9 15 17; do
   env OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 CUDA_VISIBLE_DEVICES= \
     HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-    python icons/adlif/divergence.py \
-    --checkpoint "<icons-archive>/runs/adLIF-N128-s${seed}/checkpoints/best_model.pth" \
+    python3 icons/adlif/divergence.py \
+    --checkpoint "$ICONS_RUNS/adLIF-N128-s${seed}/checkpoints/best_model.pth" \
     --overflow saturate --census-only --batch-size 128 \
     --report "icons/adlif/results/divergence_n128_s${seed}.json"
 done
@@ -234,8 +234,8 @@ Default-refusal check:
 
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
-  python icons/adlif/divergence.py \
-  --checkpoint <icons-archive>/runs/adLIF-N512-s9/checkpoints/best_model.pth \
+  python3 icons/adlif/divergence.py \
+  --checkpoint $ICONS_RUNS/adLIF-N512-s9/checkpoints/best_model.pth \
   --samples 1 --batch-size 1 --report /tmp/should-not-exist.json
 ```
 

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Full-test frontier repair and C-SiLIF reference diagnosis.
 
-This driver is intentionally separate from ``frontier_experiments.py`` so the
-reviewed frontier artifacts remain immutable.  It resumes from JSON outputs
-and records every full-test field raise in a repair plan.
+Kept separate from ``frontier_experiments.py`` so its outputs stay unchanged.
+Resumes from JSON outputs and records every field raise in a repair plan.
 """
 
 from __future__ import annotations

@@ -45,9 +45,9 @@ stayed in this worktree:
 ```bash
 cmake -S . -B build \
   -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
-  -DFETCHCONTENT_SOURCE_DIR_RYML=./build/_deps/ryml-src \
-  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=./build/_deps/booksim-src \
-  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<archive>/deps/googletest-src \
+  -DFETCHCONTENT_SOURCE_DIR_RYML=<ryml-src> \
+  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=<booksim-src> \
+  -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src> \
   -DENABLE_TESTING=ON
 cmake --build build -j 8
 ```
@@ -77,7 +77,7 @@ An exported fixed network parsed, mapped, and ran for 252 steps:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/lif/export_snn.py \
+python3 icons/lif/export_snn.py \
   --sample 0 --mode fixed --state-bits 32 --param-bits 24 \
   --arch icons/lif/results/lif_arch.yaml \
   --snn icons/lif/results/lif_snn.yaml
@@ -93,7 +93,7 @@ finished all 252 steps. Generated YAML files are intentionally not committed.
 The selected completed run was used read-only:
 
 ```text
-<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth
+$ICONS_RUNS/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth
 ```
 
 Its `run.json` reports status `ok`, best validation epoch `57`, 100 completed
@@ -120,8 +120,8 @@ The final trained G3a/G3b command was:
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   HOME=/tmp/sf-lif-trained-home OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  python icons/lif/spike_match.py \
-  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth \
+  python3 icons/lif/spike_match.py \
+  --checkpoint $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth \
   --format auto --start 0 --samples 100 --batch-size 20 --mode fixed \
   --report icons/lif/results/trained_spike_match_report.json
 ```
@@ -146,8 +146,8 @@ The final trained G3c command was:
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   HOME=/tmp/sf-lif-trained-home OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  python icons/lif/spike_match.py \
-  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth \
+  python3 icons/lif/spike_match.py \
+  --checkpoint $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth \
   --format auto --sweep --start 0 --samples 100 --batch-size 20 \
   --report icons/lif/results/trained_spike_match_report.json
 ```
@@ -187,7 +187,7 @@ accuracy comparison.
 It was used read-only at:
 
 ```text
-<icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth
+$ICONS_RUNS/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth
 ```
 
 The corresponding `train.log` records the save at epoch 10 with validation
@@ -202,8 +202,8 @@ selection report:
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   HOME=/tmp/sf-lif-home \
-  python icons/lif/reference.py \
-  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  python3 icons/lif/reference.py \
+  --checkpoint $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
   --report icons/lif/results/trained_reference_report.json
 ```
 
@@ -228,8 +228,8 @@ The trained G3a/G3b command was:
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   HOME=/tmp/sf-lif-home \
-  python icons/lif/spike_match.py \
-  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  python3 icons/lif/spike_match.py \
+  --checkpoint $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
   --format auto --start 0 --samples 100 --batch-size 20 --mode fixed \
   --report icons/lif/results/trained_spike_match_report.json
 ```
@@ -248,8 +248,8 @@ The trained G3c command was:
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   HOME=/tmp/sf-lif-home \
-  python icons/lif/spike_match.py \
-  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
+  python3 icons/lif/spike_match.py \
+  --checkpoint $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.1/checkpoints/best_model.pth \
   --format auto --sweep --start 0 --samples 100 --batch-size 20 \
   --report icons/lif/results/trained_spike_match_report.json
 ```
@@ -296,7 +296,7 @@ Observed exactly:
 ```bash
 export CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES=
 export HOME=$(mktemp -d)
-python icons/lif/reference.py \
+python3 icons/lif/reference.py \
   --bn-check --original-check --samples 4 \
   --report icons/lif/results/reference_report.json
 ```
@@ -321,11 +321,11 @@ BN calibration.
 ## Random-model G2 — PASS: double plug-in versus reference
 
 ```bash
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --start 0 --samples 100 --mode double \
   --report icons/lif/results/spike_match_report.json
 
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --start 100 --samples 100 --mode double \
   --report icons/lif/results/spike_match_report.json
 ```
@@ -344,7 +344,7 @@ layer, rather than relying on agreement:
 ## Random-model G3a/G3b — PASS: fixed correctness and double quality
 
 ```bash
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --start 0 --samples 100 --mode fixed \
   --state-bits 32 --param-bits 24 \
   --report icons/lif/results/spike_match_report.json
@@ -382,7 +382,7 @@ plug-in exposes per-neuron parameter and dynamic saturation traces.
 ## Random-model G3c — PASS: state and parameter sweeps
 
 ```bash
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --sweep --samples 100 --batch-size 20 \
   --report icons/lif/results/spike_match_report.json
 ```
@@ -414,19 +414,19 @@ the Q-format ranges still cover the calibrated model.
 ## Random-model G4 — PASS: state, parameter, and equation mutations
 
 ```bash
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --start 0 --samples 30 --mode fixed \
   --state-bits 8 --state-int-bits 4 --param-bits 24 \
   --expect-quality-drop \
   --report icons/lif/results/spike_match_report.json
 
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --start 0 --samples 30 --mode fixed \
   --state-bits 32 --param-bits 6 --bias-int-bits 2 \
   --expect-quality-drop \
   --report icons/lif/results/spike_match_report.json
 
-python icons/lif/spike_match.py \
+python3 icons/lif/spike_match.py \
   --start 0 --samples 30 --mode double --drop-reset \
   --report icons/lif/results/spike_match_report.json
 ```
@@ -450,7 +450,7 @@ The supplemental compiled-soma ABI report is reproducible with:
 g++ -std=c++17 -fPIC -shared -Wall -Wextra -pedantic -Werror \
   -I src icons/lif/soma_bridge.cpp \
   -o build/plugins/liblif_soma_bridge.so -ldl
-python \
+python3 \
   icons/lif/direct_soma_gate.py --samples 100 --batch-size 10 \
   --report icons/lif/results/direct_soma_report.json
 ```
@@ -463,10 +463,10 @@ with `--format auto` and the same read-only epoch-57 checkpoint:
 ```bash
 env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
   HOME=/tmp/sf-lif-trained-home OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  python icons/lif/reference.py \
-  --checkpoint <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth \
+  python3 icons/lif/reference.py \
+  --checkpoint $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.25/checkpoints/best_model.pth \
   --format auto --trained-gate \
-  --run-json <icons-archive>/runs/LIF-N512-s9-lr0.01-d0.25/run.json \
+  --run-json $ICONS_RUNS/LIF-N512-s9-lr0.01-d0.25/run.json \
   --batch-size 16 --readout-samples 20 \
   --report icons/lif/results/trained_reference_report.json
 ```

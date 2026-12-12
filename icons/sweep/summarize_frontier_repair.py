@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build SPEC-FRONTIER-REPAIR's CSV and Markdown report."""
+"""Build the frontier-repair CSV and Markdown report."""
 
 from __future__ import annotations
 

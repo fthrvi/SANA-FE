@@ -78,34 +78,34 @@ The complete log is `icons/sweep/results-n1024/logs/tests.log`.
 $ /usr/bin/python3 -m pytest -q icons/sweep/test_sweep.py icons/sweep/test_n1024.py
 .......................                                                  [100%]
 23 passed in 4.76s
-[./src/arch.cpp:134:load_arch()] Loading architecture from file: /tmp/pytest-of-user/pytest-3467/test_tiny_real_sanafe_split_en0/LIF-N64-s9-lr0.01-d0.25.arch.yaml
-[./src/yaml_arch.cpp:634:description_parse_arch_file_yaml()] Loading YAML information from file.
-[./src/yaml_arch.cpp:638:description_parse_arch_file_yaml()] YAML information loaded from file.
-[./src/yaml_arch.cpp:554:yaml_parse_sync_delay_table()] Setting (4) sync latency values 
-[./src/arch.cpp:134:load_arch()] Loading architecture from file: /tmp/pytest-of-user/pytest-3467/test_tiny_real_sanafe_split_en0/LIF-N64-s9-lr0.01-d0.25.arch.yaml
-[./src/yaml_arch.cpp:634:description_parse_arch_file_yaml()] Loading YAML information from file.
-[./src/yaml_arch.cpp:638:description_parse_arch_file_yaml()] YAML information loaded from file.
-[./src/yaml_arch.cpp:554:yaml_parse_sync_delay_table()] Setting (4) sync latency values 
-[./src/chip.cpp:69:SpikingChip()] Initializing simulation.
-[./src/plugins.cpp:106:plugin_init_hw()] Loading plugin:./build/plugins/liblif_soma.so
-[./src/plugins.cpp:116:plugin_init_hw()] Loading function: create_LIFSynapse
-[./src/plugins.cpp:130:plugin_init_hw()] Loaded plugin symbols for LIFSynapse.
-[./src/plugins.cpp:106:plugin_init_hw()] Loading plugin:./build/plugins/liblif_soma.so
-[./src/plugins.cpp:116:plugin_init_hw()] Loading function: create_LIFSoma
-[./src/plugins.cpp:130:plugin_init_hw()] Loaded plugin symbols for LIFSoma.
-[./src/plugins.cpp:106:plugin_init_hw()] Loading plugin:./build/plugins/liblif_soma.so
-[./src/plugins.cpp:116:plugin_init_hw()] Loading function: create_LIFGradedInput
-[./src/plugins.cpp:130:plugin_init_hw()] Loaded plugin symbols for LIFGradedInput.
-[./src/chip.cpp:153:clear_hw()] Cleared programmed h/w
-[./src/chip.cpp:238:map_neurons()] Total neurons to map: 268
-[./src/chip.cpp:1382:sim_print_axon_summary()] ** Mapping summary **
-[./src/chip.cpp:1403:sim_print_axon_summary()] Total cores: 8
-[./src/chip.cpp:1404:sim_print_axon_summary()] Average in map count: 25.500000
-[./src/chip.cpp:1406:sim_print_axon_summary()] Average out map count: 25.500000
+[src/arch.cpp:134:load_arch()] Loading architecture from file: /tmp/pytest-of-user/pytest-3467/test_tiny_real_sanafe_split_en0/LIF-N64-s9-lr0.01-d0.25.arch.yaml
+[src/yaml_arch.cpp:634:description_parse_arch_file_yaml()] Loading YAML information from file.
+[src/yaml_arch.cpp:638:description_parse_arch_file_yaml()] YAML information loaded from file.
+[src/yaml_arch.cpp:554:yaml_parse_sync_delay_table()] Setting (4) sync latency values 
+[src/arch.cpp:134:load_arch()] Loading architecture from file: /tmp/pytest-of-user/pytest-3467/test_tiny_real_sanafe_split_en0/LIF-N64-s9-lr0.01-d0.25.arch.yaml
+[src/yaml_arch.cpp:634:description_parse_arch_file_yaml()] Loading YAML information from file.
+[src/yaml_arch.cpp:638:description_parse_arch_file_yaml()] YAML information loaded from file.
+[src/yaml_arch.cpp:554:yaml_parse_sync_delay_table()] Setting (4) sync latency values 
+[src/chip.cpp:69:SpikingChip()] Initializing simulation.
+[src/plugins.cpp:106:plugin_init_hw()] Loading plugin:build/plugins/liblif_soma.so
+[src/plugins.cpp:116:plugin_init_hw()] Loading function: create_LIFSynapse
+[src/plugins.cpp:130:plugin_init_hw()] Loaded plugin symbols for LIFSynapse.
+[src/plugins.cpp:106:plugin_init_hw()] Loading plugin:build/plugins/liblif_soma.so
+[src/plugins.cpp:116:plugin_init_hw()] Loading function: create_LIFSoma
+[src/plugins.cpp:130:plugin_init_hw()] Loaded plugin symbols for LIFSoma.
+[src/plugins.cpp:106:plugin_init_hw()] Loading plugin:build/plugins/liblif_soma.so
+[src/plugins.cpp:116:plugin_init_hw()] Loading function: create_LIFGradedInput
+[src/plugins.cpp:130:plugin_init_hw()] Loaded plugin symbols for LIFGradedInput.
+[src/chip.cpp:153:clear_hw()] Cleared programmed h/w
+[src/chip.cpp:238:map_neurons()] Total neurons to map: 268
+[src/chip.cpp:1382:sim_print_axon_summary()] ** Mapping summary **
+[src/chip.cpp:1403:sim_print_axon_summary()] Total cores: 8
+[src/chip.cpp:1404:sim_print_axon_summary()] Average in map count: 25.500000
+[src/chip.cpp:1406:sim_print_axon_summary()] Average out map count: 25.500000
 exit=0 wall_seconds=6.123
 
 $ ctest --test-dir build --output-on-failure -j6
-Test project ./build
+Test project build
         Start   4: icons_gatefix_fixed_mode
         Start   2: lif_autorange
         Start   3: icons_combined_memory_smoke

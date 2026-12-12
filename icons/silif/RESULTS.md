@@ -28,20 +28,20 @@ The three exact trained commands were (the glob deliberately matches the real
 `SiLIF-N512-s9*` directory naming):
 
 ```bash
-checkpoint="$(ls -1t <icons-archive>/runs/SiLIF-N512-s9*/checkpoints/best_model.pth | head -n 1)"
+checkpoint="$(ls -1t $ICONS_RUNS/SiLIF-N512-s9*/checkpoints/best_model.pth | head -n 1)"
 run_json="${checkpoint%/checkpoints/best_model.pth}/run.json"
 
-python icons/silif/reference.py \
+python3 icons/silif/reference.py \
   --checkpoint "$checkpoint" --run-json "$run_json" --trained-gate \
   --batch-size 64 --readout-samples 20 \
   --report icons/silif/results/reference_report.json
 
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint "$checkpoint" --format auto --calibration-samples 64 \
   --samples 100 --start 0 --mode fixed --mutation-check \
   --report icons/silif/results/spike_match_report.json
 
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint "$checkpoint" --format auto --calibration-samples 64 \
   --sweep --samples 2264 --start 0 --batch-size 64 \
   --report icons/silif/results/fixed_sweep_report.json
@@ -129,7 +129,7 @@ solely because all requested sweep widths were not representable.
 Command:
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format auto --calibration-samples 64 --samples 100 --start 0 \
   --mode fixed --mutation-check \
@@ -161,7 +161,7 @@ class. The drop-reset mutant is caught (combined Jaccard `0.5157217275`).
 ### Random-init full-test G3c
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format auto --calibration-samples 64 --sweep --samples 2264 \
   --start 0 --batch-size 64 \
@@ -215,15 +215,15 @@ outcome above for the later checkpoint run.
 ### Positive-class plug-in gates
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 100 --start 0 --mode double \
   --report icons/silif/results/spike_match_report.json
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 100 --start 100 --mode double \
   --report icons/silif/results/spike_match_report.json
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 100 --start 0 --mode fixed --mutation-check \
   --report icons/silif/results/spike_match_report.json
@@ -248,7 +248,7 @@ caught.
 ### Full-test generous gate and width sweep
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --sweep --samples 2264 --batch-size 64 \
   --report icons/silif/results/fixed_sweep_report.json
@@ -292,7 +292,7 @@ and integer-bit architecture attribute changes the fixed potential trace.
 ### Trained-model gate readiness
 
 ```bash
-python icons/silif/reference.py \
+python3 icons/silif/reference.py \
   --checkpoint /path/to/trained-silif.pth --run-json /path/to/run.json \
   --trained-gate --batch-size 64 --readout-samples 20 \
   --report icons/silif/results/reference_report.json
@@ -339,13 +339,13 @@ caches while all generated build output stayed under this worktree's `build/`.
 
 ```bash
 cmake -S . -B build \
-  -DFETCHCONTENT_SOURCE_DIR_RYML=./build/_deps/ryml-src \
-  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=./build/_deps/booksim-src \
+  -DFETCHCONTENT_SOURCE_DIR_RYML=<ryml-src> \
+  -DFETCHCONTENT_SOURCE_DIR_BOOKSIM=<booksim-src> \
   -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
   -DPYTHON_BUILD_ENABLED=ON -DSTANDALONE_BUILD_ENABLED=ON \
   -DPython_ROOT_DIR=/usr -DPython_EXECUTABLE=/usr/bin/python3.12 \
   -DPYTHON_EXECUTABLE=/usr/bin/python3.12 \
-  -Dpybind11_DIR=./test_venv/lib/python3.12/site-packages/pybind11/share/cmake/pybind11
+  -Dpybind11_DIR=<venv>/lib/python3.12/site-packages/pybind11/share/cmake/pybind11
 cmake --build build -j 8
 ```
 
@@ -390,7 +390,7 @@ time.
 ### G1 — PASS: BN fold and original pinned class
 
 ```bash
-python icons/silif/reference.py \
+python3 icons/silif/reference.py \
   --bn-check --original-check --samples 4 \
   --save-checkpoint icons/silif/results/random_init_calibrated.pth \
   --report icons/silif/results/reference_report.json
@@ -406,12 +406,12 @@ python icons/silif/reference.py \
 ### G2 — PASS: double plug-in on two disjoint cohorts
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 100 --start 0 --mode double \
   --report icons/silif/results/spike_match_report.json
 
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 100 --start 100 --mode double \
   --report icons/silif/results/spike_match_report.json
@@ -425,7 +425,7 @@ Both samples 0–99 and samples 100–199 produced:
 ### G3a/G3b — PASS: generous fixed correctness and quality
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 100 --start 0 --mode fixed --mutation-check \
   --report icons/silif/results/spike_match_report.json
@@ -445,7 +445,7 @@ saturations. This exceeds the required `99.5%` spike threshold.
 ### G3c — PASS: full-test width sweeps
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --sweep --samples 2264 --batch-size 64 \
   --report icons/silif/results/fixed_sweep_report.json
@@ -472,13 +472,13 @@ State-8 has no clipping; its degradation is caused by its Q7.0 quantum.
 ### G4 — PASS: state width, parameter width, and equation mutations
 
 ```bash
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 30 --start 2000 --mode fixed \
   --state-bits 8 --state-int-bits 7 --param-bits 24 \
   --report icons/silif/results/spike_match_report.json
 
-python icons/silif/spike_match.py \
+python3 icons/silif/spike_match.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --samples 30 --start 2000 --mode fixed \
   --state-bits 32 --param-bits 6 \
@@ -498,7 +498,7 @@ term from the matching reference. The unmutated plug-in then disagreed on
 ## Export smoke test and qualifications
 
 ```bash
-python icons/silif/export_snn.py \
+python3 icons/silif/export_snn.py \
   --checkpoint icons/silif/results/random_init_calibrated.pth \
   --format manual --sample 0 --mode fixed --state-bits 32 --param-bits 24 \
   --arch icons/silif/results/silif_arch.yaml \
