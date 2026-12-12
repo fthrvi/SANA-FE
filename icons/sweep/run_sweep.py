@@ -33,7 +33,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SWEEP_ROOT = ROOT / "icons" / "sweep"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-DEFAULT_ARCHIVE = Path("<icons-archive>/runs")
+DEFAULT_ARCHIVE = Path(
+    os.environ.get("ICONS_RUNS", Path.home() / "archive/carc/icons/runs")
+)
 DEFAULT_RESULTS = SWEEP_ROOT / "results"
 P3_SOURCE = ROOT / "tests" / "unit" / "test_memory_aware_core.cpp"
 N_INPUTS = 140

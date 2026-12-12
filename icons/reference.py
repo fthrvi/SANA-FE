@@ -36,13 +36,14 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT = Path(
     os.environ.get(
         "CSILIF_CHECKPOINT",
-        "<archive>/reference-run/best_model.pth",
+        str(Path.home() / "archive/neuro/reference-run/best_model.pth"),
     )
 )
-PINNED_REPOSITORY = Path("<silif-repo>")
-SHD_TEST = Path(
-    "<silif-repo>/data/SHD/shd_test.h5"
+# Checkout of the upstream SiLIF training code (not vendored); set SILIF_REPO.
+PINNED_REPOSITORY = Path(
+    os.environ.get("SILIF_REPO", Path.home() / ".cache/silif/SSM-inspired-LIF")
 )
+SHD_TEST = PINNED_REPOSITORY / "data" / "SHD" / "shd_test.h5"
 CHECKPOINT_SHA256 = "dc688833a9ac7ae848997c6e3860d948bd5cad76aa5241a4f0ade125b77d1bf6"
 TRAINING_RUN_JSON = next(
     (

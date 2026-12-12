@@ -608,7 +608,7 @@ def summarize(
             "",
             "```bash",
             "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=8 \\",
-            "  python icons/sweep/run_sweep.py discover",
+            "  python3 icons/sweep/run_sweep.py discover",
             "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 \\",
             "  MKL_NUM_THREADS=1 /usr/bin/python3 icons/sweep/run_sweep.py timing --budget-hours 8",
             "env CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= OMP_NUM_THREADS=1 \\",

@@ -27,7 +27,7 @@ import run_sweep
 
 ROOT = Path(__file__).resolve().parents[2]
 SWEEP = ROOT / "icons" / "sweep"
-ARCHIVE = Path("<icons-archive>/runs")
+ARCHIVE = run_sweep.DEFAULT_ARCHIVE
 RESULTS = SWEEP / "results-n1024"
 FULL_SAMPLES = SWEEP / "sample_ids_full.json"
 TYPE_ORDER = ("LIF", "SiLIF", "adLIF", "CSiLIF")

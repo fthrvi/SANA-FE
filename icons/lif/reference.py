@@ -14,6 +14,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import sys
 import types
 from collections import defaultdict
@@ -28,7 +29,10 @@ from spike_metrics import SpikeMetricAccumulator, combined_metrics
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PINNED_REPOSITORY = Path("<silif-repo>")
+# Checkout of the upstream SiLIF training code (not vendored); set SILIF_REPO.
+PINNED_REPOSITORY = Path(
+    os.environ.get("SILIF_REPO", Path.home() / ".cache/silif/SSM-inspired-LIF")
+)
 SHD_TRAIN = PINNED_REPOSITORY / "data" / "SHD" / "shd_train.h5"
 SHD_TEST = PINNED_REPOSITORY / "data" / "SHD" / "shd_test.h5"
 N_STEPS = 250
