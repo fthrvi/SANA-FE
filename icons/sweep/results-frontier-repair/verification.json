@@ -1,5 +1,0 @@
-{
-  "build": "passed",
-  "ctest": "170/170 passed in 2.69 s",
-  "pytest": "20/20 passed in 4.61 s"
-}
