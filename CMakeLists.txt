@@ -339,7 +339,7 @@ if(ENABLE_TESTING)
     set_tests_properties(lif_gatefix_fixed_mode PROPERTIES LABELS "dev;ci;unit")
     find_program(ICONS_TEST_PYTHON
         NAMES python
-        HINTS <venv>/bin
+        HINTS $ENV{ICONS_PYTHON_DIR}
         NO_DEFAULT_PATH)
     if(NOT ICONS_TEST_PYTHON)
         set(ICONS_TEST_PYTHON ${Python_EXECUTABLE})

@@ -17,7 +17,7 @@ add_subdirectory(unit)
 # width/integer-allocation attribute without loading the SHD dataset.
 find_program(GATEFIX_PYTHON
     NAMES python
-    HINTS <venv>/bin
+    HINTS $ENV{ICONS_PYTHON_DIR}
     NO_DEFAULT_PATH)
 if(GATEFIX_PYTHON AND PYTHON_BUILD_ENABLED)
     add_test(NAME icons_gatefix_fixed_mode
