@@ -1,0 +1,20 @@
+
+3. Printing statistics.
+
+=== accumulator_comb ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       99 wires
+      168 wire bits
+        3 public wires
+       72 public wire bits
+        3 ports
+       72 port bits
+      120 cells
+       19   $_AND_
+       54   $_NAND_
+        6   $_OR_
+        8   $_XNOR_
+       33   $_XOR_
+

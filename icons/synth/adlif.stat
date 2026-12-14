@@ -1,0 +1,26 @@
+
+3. Printing statistics.
+
+=== adlif ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     8179 wires
+     8974 wire bits
+       45 public wires
+      840 public wire bits
+       12 ports
+      182 port bits
+     8203 cells
+      120   $_ANDNOT_
+     1337   $_AND_
+       29   $_MUX_
+     3931   $_NAND_
+       42   $_NOR_
+       21   $_NOT_
+      139   $_ORNOT_
+      117   $_OR_
+      292   $_XNOR_
+     2155   $_XOR_
+       20   $scopeinfo
+
